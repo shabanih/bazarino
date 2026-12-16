@@ -77,6 +77,55 @@ class ProfileSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'phone_number']
 
+    def validate(self, attrs):
+        # اگر اطلاعات مکانی تغییر نکرده، اعتبارسنجی مکانی لازم نیست.
+        location_fields = {'province', 'city', 'neighborhood'}
+
+        if not location_fields.intersection(attrs):
+            return attrs
+
+        province = attrs.get(
+            'province',
+            getattr(self.instance, 'province', None)
+        )
+        city = attrs.get(
+            'city',
+            getattr(self.instance, 'city', None)
+        )
+        neighborhood = attrs.get(
+            'neighborhood',
+            getattr(self.instance, 'neighborhood', None)
+        )
+
+        if province and not province.is_active:
+            raise serializers.ValidationError({
+                'province': 'استان انتخاب‌شده فعال نیست.'
+            })
+
+        if city:
+            if not city.is_active:
+                raise serializers.ValidationError({
+                    'city': 'شهر انتخاب‌شده فعال نیست.'
+                })
+
+            if not province or city.province_id != province.id:
+                raise serializers.ValidationError({
+                    'city': 'شهر انتخاب‌شده متعلق به استان موردنظر نیست.'
+                })
+
+        if neighborhood:
+            if not neighborhood.is_active:
+                raise serializers.ValidationError({
+                    'neighborhood': 'محله انتخاب‌شده فعال نیست.'
+                })
+
+            if not city or neighborhood.city_id != city.id:
+                raise serializers.ValidationError({
+                    'neighborhood': 'محله انتخاب‌شده متعلق به شهر موردنظر نیست.'
+                })
+
+        return attrs
+
 
 
 

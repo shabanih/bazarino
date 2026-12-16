@@ -9,4 +9,6 @@ urlpatterns = [
     path('otp/request/', RequestOTPView.as_view(), name='otp-request'),
     path('otp/verify/', VerifyOTPView.as_view(), name='otp-verify'),
     path('profile/', ProfileView.as_view(), name='profile'),
+
+
 ]

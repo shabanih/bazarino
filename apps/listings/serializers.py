@@ -1,0 +1,235 @@
+
+from rest_framework import serializers
+
+from .models import Listing, ListingImage, ListingAttributeValue
+from apps.categories.models import CategoryAttribute
+
+
+class ListingImageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ListingImage
+        fields = [
+            'id',
+            'image',
+            'alt_text',
+            'sort_order',
+            'created_at',
+        ]
+        read_only_fields = ['id', 'created_at']
+
+
+class ListingAttributeValueSerializer(serializers.ModelSerializer):
+    attribute_name = serializers.CharField(
+        source='attribute.name',
+        read_only=True
+    )
+
+    class Meta:
+        model = ListingAttributeValue
+        fields = [
+            'id',
+            'attribute',
+            'attribute_name',
+            'value',
+        ]
+        read_only_fields = ['id', 'attribute_name']
+
+    def validate_attribute(self, attribute):
+        listing = self.context.get('listing')
+
+        if listing and attribute.category_id != listing.category_id:
+            raise serializers.ValidationError(
+                'این ویژگی متعلق به دسته‌بندی آگهی نیست.'
+            )
+
+        if not attribute.is_active:
+            raise serializers.ValidationError(
+                'این ویژگی غیرفعال است.'
+            )
+
+        return attribute
+
+
+class ListingSerializer(serializers.ModelSerializer):
+    images = ListingImageSerializer(many=True, read_only=True)
+
+    attribute_values = ListingAttributeValueSerializer(
+        many=True,
+        read_only=True
+    )
+
+    class Meta:
+        model = Listing
+        fields = [
+            'id',
+            'seller',
+            'category',
+            'title',
+            'description',
+            'transaction_type',
+            'price',
+            'is_negotiable',
+            'condition',
+            'province',
+            'city',
+            'neighborhood',
+            'status',
+            'rejection_reason',
+            'view_count',
+            'expires_at',
+            'published_at',
+            'created_at',
+            'updated_at',
+            'images',
+            'attribute_values',
+        ]
+
+        read_only_fields = [
+            'id',
+            'seller',
+            'status',
+            'rejection_reason',
+            'view_count',
+            'published_at',
+            'created_at',
+            'updated_at',
+        ]
+
+    def validate_category(self, category):
+        if not category.is_active:
+            raise serializers.ValidationError(
+                'این دسته‌بندی فعال نیست.'
+            )
+        return category
+
+    def validate(self, attrs):
+        transaction_type = attrs.get(
+            'transaction_type',
+            getattr(self.instance, 'transaction_type', Listing.TransactionType.SALE)
+        )
+
+        price = attrs.get(
+            'price',
+            getattr(self.instance, 'price', None)
+        )
+
+        if transaction_type == Listing.TransactionType.FREE:
+            if price not in (None, 0):
+                raise serializers.ValidationError({
+                    'price': 'برای آگهی رایگان نباید قیمت ثبت شود.'
+                })
+
+        elif price is None or price <= 0:
+            raise serializers.ValidationError({
+                'price': 'برای آگهی فروش، قیمت باید بیشتر از صفر باشد.'
+            })
+
+        province = attrs.get(
+            'province',
+            getattr(self.instance, 'province', None)
+        )
+
+        city = attrs.get(
+            'city',
+            getattr(self.instance, 'city', None)
+        )
+
+        neighborhood = attrs.get(
+            'neighborhood',
+            getattr(self.instance, 'neighborhood', None)
+        )
+
+        if city and province and city.province_id != province.id:
+            raise serializers.ValidationError({
+                'city': 'شهر انتخاب‌شده متعلق به استان نیست.'
+            })
+
+        if neighborhood and city and neighborhood.city_id != city.id:
+            raise serializers.ValidationError({
+                'neighborhood': 'محله انتخاب‌شده متعلق به شهر نیست.'
+            })
+
+        return attrs
+
+
+
+class ListingImageCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ListingImage
+        fields = [
+            'id',
+            'listing',
+            'image',
+            'alt_text',
+            'sort_order',
+            'created_at',
+        ]
+        read_only_fields = [
+            'id',
+            'created_at',
+        ]
+
+    def validate_listing(self, listing):
+        request = self.context.get('request')
+
+        if listing.seller_id != request.user.id:
+            raise serializers.ValidationError(
+                'شما اجازه افزودن تصویر به این آگهی را ندارید.'
+            )
+
+        if listing.status not in [
+            Listing.Status.DRAFT,
+            Listing.Status.REJECTED,
+        ]:
+            raise serializers.ValidationError(
+                'امکان افزودن تصویر به این آگهی وجود ندارد.'
+            )
+
+        return listing
+
+
+class ListingAttributeValueCreateSerializer(serializers.ModelSerializer):
+    attribute_name = serializers.CharField(
+        source='attribute.name',
+        read_only=True
+    )
+
+    class Meta:
+        model = ListingAttributeValue
+        fields = [
+            'id',
+            'listing',
+            'attribute',
+            'attribute_name',
+            'value',
+        ]
+        read_only_fields = ['id', 'attribute_name']
+
+    def validate(self, attrs):
+        listing = attrs.get('listing')
+        attribute = attrs.get('attribute')
+
+        if listing.seller_id != self.context['request'].user.id:
+            raise serializers.ValidationError({
+                'listing': 'شما اجازه ویرایش این آگهی را ندارید.'
+            })
+
+        if listing.status not in [
+            Listing.Status.DRAFT,
+            Listing.Status.REJECTED,
+        ]:
+            raise serializers.ValidationError({
+                'listing': 'ثبت ویژگی برای این آگهی مجاز نیست.'
+            })
+
+        if not attribute.is_active:
+            raise serializers.ValidationError({
+                'attribute': 'این ویژگی غیرفعال است.'
+            })
+
+        if attribute.category_id != listing.category_id:
+            raise serializers.ValidationError({
+                'attribute': 'این ویژگی متعلق به دسته‌بندی آگهی نیست.'
+            })
+
+        return attrs
