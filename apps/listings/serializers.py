@@ -3,6 +3,7 @@ from rest_framework import serializers
 
 from .models import Listing, ListingImage, ListingAttributeValue
 from apps.categories.models import CategoryAttribute
+from decimal import Decimal, InvalidOperation
 
 
 class ListingImageSerializer(serializers.ModelSerializer):
@@ -231,5 +232,57 @@ class ListingAttributeValueCreateSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({
                 'attribute': 'این ویژگی متعلق به دسته‌بندی آگهی نیست.'
             })
+
+        # اعتبارسنجی گزینه‌های ویژگی‌های انتخابی
+        if attribute.field_type == 'select':
+            valid_values = set(
+                attribute.options.values_list('value', flat=True)
+            )
+
+            if attrs['value'] not in valid_values:
+                raise serializers.ValidationError({
+                    'value': 'گزینه انتخاب‌شده برای این ویژگی معتبر نیست.'
+                })
+
+        elif attribute.field_type == 'multiselect':
+            selected_values = attrs['value']
+
+            if not isinstance(selected_values, list):
+                raise serializers.ValidationError({
+                    'value': 'مقدار این ویژگی باید به‌صورت آرایه ارسال شود.'
+                })
+
+            valid_values = set(
+                attribute.options.values_list('value', flat=True)
+            )
+
+            invalid_values = [
+                item for item in selected_values
+                if item not in valid_values
+            ]
+
+            if invalid_values:
+                raise serializers.ValidationError({
+                    'value': f'گزینه‌های نامعتبر: {", ".join(map(str, invalid_values))}'
+                })
+
+            if len(selected_values) != len(set(selected_values)):
+                raise serializers.ValidationError({
+                    'value': 'گزینه تکراری مجاز نیست.'
+                })
+
+        # اعتبارسنجی ویژگی‌های عددی
+        if attribute.field_type == 'number':
+            try:
+                numeric_value = Decimal(str(attrs['value']))
+
+                if not numeric_value.is_finite():
+                    raise InvalidOperation
+
+            except (InvalidOperation, ValueError, TypeError):
+                raise serializers.ValidationError({
+                    'value': 'مقدار این ویژگی باید یک عدد معتبر باشد.'
+                })
+
 
         return attrs
