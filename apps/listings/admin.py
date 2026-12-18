@@ -1,5 +1,7 @@
 
 from django.contrib import admin
+from django.core.exceptions import ValidationError
+
 from .models import Listing, ListingImage, ListingAttributeValue
 
 
@@ -50,6 +52,45 @@ class ListingAdmin(admin.ModelAdmin):
         ListingAttributeValueInline,
     ]
 
+    def save_model(self, request, obj, form, change):
+        if obj.status == Listing.Status.PUBLISHED:
+            required_attributes = obj.category.attributes.filter(
+                is_required=True,
+                is_active=True,
+            )
+
+            missing_attributes = []
+
+            for attribute in required_attributes:
+                attribute_value = obj.attribute_values.filter(
+                    attribute=attribute
+                ).first()
+
+                if not attribute_value:
+                    missing_attributes.append(attribute.name)
+                    continue
+
+                value = attribute_value.value
+
+                if value is None or value == '' or value == []:
+                    missing_attributes.append(attribute.name)
+
+            if missing_attributes:
+                raise ValidationError(
+                    'امکان انتشار آگهی وجود ندارد. '
+                    'ویژگی‌های الزامی تکمیل نشده‌اند: '
+                    + '، '.join(missing_attributes)
+                )
+
+            if not obj.published_at:
+                from django.utils import timezone
+                obj.published_at = timezone.now()
+
+        else:
+            obj.published_at = None
+
+        super().save_model(request, obj, form, change)
+
 
 @admin.register(ListingImage)
 class ListingImageAdmin(admin.ModelAdmin):
@@ -61,3 +102,5 @@ class ListingImageAdmin(admin.ModelAdmin):
 class ListingAttributeValueAdmin(admin.ModelAdmin):
     list_display = ('listing', 'attribute', 'value')
     search_fields = ('listing__title', 'attribute__name')
+
+

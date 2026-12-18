@@ -3,7 +3,7 @@ from django.urls import path
 
 from .views import (
     ListingListCreateView,
-    ListingDetailView, ListingImageCreateView, ListingAttributeValueCreateView, MyListingsView,
+    ListingDetailView, ListingImageCreateView, ListingAttributeValueCreateView, MyListingsView, SubmitListingView,
 )
 
 urlpatterns = [
@@ -23,5 +23,10 @@ urlpatterns = [
         'my/',
         MyListingsView.as_view(),
         name='my-listings'
+    ),
+    path(
+        '<int:pk>/submit/',
+        SubmitListingView.as_view(),
+        name='listing-submit',
     ),
 ]

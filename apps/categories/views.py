@@ -14,10 +14,18 @@ class CategoryListView(generics.ListAPIView):
     permission_classes = [AllowAny]
 
     def get_queryset(self):
-        return Category.objects.filter(
-            is_active=True,
-            parent__isnull=True
+        queryset = Category.objects.filter(
+            is_active=True
         ).order_by('sort_order', 'name')
+
+        parent_id = self.request.query_params.get('parent')
+
+        if parent_id:
+            queryset = queryset.filter(parent_id=parent_id)
+        else:
+            queryset = queryset.filter(parent__isnull=True)
+
+        return queryset
 
 
 class CategoryDetailView(generics.RetrieveAPIView):

@@ -4,7 +4,7 @@ from rest_framework import serializers
 from .models import Listing, ListingImage, ListingAttributeValue
 from apps.categories.models import CategoryAttribute
 from decimal import Decimal, InvalidOperation
-
+from datetime import date
 
 class ListingImageSerializer(serializers.ModelSerializer):
     class Meta:
@@ -282,6 +282,25 @@ class ListingAttributeValueCreateSerializer(serializers.ModelSerializer):
             except (InvalidOperation, ValueError, TypeError):
                 raise serializers.ValidationError({
                     'value': 'مقدار این ویژگی باید یک عدد معتبر باشد.'
+                })
+        # اعتبارسنجی ویژگی‌های بله / خیر
+        if attribute.field_type == 'boolean':
+            if not isinstance(attrs['value'], bool):
+                raise serializers.ValidationError({
+                    'value': 'مقدار این ویژگی باید true یا false باشد.'
+                })
+
+        # اعتبارسنجی ویژگی‌های تاریخ
+        if attribute.field_type == 'date':
+            try:
+                date_value = date.fromisoformat(str(attrs['value']))
+
+                if date_value.isoformat() != attrs['value']:
+                    raise ValueError
+
+            except (ValueError, TypeError):
+                raise serializers.ValidationError({
+                    'value': 'تاریخ باید با قالب YYYY-MM-DD وارد شود.'
                 })
 
 
