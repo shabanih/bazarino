@@ -4,6 +4,7 @@ from django.urls import path
 from .views import (
     ListingListCreateView,
     ListingDetailView, ListingImageCreateView, ListingAttributeValueCreateView, MyListingsView, SubmitListingView,
+    ListingImageDeleteView, ListingImageOrderUpdateView,
 )
 
 urlpatterns = [
@@ -28,5 +29,15 @@ urlpatterns = [
         '<int:pk>/submit/',
         SubmitListingView.as_view(),
         name='listing-submit',
+    ),
+    path(
+        'images/<int:pk>/',
+        ListingImageDeleteView.as_view(),
+        name='listing-image-delete',
+    ),
+    path(
+        'images/<int:pk>/order/',
+        ListingImageOrderUpdateView.as_view(),
+        name='listing-image-order-update',
     ),
 ]

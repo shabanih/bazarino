@@ -1,17 +1,17 @@
 from decimal import Decimal, InvalidOperation
 from django.db.models.expressions import RawSQL
 from django.db import models
-from django.db.models import F, DecimalField, Func, Value
+from django.db.models import F, DecimalField, Func, Value, Prefetch
 from django.db.models.functions import Cast
 from rest_framework import generics, permissions, parsers
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
-from .models import Listing, ListingAttributeValue
+from .models import Listing, ListingAttributeValue, ListingImage
 from .serializers import (
     ListingSerializer,
     ListingImageCreateSerializer,
-    ListingAttributeValueCreateSerializer,
+    ListingAttributeValueCreateSerializer, ListingImageOrderSerializer,
 )
 from ..categories.models import CategoryAttribute
 
@@ -400,7 +400,10 @@ class ListingDetailView(generics.RetrieveUpdateDestroyAPIView):
             'city',
             'neighborhood',
         ).prefetch_related(
-            'images',
+            Prefetch(
+                'images',
+                queryset=ListingImage.objects.order_by('sort_order', 'id')
+            ),
             'attribute_values__attribute',
         )
 
@@ -540,6 +543,36 @@ class ListingImageCreateView(generics.CreateAPIView):
 
     def get_queryset(self):
         return Listing.objects.all()
+
+
+
+class ListingImageDeleteView(generics.DestroyAPIView):
+    serializer_class = ListingImageCreateSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return ListingImage.objects.filter(
+            listing__seller=self.request.user,
+            listing__status__in=[
+                Listing.Status.DRAFT,
+                Listing.Status.REJECTED,
+            ],
+        )
+
+class ListingImageOrderUpdateView(generics.UpdateAPIView):
+    serializer_class = ListingImageOrderSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    http_method_names = ['patch', 'options']
+
+    def get_queryset(self):
+        return ListingImage.objects.filter(
+            listing__seller=self.request.user,
+            listing__status__in=[
+                Listing.Status.DRAFT,
+                Listing.Status.REJECTED,
+            ],
+        )
+
 
 
 class ListingAttributeValueCreateView(generics.CreateAPIView):

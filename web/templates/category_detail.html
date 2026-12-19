@@ -1,0 +1,123 @@
+{% extends "partials/base.html" %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- مسیر دسته‌بندی -->
+    <nav class="mb-4">
+        <a href="{% url 'home' %}">صفحه اصلی</a>
+
+        <i class="bi bi-chevron-left mx-2"></i>
+
+        <span>{{ category.name }}</span>
+    </nav>
+
+    <!-- عنوان دسته -->
+    <h4 class="fw-bold mb-4">
+        {{ category.name }}
+    </h4>
+
+    <!-- زیرمجموعه‌ها -->
+    {% if subcategories %}
+        <div class="subcategory-section mb-4">
+
+            <h6 class="fw-bold mb-3">
+                دسته‌بندی‌های مرتبط
+            </h6>
+
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+
+                {% for subcategory in subcategories %}
+                    <div class="col">
+
+                        <a href="{% url 'category_detail' subcategory.slug %}"
+                           class="subcategory-card">
+
+                            {% if subcategory.icon %}
+                                <i class="{{ subcategory.icon }}"></i>
+                            {% endif %}
+
+                            <span>{{ subcategory.name }}</span>
+
+                            <i class="bi bi-chevron-left me-auto"></i>
+
+                        </a>
+
+                    </div>
+                {% endfor %}
+
+            </div>
+        </div>
+    {% endif %}
+
+    <hr>
+
+    <!-- آگهی‌ها -->
+    <h5 class="fw-bold my-4">
+        آگهی‌های {{ category.name }}
+    </h5>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+
+        {% for listing in listings %}
+
+            <div class="col">
+
+                <a href="#"
+                   class="listing-card">
+
+                    {% with image=listing.images.all|first %}
+
+                        {% if image %}
+                            <img src="{{ image.image.url }}"
+                                 class="listing-image"
+                                 alt="{{ listing.title }}">
+                        {% else %}
+                            <div class="no-image">
+                                بدون تصویر
+                            </div>
+                        {% endif %}
+
+                    {% endwith %}
+
+                    <div class="listing-info">
+
+                        <div class="listing-title">
+                            {{ listing.title }}
+                        </div>
+
+                        <div class="listing-price">
+                            {% if listing.price %}
+                                {{ listing.price|floatformat:0 }} تومان
+                            {% else %}
+                                توافقی / رایگان
+                            {% endif %}
+                        </div>
+
+                        <div class="listing-meta">
+                            <span>{{ listing.city.name }}</span>
+                            <span>{{ listing.get_condition_display }}</span>
+                        </div>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12 text-center py-5">
+                <p class="text-muted">
+                    هنوز آگهی‌ای در این دسته‌بندی ثبت نشده است.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

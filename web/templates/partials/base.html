@@ -1,0 +1,214 @@
+
+{% load static %}
+{% load render_partial %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+
+<title>{% block title %}{% endblock %}</title>
+ {% include 'partials/header_references.html' %}
+
+</head>
+
+<body>
+
+<!-- Header -->
+
+<header class="main-header">
+
+    <div class="container">
+
+        <div class="d-flex align-items-center gap-3 py-3 flex-wrap">
+
+            <a href="/static" class="header-logo">
+                بازارینو
+            </a>
+
+            <button class="location-btn">
+                <i class="bi bi-geo-alt"></i>
+                انتخاب شهر
+            </button>
+
+            <form method="get"
+                  action="/static"
+                  class="header-search flex-grow-1">
+
+                <div class="input-group">
+
+                    <span class="input-group-text border-0 bg-light">
+                        <i class="bi bi-search"></i>
+                    </span>
+
+                    <input type="text"
+                           name="q"
+                           class="form-control search-input"
+                           value="{{ request.GET.q|default:'' }}"
+                           placeholder="جستجو در آگهی‌های بازارینو...">
+
+                </div>
+
+            </form>
+
+            <a href="#" class="text-secondary small text-nowrap">
+                <i class="bi bi-person"></i>
+                ورود
+            </a>
+
+            <a href="#" class="btn btn-market text-nowrap">
+                <i class="bi bi-plus-lg"></i>
+                ثبت آگهی
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- Main -->
+
+<div class="container main-container">
+<div class="sidebar_bina g-0">
+
+    <!-- Sidebar -->
+   {% include 'partials/sidebar.html' %}
+
+    <!-- Content -->
+    <main class="content-column">
+  {% if featured_listings %}
+
+            <section class="featured-section">
+
+                <div class="section-heading">
+
+
+                </div>
+
+
+                <div class="row row-cols-1 row-cols-md-3 row-cols-lg-3 g-3">
+
+                    {% for listing in featured_listings %}
+
+                    <div class="col">
+
+                        <a href="#" class="listing-card featured-card">
+
+                            {% with first_image=listing.images.all|first %}
+
+                                {% if first_image %}
+
+                                    <img src="{{ first_image.image.url }}"
+                                         class="listing-image"
+                                         alt="{{ listing.title }}">
+
+                                {% else %}
+
+                                    <div class="no-image">
+                                        <i class="bi bi-image"></i>
+                                    </div>
+
+                                {% endif %}
+
+                            {% endwith %}
+
+
+                            <div class="listing-info">
+
+                                <div class="featured-label">
+                                    <i class="bi bi-star-fill"></i>
+                                    ویژه
+                                </div>
+
+                                <div class="listing-title">
+                                    {{ listing.title }}
+                                </div>
+
+                                <div class="listing-price">
+
+                                    {% if listing.transaction_type == 'free' %}
+
+                                        رایگان
+
+                                    {% elif listing.is_negotiable %}
+
+                                        توافقی
+
+                                    {% elif listing.price %}
+
+                                        {{ listing.price|floatformat:0 }}
+                                        تومان
+
+                                    {% else %}
+
+                                        قیمت نامشخص
+
+                                    {% endif %}
+
+                                </div>
+
+                                <div class="listing-meta">
+
+                                    <span>
+                                        <i class="bi bi-geo-alt"></i>
+                                        {{ listing.city.name }}
+                                    </span>
+
+                                    <span>
+                                        {{ listing.get_condition_display }}
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </a>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+            {% endif %}
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+</div>
+
+</div>
+<!-- Footer -->
+
+<footer class="main-footer">
+
+    <div class="container text-center">
+
+        <div class="footer-logo">
+            بازارینو
+        </div>
+
+        <p class="mt-3 mb-2">
+            بازار آنلاین خرید و فروش آسان
+        </p>
+
+        <small class="text-white-50">
+            تمامی حقوق برای بازارینو محفوظ است.
+        </small>
+
+    </div>
+
+</footer>
+
+ {% include 'partials/footer_references.html' %}
+
+</body>
+</html>

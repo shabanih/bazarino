@@ -125,6 +125,10 @@ class Listing(models.Model):
         blank=True,
         verbose_name='تاریخ انتشار'
     )
+    featured_listings = models.BooleanField(
+        default=False,
+        verbose_name='آگهی ویژه'
+    )
 
     created_at = models.DateTimeField(
         auto_now_add=True,

@@ -36,6 +36,15 @@ class Conversation(models.Model):
         auto_now=True,
         verbose_name='آخرین بروزرسانی'
     )
+    buyer_archived = models.BooleanField(
+        default=False,
+        verbose_name='آرشیو توسط خریدار'
+    )
+
+    seller_archived = models.BooleanField(
+        default=False,
+        verbose_name='آرشیو توسط فروشنده'
+    )
 
     class Meta:
         verbose_name = 'گفتگو'

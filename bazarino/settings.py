@@ -39,6 +39,10 @@ INSTALLED_APPS = [
     # Third-party apps
     'rest_framework',
     'django_filters',
+    'rest_framework_simplejwt.token_blacklist',
+    'django_render_partial',
+
+    'web',
 
     'apps.accounts.apps.AccountsConfig',
     'apps.locations.apps.LocationsConfig',
@@ -49,7 +53,6 @@ INSTALLED_APPS = [
     'apps.notifications.apps.NotificationsConfig',
     'apps.reports.apps.ReportsConfig',
     'apps.moderation.apps.ModerationConfig',
-
 
 ]
 
@@ -140,6 +143,13 @@ AUTH_USER_MODEL = 'accounts.User'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# STATIC_URL = '/static/'  # Use a consistent trailing slash for URL patterns
+STATICFILES_DIRS = [
+    BASE_DIR / "static",  # Directory for additional static files (e.g., custom JS, CSS)
+]
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
 
 # Django REST Framework
 REST_FRAMEWORK = {

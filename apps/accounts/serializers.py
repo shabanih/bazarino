@@ -1,6 +1,7 @@
 
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
+from rest_framework_simplejwt.tokens import RefreshToken
 
 User = get_user_model()
 
@@ -76,6 +77,39 @@ class ProfileSerializer(serializers.ModelSerializer):
             'neighborhood_name',
         ]
         read_only_fields = ['id', 'phone_number']
+
+    def validate_avatar(self, value):
+        if value == '':
+            return None
+
+        if value:
+            if value.size > 5 * 1024 * 1024:
+                raise serializers.ValidationError(
+                    'حجم تصویر پروفایل نباید بیشتر از ۵ مگابایت باشد.'
+                )
+
+            allowed_extensions = ['jpg', 'jpeg', 'png', 'webp']
+            extension = value.name.rsplit('.', 1)[-1].lower()
+
+            if extension not in allowed_extensions:
+                raise serializers.ValidationError(
+                    'فرمت تصویر باید JPG، PNG یا WebP باشد.'
+                )
+
+        return value
+
+    def update(self, instance, validated_data):
+        old_avatar = instance.avatar
+
+        instance = super().update(instance, validated_data)
+
+        if old_avatar and 'avatar' in validated_data:
+            if old_avatar != instance.avatar:
+                old_avatar.delete(save=False)
+
+        return instance
+
+
 
     def validate(self, attrs):
         # اگر اطلاعات مکانی تغییر نکرده، اعتبارسنجی مکانی لازم نیست.
@@ -164,6 +198,75 @@ class VerifyOTPSerializer(serializers.Serializer):
         if not value.isdigit():
             raise serializers.ValidationError(
                 'کد تأیید باید شامل ۶ رقم باشد.'
+            )
+
+        return value
+
+
+class LogoutSerializer(serializers.Serializer):
+    refresh = serializers.CharField()
+
+    def validate_refresh(self, value):
+        try:
+            token = RefreshToken(value)
+            return value
+        except Exception:
+            raise serializers.ValidationError(
+                'توکن ورود معتبر نیست یا منقضی شده است.'
+            )
+
+    def save(self, **kwargs):
+        refresh_token = self.validated_data['refresh']
+        token = RefreshToken(refresh_token)
+        token.blacklist()
+
+
+class ChangePhoneRequestSerializer(serializers.Serializer):
+    phone_number = serializers.CharField(max_length=15)
+
+    def validate_phone_number(self, value):
+        value = value.strip()
+
+        if not value.isdigit():
+            raise serializers.ValidationError(
+                'شماره موبایل باید فقط شامل اعداد باشد.'
+            )
+
+        if User.objects.filter(phone_number=value).exists():
+            raise serializers.ValidationError(
+                'این شماره موبایل قبلاً ثبت شده است.'
+            )
+
+        if value == self.context['request'].user.phone_number:
+            raise serializers.ValidationError(
+                'شماره جدید با شماره فعلی یکسان است.'
+            )
+
+        return value
+
+class ChangePhoneVerifySerializer(serializers.Serializer):
+    phone_number = serializers.CharField(max_length=15)
+    code = serializers.CharField(max_length=6)
+
+    def validate_phone_number(self, value):
+        value = value.strip()
+
+        if not value.isdigit():
+            raise serializers.ValidationError(
+                'شماره موبایل معتبر نیست.'
+            )
+
+        if User.objects.filter(phone_number=value).exists():
+            raise serializers.ValidationError(
+                'این شماره موبایل قبلاً ثبت شده است.'
+            )
+
+        return value
+
+    def validate_code(self, value):
+        if not value.isdigit() or len(value) != 6:
+            raise serializers.ValidationError(
+                'کد تأیید باید ۶ رقم باشد.'
             )
 
         return value
