@@ -24,6 +24,12 @@ urlpatterns = [
 
     # Listings API
     path('api/listings/', include('apps.listings.urls')),
+
+    # Favorites API
+    path('api/favorites/', include('apps.favorites.urls')),
+
+    # Chat API
+    path('api/chat/', include('apps.chat.urls')),
 ]
 if settings.DEBUG:
     urlpatterns += static(

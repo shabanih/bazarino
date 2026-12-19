@@ -1,10 +1,10 @@
-
 from rest_framework import serializers
 
 from .models import Listing, ListingImage, ListingAttributeValue
 from apps.categories.models import CategoryAttribute
 from decimal import Decimal, InvalidOperation
 from datetime import date
+
 
 class ListingImageSerializer(serializers.ModelSerializer):
     class Meta:
@@ -153,7 +153,6 @@ class ListingSerializer(serializers.ModelSerializer):
         return attrs
 
 
-
 class ListingImageCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = ListingImage
@@ -187,6 +186,52 @@ class ListingImageCreateSerializer(serializers.ModelSerializer):
             )
 
         return listing
+
+    def validate_image(self, image):
+        if image.size > 5 * 1024 * 1024:
+            raise serializers.ValidationError(
+                'حجم تصویر نباید بیشتر از ۵ مگابایت باشد.'
+            )
+
+        allowed_extensions = ['jpg', 'jpeg', 'png', 'webp']
+        extension = image.name.rsplit('.', 1)[-1].lower()
+
+        if extension not in allowed_extensions:
+            raise serializers.ValidationError(
+                'فرمت تصویر باید JPG، PNG یا WebP باشد.'
+            )
+
+        return image
+
+    def validate(self, attrs):
+        listing = attrs.get('listing')
+
+        if listing:
+            image_count = listing.images.count()
+
+            if image_count >= 10:
+                raise serializers.ValidationError({
+                    'listing': 'هر آگهی حداکثر می‌تواند ۱۰ تصویر داشته باشد.'
+                })
+
+        return attrs
+
+
+class ListingImageOrderSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ListingImage
+        fields = [
+            'id',
+            'sort_order',
+        ]
+
+    def validate_sort_order(self, value):
+        if value < 0:
+            raise serializers.ValidationError(
+                'ترتیب تصویر نمی‌تواند منفی باشد.'
+            )
+
+        return value
 
 
 class ListingAttributeValueCreateSerializer(serializers.ModelSerializer):
@@ -302,6 +347,5 @@ class ListingAttributeValueCreateSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({
                     'value': 'تاریخ باید با قالب YYYY-MM-DD وارد شود.'
                 })
-
 
         return attrs
