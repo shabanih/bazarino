@@ -100,6 +100,16 @@ class User(AbstractUser):
         related_name='users',
         verbose_name='شهر'
     )
+    selected_cities = models.ManyToManyField(
+        City,
+        blank=True,
+        related_name='selected_by_users',
+        verbose_name='شهرهای انتخاب‌شده'
+    )
+    all_iran_selected = models.BooleanField(
+        default=False,
+        verbose_name='نمایش آگهی‌های کل ایران'
+    )
 
     neighborhood = models.ForeignKey(
         Neighborhood,

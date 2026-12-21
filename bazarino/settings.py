@@ -41,8 +41,11 @@ INSTALLED_APPS = [
     'django_filters',
     'rest_framework_simplejwt.token_blacklist',
     'django_render_partial',
+    'jalali_date',
 
     'web',
+    'support',
+    'polls',
 
     'apps.accounts.apps.AccountsConfig',
     'apps.locations.apps.LocationsConfig',
@@ -149,7 +152,6 @@ STATICFILES_DIRS = [
     BASE_DIR / "static",  # Directory for additional static files (e.g., custom JS, CSS)
 ]
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-
 
 # Django REST Framework
 REST_FRAMEWORK = {

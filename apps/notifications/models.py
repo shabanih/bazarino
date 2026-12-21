@@ -13,6 +13,7 @@ class Notification(models.Model):
         ('listing_expired', 'پایان اعتبار آگهی'),
         ('account', 'حساب کاربری'),
         ('system', 'اعلان سیستمی'),
+        ('support_reply', 'پاسخ پشتیبانی'),
     ]
 
     user = models.ForeignKey(
