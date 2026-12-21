@@ -19,56 +19,9 @@
 
 <!-- Header -->
 
-<header class="main-header">
 
-    <div class="container">
+    {% render_partial 'web.views.site_header_component' %}
 
-        <div class="d-flex align-items-center gap-3 py-3 flex-wrap">
-
-            <a href="/static" class="header-logo">
-                بازارینو
-            </a>
-
-            <button class="location-btn">
-                <i class="bi bi-geo-alt"></i>
-                انتخاب شهر
-            </button>
-
-            <form method="get"
-                  action="/static"
-                  class="header-search flex-grow-1">
-
-                <div class="input-group">
-
-                    <span class="input-group-text border-0 bg-light">
-                        <i class="bi bi-search"></i>
-                    </span>
-
-                    <input type="text"
-                           name="q"
-                           class="form-control search-input"
-                           value="{{ request.GET.q|default:'' }}"
-                           placeholder="جستجو در آگهی‌های بازارینو...">
-
-                </div>
-
-            </form>
-
-            <a href="#" class="text-secondary small text-nowrap">
-                <i class="bi bi-person"></i>
-                ورود
-            </a>
-
-            <a href="#" class="btn btn-market text-nowrap">
-                <i class="bi bi-plus-lg"></i>
-                ثبت آگهی
-            </a>
-
-        </div>
-
-    </div>
-
-</header>
 
 
 <!-- Main -->

@@ -1,0 +1,144 @@
+
+<div class="modal fade" id="cityModal" tabindex="-1"
+     aria-labelledby="cityModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered city-modal-dialog">
+        <div class="modal-content city-modal-content">
+
+            <form method="post" action="{% url 'select_city' %}" id="citySelectionForm">
+
+                {% csrf_token %}
+
+                <div class="city-modal-header">
+
+                    <button type="button"
+                            class="city-clear-btn"
+                            id="clearCitySelection">
+                        حذف همه
+                    </button>
+
+                    <h5 id="cityModalLabel">انتخاب شهر</h5>
+
+                </div>
+
+                <div class="city-modal-body">
+
+                    <div class="city-tabs">
+                        <button type="button" class="city-tab active">
+                            لیست شهرها
+                        </button>
+
+                        <button type="button" class="city-tab" disabled>
+                            نقشه
+                        </button>
+                    </div>
+
+                    <div class="city-search-wrapper">
+                        <i class="bi bi-search"></i>
+
+                        <input type="text"
+                               id="citySearchInput"
+                               placeholder="جستجو در شهرهای ایران"
+                               autocomplete="off">
+                    </div>
+
+                    <div class="city-selected-summary" id="citySelectedSummary">
+                        <span id="selectedCityCount">۰ شهر انتخاب شده</span>
+                    </div>
+
+                    <div class="city-list-container">
+
+                        <div class="city-list-title">
+                            همه شهرها
+                        </div>
+
+                        <!-- کل ایران -->
+                        <label class="city-option all-iran-option">
+                            <span>کل ایران</span>
+
+                            <input type="checkbox"
+                                   name="all_iran_selected"
+                                   value="1"
+                                   id="allIranCheckbox"
+                                   {% if all_iran_selected %}checked{% endif %}>
+
+                            <span class="city-checkbox"></span>
+                        </label>
+
+                        <!-- استان‌ها -->
+                        <div id="provinceList">
+
+                            {% for province in provinces %}
+
+                                <div class="province-item"
+                                     data-province="{{ province.name }}">
+
+                                    <button type="button"
+                                            class="province-toggle"
+                                            aria-expanded="false">
+
+                                        <span>{{ province.name }}</span>
+
+                                        <i class="bi bi-chevron-left"></i>
+
+                                    </button>
+
+                                    <div class="province-cities">
+
+                                        {% for city in province.cities.all %}
+
+                                            <label class="city-option city-item"
+                                                   data-city="{{ city.name }}">
+
+                                                <span>{{ city.name }}</span>
+
+                                                <input type="checkbox"
+                                                       name="city_ids"
+                                                       value="{{ city.id }}"
+                                                       class="city-checkbox-input"
+                                                       {% if city.id in selected_city_ids %}checked{% endif %}>
+
+                                                <span class="city-checkbox"></span>
+
+                                            </label>
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <div id="noCityResult" class="no-city-result d-none">
+                            شهری با این نام پیدا نشد.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="city-modal-footer">
+
+                    <button type="submit"
+                            class="city-confirm-btn"
+                            id="cityConfirmBtn"
+                            disabled>
+                        تأیید
+                    </button>
+
+                    <button type="button"
+                            class="city-cancel-btn"
+                            data-bs-dismiss="modal">
+                        انصراف
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
