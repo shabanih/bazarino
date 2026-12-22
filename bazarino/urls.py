@@ -35,6 +35,11 @@ urlpatterns = [
     path('api/reports/', include('apps.reports.urls')),
 
     path('api/notifications/', include('apps.notifications.urls')),
+
+    # Support API
+    path('api/support/', include('support.urls')),
+
+    path('support/', include('support.site_urls')),
 ]
 # if settings.DEBUG:
 #     urlpatterns += static(

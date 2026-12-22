@@ -397,32 +397,42 @@ codeInput.addEventListener('keydown', function (event) {
 
 // ==========================================
 
-    document.getElementById('logoutBtn').addEventListener('click', function () {
+// ==========================================
+// خروج از حساب کاربری با تأیید SweetAlert2
+// ==========================================
 
-    Swal.fire({
-        title: 'خروج از حساب کاربری',
-        text: 'آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonText: 'بله، خارج شو',
-        cancelButtonText: 'انصراف',
-        confirmButtonColor: '#2E3192',
-        cancelButtonColor: '#6c757d',
-        reverseButtons: true,
-        focusCancel: true,
-        customClass: {
-            popup: 'bazarino-swal'
-        }
-    }).then((result) => {
+const logoutBtn = document.getElementById('logoutBtn');
+const logoutForm = document.getElementById('logoutForm');
 
-        if (result.isConfirmed) {
-            document.getElementById('logoutForm').submit();
-        }
+if (logoutBtn && logoutForm) {
+
+    logoutBtn.addEventListener('click', function () {
+
+        Swal.fire({
+            title: 'خروج از حساب کاربری',
+            text: 'آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'بله، خارج شو',
+            cancelButtonText: 'انصراف',
+            confirmButtonColor: '#2E3192',
+            cancelButtonColor: '#6c757d',
+            reverseButtons: true,
+            focusCancel: true,
+            customClass: {
+                popup: 'bazarino-swal'
+            }
+        }).then((result) => {
+
+            if (result.isConfirmed) {
+                logoutForm.submit();
+            }
+
+        });
 
     });
 
-});
-
+}
     // =============================================
 
 

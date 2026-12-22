@@ -127,7 +127,6 @@ def site_header_component(request):
 
 
 @ensure_csrf_cookie
-
 def home(request):
 
     # ==========================================
@@ -194,10 +193,6 @@ def home(request):
                 request.session['selected_city_ids'] = []
                 all_iran_selected = True
 
-    # ==========================================
-    # ادامه کد قبلی بدون تغییر
-    # ==========================================
-
 
     # ==========================================
     # دسته‌بندی‌های اصلی
@@ -249,23 +244,69 @@ def home(request):
     # جستجوی عنوان و توضیحات
     # ==========================================
 
+    # جستجو در عنوان، توضیحات و دسته‌بندی آگهی
     search = request.GET.get('q', '').strip()
 
     if search:
         listings = listings.filter(
             Q(title__icontains=search) |
-            Q(description__icontains=search)
+            Q(description__icontains=search) |
+            Q(category__name__icontains=search)
         )
+
+    # ==========================================
+    # فهرست محله‌ها
+    # ==========================================
+
+    # فهرست محله‌ها بر اساس شهرهای انتخاب‌شده
+    neighborhoods = Neighborhood.objects.filter(
+        is_active=True,
+        city__is_active=True,
+        city__province__is_active=True
+    )
+
+    if not all_iran_selected:
+        neighborhoods = neighborhoods.filter(
+            city_id__in=selected_city_ids
+        )
+
+    neighborhoods = neighborhoods.select_related(
+        'city',
+        'city__province'
+    ).order_by(
+        'city__name',
+        'name'
+    )
+
 
     # ==========================================
     # انتخاب محله
     # ==========================================
 
-    neighborhood_id = request.GET.get('neighborhood', '')
+    # فیلتر بر اساس چند محله انتخاب‌شده
+    selected_neighborhood_ids = request.GET.getlist('neighborhood')
 
-    if neighborhood_id.isdigit():
+    if selected_neighborhood_ids:
+        # فقط شناسه‌های عددی
+        selected_neighborhood_ids = [
+            int(nid)
+            for nid in selected_neighborhood_ids
+            if nid.isdigit()
+        ]
+
+        # فقط محله‌های فعال و متعلق به شهرهای مجاز
+        valid_neighborhood_ids = neighborhoods.filter(
+            is_active=True
+        ).values_list('id', flat=True)
+
+        selected_neighborhood_ids = [
+            nid for nid in selected_neighborhood_ids
+            if nid in valid_neighborhood_ids
+        ]
+
         listings = listings.filter(
-            neighborhood_id=neighborhood_id
+            neighborhood_id__in=selected_neighborhood_ids,
+            neighborhood__is_active=True
         )
 
     # ==========================================
@@ -365,25 +406,6 @@ def home(request):
         '-published_at'
     )[:3]
 
-    # ==========================================
-    # فهرست محله‌ها
-    # ==========================================
-
-    neighborhoods = Neighborhood.objects.filter(
-        is_active=True
-    )
-
-    if not all_iran_selected:
-        neighborhoods = neighborhoods.filter(
-            city_id__in=selected_city_ids
-        )
-
-    neighborhoods = neighborhoods.select_related(
-        'city'
-    ).order_by(
-        'city__name',
-        'name'
-    )
 
     # ==========================================
     # اطلاعات شهرهای انتخاب‌شده
@@ -395,6 +417,15 @@ def home(request):
         province__is_active=True
     ).order_by('name')
 
+    selected_province_ids = list(
+        City.objects.filter(
+            id__in=selected_city_ids
+        ).values_list(
+            'province_id',
+            flat=True
+        ).distinct()
+    )
+
     # ==========================================
     # Context
     # ==========================================
@@ -404,13 +435,14 @@ def home(request):
         'listings': listings,
         'featured_listings': featured_listings,
         'neighborhoods': neighborhoods,
+        'selected_province_ids': selected_province_ids,
 
         'selected_cities': selected_cities,
         'selected_city_ids': selected_city_ids,
         'all_iran_selected': all_iran_selected,
 
         'search': search,
-        'selected_neighborhood': neighborhood_id,
+        'selected_neighborhood_ids': selected_neighborhood_ids,
         'min_price': min_price,
         'max_price': max_price,
         'selected_condition': condition,
@@ -421,69 +453,116 @@ def home(request):
 
 
 
+
 @require_POST
 def select_city(request):
 
-    # انتخاب کل ایران
     all_iran = request.POST.get('all_iran_selected') == '1'
 
-    # دریافت شناسه شهرهای انتخاب‌شده
     city_ids = request.POST.getlist('city_ids')
+    removed_city_ids = request.POST.getlist('removed_city_ids')
 
+    # انتخاب کل ایران
     if all_iran:
 
         if request.user.is_authenticated:
+
             request.user.selected_cities.clear()
             request.user.all_iran_selected = True
-            request.user.save(update_fields=['all_iran_selected'])
-
-        else:
-            request.session['all_iran_selected'] = True
-            request.session['selected_city_ids'] = []
-
-    else:
-
-        # اعتبارسنجی شناسه شهرها
-        city_ids = list(set(
-            city_id for city_id in city_ids
-            if city_id.isdigit()
-        ))
-
-        cities = City.objects.filter(
-            id__in=city_ids,
-            is_active=True,
-            province__is_active=True
-        )
-
-        # حداقل یک شهر باید انتخاب شود
-        if not cities.exists():
-            messages.error(
-                request,
-                'لطفاً حداقل یک شهر را انتخاب کنید.'
-            )
-            return redirect('/')
-
-        # ذخیره برای کاربر واردشده
-        if request.user.is_authenticated:
-
-            request.user.selected_cities.set(cities)
-
-            request.user.all_iran_selected = False
 
             request.user.save(
                 update_fields=['all_iran_selected']
             )
 
-        # ذخیره برای کاربر مهمان
         else:
 
-            request.session['all_iran_selected'] = False
+            request.session['all_iran_selected'] = True
+            request.session['selected_city_ids'] = []
+            request.session.modified = True
 
-            request.session['selected_city_ids'] = list(
-                cities.values_list('id', flat=True)
+        return redirect('/')
+
+    # اعتبارسنجی شهرهای جدید
+    city_ids = list(set(
+        city_id for city_id in city_ids
+        if city_id.isdigit()
+    ))
+
+    removed_city_ids = list(set(
+        city_id for city_id in removed_city_ids
+        if city_id.isdigit()
+    ))
+
+    valid_cities = City.objects.filter(
+        is_active=True,
+        province__is_active=True
+    )
+
+    valid_ids = set(
+        valid_cities.filter(
+            id__in=city_ids
+        ).values_list('id', flat=True)
+    )
+
+    removed_ids = set(
+        valid_cities.filter(
+            id__in=removed_city_ids
+        ).values_list('id', flat=True)
+    )
+
+    if request.user.is_authenticated:
+
+        # شهرهای قبلی
+        previous_ids = set(
+            request.user.selected_cities.values_list(
+                'id', flat=True
+            )
+        )
+
+        # اضافه کردن شهرهای جدید و حذف مواردی که کاربر
+        # با ضربدر حذف کرده است
+        final_ids = (previous_ids | valid_ids) - removed_ids
+
+        if not final_ids:
+
+            messages.error(
+                request,
+                'حداقل یک شهر را انتخاب کنید.'
             )
 
+            return redirect('/')
+
+        request.user.selected_cities.set(final_ids)
+
+        request.user.all_iran_selected = False
+
+        request.user.save(
+            update_fields=['all_iran_selected']
+        )
+
+    else:
+
+        previous_ids = set(
+            request.session.get('selected_city_ids', [])
+        )
+
+        final_ids = (previous_ids | valid_ids) - removed_ids
+
+        if not final_ids:
+
+            messages.error(
+                request,
+                'حداقل یک شهر را انتخاب کنید.'
+            )
+
+            return redirect('/')
+
+        request.session['selected_city_ids'] = list(final_ids)
+        request.session['all_iran_selected'] = False
+        request.session.modified = True
+
     return redirect('/')
+
 
 
 

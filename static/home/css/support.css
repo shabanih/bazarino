@@ -1,0 +1,460 @@
+
+/* =========================================
+   فونت وزیر
+========================================= */
+
+@font-face {
+    font-family: VazirB2;
+    src: url('../fonts/Vazir.eot');
+    src: url('../fonts/Vazir.eot?#iefix') format('embedded-opentype'),
+         url('../fonts/Vazir.woff2') format('woff2'),
+         url('../fonts/Vazir.woff') format('woff'),
+         url('../fonts/Vazir.ttf') format('truetype');
+    font-weight: normal;
+}
+
+@font-face {
+    font-family: Vazir;
+    src: url('../fonts/Vazir-Thin.eot');
+    src: url('../fonts/Vazir-Thin.eot?#iefix') format('embedded-opentype'),
+         url('../fonts/Vazir-Thin.woff2') format('woff2'),
+         url('../fonts/Vazir-Thin.woff') format('woff'),
+         url('../fonts/Vazir-Thin.ttf') format('truetype');
+    font-weight: 100;
+}
+
+@font-face {
+    font-family: VazirB1;
+    src: url('../fonts/Vazir-Light.eot');
+    src: url('../fonts/Vazir-Light.eot?#iefix') format('embedded-opentype'),
+         url('../fonts/Vazir-Light.woff2') format('woff2'),
+         url('../fonts/Vazir-Light.woff') format('woff'),
+         url('../fonts/Vazir-Light.ttf') format('truetype');
+    font-weight: 300;
+}
+
+@font-face {
+    font-family: VazirB3;
+    src: url('../fonts/Vazir-Medium.eot');
+    src: url('../fonts/Vazir-Medium.eot?#iefix') format('embedded-opentype'),
+         url('../fonts/Vazir-Medium.woff2') format('woff2'),
+         url('../fonts/Vazir-Medium.woff') format('woff'),
+         url('../fonts/Vazir-Medium.ttf') format('truetype');
+    font-weight: 500;
+}
+
+@font-face {
+    font-family: VazirB4;
+    src: url('../fonts/Vazir-Black.eot');
+    src: url('../fonts/Vazir-Black.eot?#iefix') format('embedded-opentype'),
+         url('../fonts/Vazir-Black.woff2') format('woff2'),
+         url('../fonts/Vazir-Black.woff') format('woff'),
+         url('../fonts/Vazir-Black.ttf') format('truetype');
+    font-weight: 900;
+}
+
+@font-face {
+    font-family: VazirBold;
+    src: url('../fonts/Vazir-Bold.eot');
+    src: url('../fonts/Vazir-Bold.eot?#iefix') format('embedded-opentype'),
+         url('../fonts/Vazir-Bold.woff2') format('woff2'),
+         url('../fonts/Vazir-Bold.woff') format('woff'),
+         url('../fonts/Vazir-Bold.ttf') format('truetype');
+    font-weight: bold;
+}
+
+
+/* =========================================
+   تنظیمات عمومی
+========================================= */
+
+* {
+    font-family: 'Vazir', sans-serif;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Vazir', sans-serif !important;
+    color: var(--text-color);
+    background-color: var(--background-color);
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Vazir', sans-serif;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: 'Vazir', sans-serif;
+}
+
+button {
+    cursor: pointer;
+}
+
+::selection {
+    background: var(--primary-soft);
+    color: var(--primary-color);
+}
+
+
+/* =========================================
+   دکمه‌های عمومی
+========================================= */
+
+.btn-primary,
+.btn-market {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #FFFFFF;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.btn-primary:hover,
+.btn-market:hover {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+    color: #FFFFFF;
+}
+
+.btn-outline-primary {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #FFFFFF;
+}
+
+.btn:focus,
+.form-control:focus {
+    box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.13);
+}
+
+
+.support-container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 15px;
+}
+
+.support-header {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+    border: 1px solid #eee;
+}
+
+.support-header h4 {
+    color: var(--primary-color);
+    font-weight: 700;
+}
+
+.support-card {
+    background: white;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.support-count {
+    background: #f3f4fc;
+    color: var(--primary-color);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.btn-support {
+    background: var(--primary-color);
+    color: white;
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 18px;
+}
+
+.btn-support:hover {
+    background: var(--primary-hover);
+    color: white;
+}
+
+.empty-support {
+    text-align: center;
+    padding: 65px 15px;
+    color: #888;
+}
+
+.empty-support i {
+    font-size: 55px;
+    color: #c5c8e5;
+}
+
+.ticket-item {
+    padding: 17px;
+    border-bottom: 1px solid #eee;
+}
+
+.ticket-item:last-child {
+    border-bottom: 0;
+}
+
+.ticket-item h6 {
+    font-weight: 600;
+    color: #333;
+}
+
+/*----------*/
+
+.support-create-container {
+    max-width: 850px;
+    margin: 45px auto;
+    padding: 0 15px;
+}
+
+.support-create-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 3px 18px rgba(0,0,0,.05);
+}
+
+.support-create-title {
+    color: #2E3192;
+    font-weight: 700;
+}
+
+.support-create-subtitle {
+    color: #777;
+    font-size: 13px;
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+    min-height: 45px;
+    border-color: #e2e2eb;
+}
+
+textarea.form-control {
+    min-height: 150px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #2E3192;
+    box-shadow: 0 0 0 3px rgba(46,49,146,.1);
+}
+
+.btn-support {
+    background: #2E3192;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 25px;
+}
+
+.btn-support:hover {
+    background: #242675;
+    color: white;
+}
+
+.btn-back {
+    color: #666;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.btn-back:hover {
+    color: #2E3192;
+}
+
+.errorlist {
+    color: #dc3545;
+    font-size: 12px;
+    padding-right: 18px;
+    margin-top: 5px;
+}
+
+@media(max-width:576px) {
+    .support-create-card {
+        padding: 20px 15px;
+    }
+
+    .support-create-container {
+        margin-top: 25px;
+    }
+}
+
+/*---------------------------------*/
+
+.ticket-container {
+    max-width: 950px;
+    margin: 40px auto;
+    padding: 0 15px;
+}
+
+.ticket-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 3px 18px rgba(0,0,0,.05);
+    overflow: hidden;
+}
+
+.ticket-header {
+    padding: 22px 25px;
+    border-bottom: 1px solid #eee;
+}
+
+.ticket-title {
+    color: #2E3192;
+    font-weight: 700;
+}
+
+.ticket-info {
+    color: #777;
+    font-size: 13px;
+}
+
+.ticket-status {
+    border-radius: 20px;
+    padding: 6px 13px;
+    font-size: 12px;
+}
+
+.status-new {
+    background: #e8f0ff;
+    color: #2456a6;
+}
+
+.status-in_progress {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-answered {
+    background: #d1e7dd;
+    color: #146c43;
+}
+
+.status-closed {
+    background: #eee;
+    color: #666;
+}
+
+.conversation {
+    padding: 25px;
+    min-height: 350px;
+    background: #fafaff;
+}
+
+.message-row {
+    display: flex;
+    margin-bottom: 22px;
+}
+
+.message-row.user {
+    justify-content: flex-start;
+}
+
+.message-row.support {
+    justify-content: flex-end;
+}
+
+.message-box {
+    max-width: 75%;
+    padding: 14px 17px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 2;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.message-row.user .message-box {
+    background: #e9eaf8;
+    border-bottom-right-radius: 3px;
+}
+
+.message-row.support .message-box {
+    background: #fff;
+    border: 1px solid #e8e8ef;
+    border-bottom-left-radius: 3px;
+}
+
+.message-sender {
+    font-weight: 700;
+    font-size: 12px;
+    margin-bottom: 5px;
+    color: #2E3192;
+}
+
+.message-date {
+    display: block;
+    text-align: left;
+    font-size: 10px;
+    color: #888;
+    margin-top: 7px;
+}
+
+.message-attachment {
+    display: block;
+    max-width: 220px;
+    max-height: 180px;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.ticket-footer {
+    padding: 20px 25px;
+    border-top: 1px solid #eee;
+}
+
+.btn-support {
+    background: #2E3192;
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 22px;
+}
+
+.btn-support:hover {
+    background: #242675;
+    color: #fff;
+}
+
+@media(max-width:576px) {
+    .message-box {
+        max-width: 90%;
+    }
+
+    .ticket-header,
+    .conversation,
+    .ticket-footer {
+        padding: 16px;
+    }
+}
+
+
+

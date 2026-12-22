@@ -1,9 +1,11 @@
+{% load poll_extras %}
+{% load static %}
 <header class="main-header">
     <div class="container">
         <div class="d-flex align-items-center gap-3 py-3 flex-wrap">
 
             <!-- لوگو -->
-            <a href="/static" class="header-logo">
+            <a href="{% url 'home' %}" class="header-logo">
                 نفتاد
             </a>
 
@@ -19,37 +21,45 @@
     <span>
         {% if all_iran_selected %}
             کل ایران
-        {% elif selected_cities %}
-            {% for city in selected_cities %}
-                {{ city.name }}{% if not forloop.last %}، {% endif %}
-            {% endfor %}
         {% else %}
-            انتخاب شهر
+            {{ selected_cities|length|to_persian_number }} شهر
         {% endif %}
     </span>
 
-    <i class="bi bi-chevron-down"></i>
+{#    <i class="bi bi-chevron-down"></i>#}
 
 </button>
 
 
             <!-- جستجو -->
-            <form method="get"
-                  action="/static"
-                  class="header-search flex-grow-1">
 
-                <div class="input-group">
-                    <span class="input-group-text border-0 bg-light">
-                        <i class="bi bi-search"></i>
-                    </span>
+<form method="get"
+      action="{% url 'home' %}"
+      class="header-search flex-grow-1">
 
-                    <input type="text"
-                           name="q"
-                           class="form-control search-input"
-                           value="{{ request.GET.q|default:'' }}"
-                           placeholder="جستجو در آگهی‌های بازارینو...">
-                </div>
-            </form>
+    <div class="input-group w-75">
+
+        <span class="input-group-text border-0 bg-light">
+            <i class="bi bi-search"></i>
+        </span>
+
+        <input type="text"
+               name="q"
+               class="form-control search-input"
+               value="{{ request.GET.q|default:'' }}"
+               placeholder="جستجو در آگهی‌های نفتاد..."
+               autocomplete="off">
+
+        {% if request.GET.q %}
+            <a href="{% url 'home' %}"
+               class="input-group-text border-0 bg-light"
+               title="بازگشت به صفحه اصلی">
+                <i class="bi bi-x-circle"></i>
+            </a>
+        {% endif %}
+
+    </div>
+</form>
 
             <!-- وضعیت ورود کاربر -->
             {% if request.user.is_authenticated %}
@@ -131,14 +141,26 @@
 
             {% endif %}
 
-            <!-- پشتیبانی -->
-            <a href="#"
-               class="text-nowrap me-3">
+{% if request.user.is_authenticated %}
 
-                <span > <i class="bi bi-headset"></i>
-                    پشتیبانی</span>
+    <a href="{% url 'user_ticket' %}"
+       class="text-nowrap me-3">
+        <i class="bi bi-headset"></i>
+        پشتیبانی
+    </a>
 
-            </a>
+{% else %}
+
+    <a href="#"
+       class="text-nowrap me-3"
+       data-bs-toggle="modal"
+       data-bs-target="#loginModal"
+       data-next-url="{% url 'user_ticket' %}">
+        <i class="bi bi-headset"></i>
+        پشتیبانی
+    </a>
+
+{% endif %}
 
             <!-- ثبت آگهی -->
             <a href="#" class="btn btn-market text-nowrap">
@@ -149,6 +171,7 @@
         </div>
     </div>
 </header>
+
 
 <!-- مدال ورود بازارینو -->
 <div class="modal fade" id="loginModal" tabindex="-1"

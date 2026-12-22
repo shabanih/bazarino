@@ -10,14 +10,14 @@
                 {% csrf_token %}
 
                 <div class="city-modal-header">
-
+  <h5 id="cityModalLabel">انتخاب شهر</h5>
                     <button type="button"
                             class="city-clear-btn"
                             id="clearCitySelection">
                         حذف همه
                     </button>
 
-                    <h5 id="cityModalLabel">انتخاب شهر</h5>
+
 
                 </div>
 
@@ -42,15 +42,18 @@
                                autocomplete="off">
                     </div>
 
-                    <div class="city-selected-summary" id="citySelectedSummary">
-                        <span id="selectedCityCount">۰ شهر انتخاب شده</span>
-                    </div>
+{#                    <div class="city-selected-summary" id="citySelectedSummary">#}
+{#                        <span id="selectedCityCount">۰ شهر انتخاب شده</span>#}
+{#                    </div>#}
+<div id="citySelectedSummary" class="city-selected-summary">
+{#    <span id="selectedCityCount">۰ شهر انتخاب شده</span>#}
+    <div id="selectedCityTags" class="selected-city-tags"></div>
+</div>
+                    <div class="city-list-container mt-4">
 
-                    <div class="city-list-container">
-
-                        <div class="city-list-title">
-                            همه شهرها
-                        </div>
+{#                        <div class="city-list-title">#}
+{#                            همه شهرها#}
+{#                        </div>#}
 
                         <!-- کل ایران -->
                         <label class="city-option all-iran-option">
@@ -66,51 +69,69 @@
                         </label>
 
                         <!-- استان‌ها -->
-                        <div id="provinceList">
+                      <!-- استان‌ها -->
+<div id="provinceList">
 
-                            {% for province in provinces %}
+    {% for province in provinces %}
 
-                                <div class="province-item"
-                                     data-province="{{ province.name }}">
+        <div class="province-item"
+             data-province="{{ province.name }}">
 
-                                    <button type="button"
-                                            class="province-toggle"
-                                            aria-expanded="false">
+            <div class="province-header">
 
-                                        <span>{{ province.name }}</span>
+                <label class="province-select">
 
-                                        <i class="bi bi-chevron-left"></i>
+                    <input type="checkbox"
+                           class="province-checkbox"
+                           value="{{ province.id }}"
+                           {% if province.id in selected_province_ids %}checked{% endif %}>
 
-                                    </button>
+                    <span class="province-checkmark"></span>
 
-                                    <div class="province-cities">
+                </label>
 
-                                        {% for city in province.cities.all %}
+                <button type="button"
+                        class="province-toggle"
+                        aria-expanded="{% if province.id in selected_province_ids %}true{% else %}false{% endif %}">
 
-                                            <label class="city-option city-item"
-                                                   data-city="{{ city.name }}">
+                    <span>{{ province.name }}</span>
 
-                                                <span>{{ city.name }}</span>
+                    <i class="bi bi-chevron-left"></i>
 
-                                                <input type="checkbox"
-                                                       name="city_ids"
-                                                       value="{{ city.id }}"
-                                                       class="city-checkbox-input"
-                                                       {% if city.id in selected_city_ids %}checked{% endif %}>
+                </button>
 
-                                                <span class="city-checkbox"></span>
+            </div>
 
-                                            </label>
+            <div class="province-cities"
+                 {% if province.id not in selected_province_ids %}hidden{% endif %}>
 
-                                        {% endfor %}
+                {% for city in province.cities.all %}
 
-                                    </div>
+                    <label class="city-option city-item"
+                           data-city="{{ city.name }}">
 
-                                </div>
+                        <span>{{ city.name }}</span>
 
-                            {% endfor %}
+                   <input type="checkbox"
+                       name="city_ids"
+                       value="{{ city.id }}"
+                       class="city-checkbox-input"
+                       {% if city.id in selected_city_ids %}checked{% endif %}
+                       {% if province.id not in selected_province_ids %}disabled{% endif %}>
 
-                        </div>
+                        <span class="city-checkbox"></span>
+
+                    </label>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    {% endfor %}
+
+</div>
 
                         <div id="noCityResult" class="no-city-result d-none">
                             شهری با این نام پیدا نشد.
@@ -121,7 +142,11 @@
                 </div>
 
                 <div class="city-modal-footer">
-
+       <button type="button"
+                            class="city-cancel-btn"
+                            data-bs-dismiss="modal">
+                        انصراف
+                    </button>
                     <button type="submit"
                             class="city-confirm-btn"
                             id="cityConfirmBtn"
@@ -129,11 +154,7 @@
                         تأیید
                     </button>
 
-                    <button type="button"
-                            class="city-cancel-btn"
-                            data-bs-dismiss="modal">
-                        انصراف
-                    </button>
+
 
                 </div>
 

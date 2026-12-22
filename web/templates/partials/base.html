@@ -27,6 +27,33 @@
 <!-- Main -->
 
 <div class="container main-container">
+{#<nav class="category-navbar">#}
+{#    <div class="category-list">#}
+{##}
+{#        <a href="{% url 'home' %}" class="category-item">#}
+{#            <span class="category-icon">#}
+{#                <i class="bi bi-house"></i>#}
+{#            </span>#}
+{#            <span>همه آگهی‌ها</span>#}
+{#        </a>#}
+{##}
+{#        {% for category in categories %}#}
+{#            <a href="{% url 'category_detail' category.slug %}"#}
+{#               class="category-item">#}
+{##}
+{#                {% if category.image %}#}
+{#                    <img src="{{ category.image.url }}"#}
+{#                         alt="{{ category.name }}"#}
+{#                         class="category-icon">#}
+{#                {% endif %}#}
+{##}
+{#                <span>{{ category.name }}</span>#}
+{##}
+{#            </a>#}
+{#        {% endfor %}#}
+{##}
+{#    </div>#}
+{#</nav>#}
 <div class="sidebar_bina g-0">
 
     <!-- Sidebar -->

@@ -1,4 +1,6 @@
- <aside class="sidebar-column">
+
+{% load static %}
+<aside class="sidebar-column">
 
         <div class="sidebar">
 
@@ -40,45 +42,98 @@
             <div class="filter-box mt-4">
 
 
-    <form method="get" action="{% url 'home' %}">
+    <form method="get" action="{% url 'home' %}" id="filterForm">
 
-        <!-- حفظ عبارت جستجو -->
-        <input type="hidden" name="q" value="{{ search }}">
+    <input type="hidden" name="q" value="{{ search }}">
 
-        <!-- انتخاب محله -->
-        <div class="mb-3">
-            <label class="form-label fw-semibold">انتخاب محله</label>
 
-            <select name="neighborhood" class="form-select form-select-sm">
-                <option value="">همه محله‌ها</option>
+    <!-- انتخاب محله -->
+<div class="mb-3">
 
-                {% for neighborhood in neighborhoods %}
-                    <option value="{{ neighborhood.id }}"
-                        {% if selected_neighborhood == neighborhood.id|stringformat:"s" %}selected{% endif %}>
-                        {{ neighborhood.name }} - {{ neighborhood.city.name }}
-                    </option>
-                {% endfor %}
-            </select>
-        </div>
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <label class="form-label fw-semibold mb-0">انتخاب محله</label>
+
+        <button type="button"
+                id="clearNeighborhood"
+                class="filter-clear-btn"
+                title="حذف فیلتر محله">
+            <i class="bi bi-x-circle"></i>
+        </button>
+    </div>
+
+    <div id="selectedNeighborhoodInputs">
+        {% for neighborhood_id in selected_neighborhood_ids %}
+            <input type="hidden"
+                   name="neighborhood"
+                   value="{{ neighborhood_id }}">
+        {% endfor %}
+    </div>
+
+    <div class="neighborhood-select-box">
+
+        <button type="button"
+                class="neighborhood-select-btn"
+                data-bs-toggle="modal"
+                data-bs-target="#neighborhoodModal">
+
+            <span id="selectedNeighborhoodName">همه محله‌ها</span>
+            <i class="bi bi-chevron-down"></i>
+
+        </button>
+
+    </div>
+
+</div>
 
         <hr>
 
         <!-- فیلتر قیمت -->
-        <div class="mb-3">
-            <label class="form-label fw-semibold">فیلتر قیمت</label>
 
+<div class="mb-3">
+
+    <label class="form-label fw-semibold">فیلتر قیمت</label>
+
+    <div class="price-filter-row mb-2">
+
+        <span class="price-label">از</span>
+
+        <div class="price-input-wrapper">
             <input type="number"
                    name="min_price"
-                   class="form-control form-control-sm mb-2"
-                   placeholder="حداقل قیمت"
+                   id="minPrice"
+                   class="form-control form-control-sm"
                    value="{{ min_price }}">
 
+            <button type="button"
+                    class="price-clear-btn"
+                    data-clear="minPrice">
+                <i class="bi bi-x"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <div class="price-filter-row">
+
+        <span class="price-label">تا</span>
+
+        <div class="price-input-wrapper">
             <input type="number"
                    name="max_price"
+                   id="maxPrice"
                    class="form-control form-control-sm"
-                   placeholder="حداکثر قیمت"
                    value="{{ max_price }}">
+
+            <button type="button"
+                    class="price-clear-btn"
+                    data-clear="maxPrice">
+                <i class="bi bi-x"></i>
+            </button>
         </div>
+
+    </div>
+
+</div>
 
         <hr>
 
@@ -86,7 +141,15 @@
        <!-- وضعیت کالا -->
 <div class="mb-3">
 
-    <label class="form-label fw-semibold">وضعیت کالا</label>
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <label class="form-label fw-semibold mb-0">وضعیت کالا</label>
+
+        <button type="button"
+                class="filter-clear-btn"
+                id="clearCondition">
+            <i class="bi bi-x-circle"></i>
+        </button>
+    </div>
 
     <div class="condition-buttons">
 
@@ -119,42 +182,55 @@
         <hr>
 
         <!-- زمان انتشار -->
-        <div class="mb-3">
-            <label class="form-label fw-semibold">زمان انتشار آگهی</label>
+      <div class="mb-3">
 
-            <select name="published_time" class="form-select form-select-sm">
-                <option value="">همه آگهی‌ها</option>
+    <div class="d-flex justify-content-between align-items-center mb-2">
 
-                <option value="hour"
-                    {% if selected_published_time == 'hour' %}selected{% endif %}>
-                    یک ساعت پیش
-                </option>
+        <label class="form-label fw-semibold mb-0">
+            زمان انتشار آگهی
+        </label>
 
-                <option value="1"
-                    {% if selected_published_time == '1' %}selected{% endif %}>
-                    یک روز پیش
-                </option>
-
-                <option value="3"
-                    {% if selected_published_time == '3' %}selected{% endif %}>
-                    سه روز پیش
-                </option>
-
-                <option value="7"
-                    {% if selected_published_time == '7' %}selected{% endif %}>
-                    هفت روز پیش
-                </option>
-            </select>
-        </div>
-
-        <button type="submit" class="btn-market w-100">
-            اعمال فیلترها
+        <button type="button"
+                class="filter-clear-btn"
+                id="clearPublishedTime">
+            <i class="bi bi-x-circle"></i>
         </button>
 
-        <a href="{% url 'home' %}"
-           class="btn btn-outline-secondary btn-sm w-100 mt-2">
-            حذف فیلترها
-        </a>
+    </div>
+
+    <select name="published_time"
+            id="publishedTime"
+            class="form-select form-select-sm">
+
+        <option value="">همه آگهی‌ها</option>
+
+        <option value="hour"
+            {% if selected_published_time == 'hour' %}selected{% endif %}>
+            یک ساعت پیش
+        </option>
+
+        <option value="1"
+            {% if selected_published_time == '1' %}selected{% endif %}>
+            یک روز پیش
+        </option>
+
+        <option value="3"
+            {% if selected_published_time == '3' %}selected{% endif %}>
+            سه روز پیش
+        </option>
+
+        <option value="7"
+            {% if selected_published_time == '7' %}selected{% endif %}>
+            هفت روز پیش
+        </option>
+
+    </select>
+
+</div>
+
+
+
+
 
     </form>
 </div>
@@ -164,3 +240,106 @@
         </div>
 
     </aside>
+
+<!-- Neighborhood Modal -->
+<div class="modal fade"
+     id="neighborhoodModal"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered neighborhood-modal-dialog">
+
+        <div class="modal-content neighborhood-modal-content">
+
+            <div class="modal-header d-flex justify-content-between">
+
+                <h6 class="modal-title ">
+                    <i class="bi bi-geo-alt"></i>
+                    انتخاب محله
+                </h6>
+
+                <button type="button"
+                        class="btn-close ms-0"
+                        data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <!-- جستجوی محله -->
+                <div class="neighborhood-search-box">
+
+                    <i class="bi bi-search"></i>
+
+                    <input type="text"
+                           id="neighborhoodSearch"
+                           class="form-control"
+                           placeholder="جستجوی نام محله یا شهر..."
+                           autocomplete="off">
+
+                </div>
+
+                <!-- همه محله‌ها -->
+                <div class="neighborhood-list" id="neighborhoodList">
+
+    <div class="neighborhood-option"
+         data-id=""
+         data-name="همه محله‌ها">
+
+        <span>همه محله‌ها</span>
+        <i class="bi bi-check-circle"></i>
+
+    </div>
+
+    {% for neighborhood in neighborhoods %}
+
+        <button type="button"
+                class="neighborhood-option"
+                data-id="{{ neighborhood.id }}"
+                data-name="{{ neighborhood.name }}">
+
+            <span>
+                {{ neighborhood.name }}
+                <small>{{ neighborhood.city.name }}</small>
+            </span>
+
+            <i class="bi bi-check-circle"></i>
+
+        </button>
+
+    {% endfor %}
+
+    <div id="neighborhoodNoResult"
+         class="neighborhood-no-result"
+         style="display:none;">
+        محله‌ای پیدا نشد.
+    </div>
+
+</div>
+
+            </div>
+        <!-- Modal Footer -->
+<div class="neighborhood-modal-footer">
+
+    <button type="button"
+            class="btn btn-light"
+            data-bs-dismiss="modal"
+            id="cancelNeighborhood">
+        انصراف
+    </button>
+
+    <button type="button"
+            class="btn btn-market"
+            id="confirmNeighborhood">
+        <i class="bi bi-check2"></i>
+        تأیید
+    </button>
+
+</div>
+
+        </div>
+
+    </div>
+
+</div>

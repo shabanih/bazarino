@@ -1,0 +1,214 @@
+
+{% load static %}
+{% load poll_extras %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>ثبت درخواست پشتیبانی | نفتاد</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+              <link href="/static/home/css/support.css" rel="stylesheet" />
+          <link href="/static/home/css/custom.css" rel="stylesheet" />
+
+
+</head>
+
+<body>
+
+<header class="main-header">
+    <div class="container">
+        <div class="d-flex justify-content-between gap-3 py-3 flex-wrap">
+
+            <!-- لوگو -->
+            <a href="{% url 'home' %}" class="header-logo">
+                نفتاد
+            </a>
+
+
+
+            <!-- وضعیت ورود کاربر -->
+            {% if request.user.is_authenticated %}
+
+                <div class="dropdown bazarino-user-dropdown">
+
+                    <button class="btn bazarino-user-btn dropdown-toggle"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                        <i class="bi bi-person"></i>
+                        بازارینو
+                    </button>
+
+                    <div class="dropdown-menu dropdown-menu-end bazarino-dropdown-menu">
+
+                        <!-- اطلاعات کاربر -->
+                        <div class="bazarino-user-info">
+                            <div class="bazarino-user-title">
+                                <i class="bi bi-person"></i>
+                                <span>پروفایل من</span>
+                            </div>
+
+                            <div class="bazarino-user-phone">
+                                {{ request.user.phone_number }}
+                            </div>
+                        </div>
+
+                        <div class="bazarino-menu-divider"></div>
+
+                        <a href="#" class="bazarino-menu-item">
+                            <i class="bi bi-card-list"></i>
+                            <span>آگهی‌های من</span>
+                        </a>
+
+                        <a href="#" class="bazarino-menu-item">
+                            <i class="bi bi-bookmark"></i>
+                            <span>نشان‌ها</span>
+                        </a>
+
+                        <a href="#" class="bazarino-menu-item">
+                            <i class="bi bi-clock-history"></i>
+                            <span>بازدیدهای اخیر</span>
+                        </a>
+
+                        <a href="#" class="bazarino-menu-item">
+                            <i class="bi bi-gear"></i>
+                            <span>تنظیمات</span>
+                        </a>
+
+                        <div class="bazarino-menu-divider"></div>
+
+                        <!-- خروج -->
+                  <form method="post" action="{% url 'site_logout' %}" id="logoutForm">
+    {% csrf_token %}
+
+    <button type="button"
+            class="bazarino-menu-item bazarino-logout"
+            id="logoutBtn">
+        <i class="bi bi-box-arrow-right"></i>
+        خروج از حساب کاربری
+    </button>
+</form>
+
+                    </div>
+                </div>
+
+            {% else %}
+
+                <!-- دکمه ورود و باز شدن مدال -->
+                <button type="button"
+                        class="btn bazarino-user-btn"
+                        data-bs-toggle="modal"
+                        data-bs-target="#loginModal">
+                <span style="font-weight: 900;">  <i class="bi bi-person"></i>
+                    ورود</span>
+
+                </button>
+
+            {% endif %}
+
+
+        </div>
+    </div>
+</header>
+
+<div class="support-create-container">
+
+    <div class="support-create-card">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+                <h5 class="support-create-title mb-2">
+                    <i class="bi bi-headset me-1"></i>
+                    ثبت درخواست پشتیبانی
+                </h5>
+
+                <div class="support-create-subtitle">
+                    درخواست خود را ثبت کنید تا کارشناسان نفتاد آن را بررسی کنند.
+                </div>
+            </div>
+
+            <a href="{% url 'user_ticket' %}"
+               class="btn-back">
+                <i class="bi bi-arrow-right"></i>
+                بازگشت
+            </a>
+
+        </div>
+
+        <hr class="mb-4">
+
+        <form method="post"
+              enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">
+                    موضوع درخواست
+                </label>
+
+                {{ form.subject }}
+                {{ form.subject.errors }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">
+                    دسته‌بندی درخواست
+                </label>
+
+                {{ form.topic }}
+                {{ form.topic.errors }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">
+                    شرح درخواست
+                </label>
+
+                {{ form.message }}
+                {{ form.message.errors }}
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">
+                    تصویر پیوست (اختیاری)
+                </label>
+
+                {{ form.attachment }}
+                {{ form.attachment.errors }}
+
+                <small class="text-muted">
+                    حداکثر حجم تصویر ۵ مگابایت است.
+                </small>
+            </div>
+
+            <div class="d-flex justify-content-end">
+
+                <button type="submit"
+                        class="btn btn-support">
+
+                    <i class="bi bi-send me-1"></i>
+                    ثبت درخواست
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
