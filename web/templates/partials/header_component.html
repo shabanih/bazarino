@@ -5,30 +5,11 @@
         <div class="d-flex align-items-center gap-3 py-3 flex-wrap">
 
             <!-- لوگو -->
-            <a href="{% url 'home' %}" class="header-logo">
+            <a href="{% url 'home' %}" class="header-logo px-4">
                 نفتاد
             </a>
 
-            <!-- انتخاب شهر -->
 
-<button type="button"
-        class="location-btn"
-        data-bs-toggle="modal"
-        data-bs-target="#cityModal">
-
-    <i class="bi bi-geo-alt"></i>
-
-    <span>
-        {% if all_iran_selected %}
-            کل ایران
-        {% else %}
-            {{ selected_cities|length|to_persian_number }} شهر
-        {% endif %}
-    </span>
-
-{#    <i class="bi bi-chevron-down"></i>#}
-
-</button>
 
 
             <!-- جستجو -->
@@ -60,6 +41,26 @@
 
     </div>
 </form>
+                    <!-- انتخاب شهر -->
+
+<button type="button"
+        class="location-btn"
+        data-bs-toggle="modal"
+        data-bs-target="#cityModal">
+
+    <i class="bi bi-geo-alt"></i>
+
+    <span>
+        {% if all_iran_selected %}
+            کل ایران
+        {% else %}
+            {{ selected_cities|length|to_persian_number }} شهر
+        {% endif %}
+    </span>
+
+{#    <i class="bi bi-chevron-down"></i>#}
+
+</button>
 
             <!-- وضعیت ورود کاربر -->
             {% if request.user.is_authenticated %}
@@ -163,7 +164,7 @@
 {% endif %}
 
             <!-- ثبت آگهی -->
-            <a href="#" class="btn btn-market text-nowrap">
+            <a href="{% url 'create_listing' %}" class="btn btn-market text-nowrap">
                 <i class="bi bi-plus-lg"></i>
                 ثبت آگهی
             </a>

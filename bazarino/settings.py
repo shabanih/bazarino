@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt.token_blacklist',
     'django_render_partial',
     'jalali_date',
+    'sweetify',
 
     'web',
     'support',

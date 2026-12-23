@@ -2,15 +2,22 @@ from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Prefetch, Q
+from django.template.loader import render_to_string
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_GET
 
 from apps.categories.models import Category
-from apps.listings.models import Listing, ListingImage
+from apps.listings.models import Listing, ListingImage, ListingAttributeValue
 from apps.locations.models import Neighborhood, City, Province
+from web.forms import ListingCategoryForm, ListingDetailsForm, ListingLocationImageForm, ListingReviewForm, \
+    DynamicListingAttributesForm
 
 
 def base(request):
@@ -35,7 +42,6 @@ def base(request):
 
 
 def site_header_component(request):
-
     all_iran_selected = False
     selected_city_ids = []
 
@@ -63,8 +69,8 @@ def site_header_component(request):
 
         # بررسی وضعیت انتخاب شهر مهمان
         if (
-            'all_iran_selected' not in request.session
-            and 'selected_city_ids' not in request.session
+                'all_iran_selected' not in request.session
+                and 'selected_city_ids' not in request.session
         ):
             request.session['all_iran_selected'] = True
             request.session['selected_city_ids'] = []
@@ -128,7 +134,6 @@ def site_header_component(request):
 
 @ensure_csrf_cookie
 def home(request):
-
     # ==========================================
     # دریافت شهرهای انتخاب‌شده
     # ==========================================
@@ -161,8 +166,8 @@ def home(request):
 
         # اولین بازدید مهمان: کل ایران
         if (
-            'all_iran_selected' not in request.session
-            and 'selected_city_ids' not in request.session
+                'all_iran_selected' not in request.session
+                and 'selected_city_ids' not in request.session
         ):
             request.session['all_iran_selected'] = True
             request.session['selected_city_ids'] = []
@@ -192,7 +197,6 @@ def home(request):
                 request.session['all_iran_selected'] = True
                 request.session['selected_city_ids'] = []
                 all_iran_selected = True
-
 
     # ==========================================
     # دسته‌بندی‌های اصلی
@@ -277,7 +281,6 @@ def home(request):
         'city__name',
         'name'
     )
-
 
     # ==========================================
     # انتخاب محله
@@ -404,8 +407,7 @@ def home(request):
 
     featured_listings = featured_listings.order_by(
         '-published_at'
-    )[:3]
-
+    )[:4]
 
     # ==========================================
     # اطلاعات شهرهای انتخاب‌شده
@@ -452,11 +454,8 @@ def home(request):
     return render(request, 'home.html', context)
 
 
-
-
 @require_POST
 def select_city(request):
-
     all_iran = request.POST.get('all_iran_selected') == '1'
 
     city_ids = request.POST.getlist('city_ids')
@@ -524,7 +523,6 @@ def select_city(request):
         final_ids = (previous_ids | valid_ids) - removed_ids
 
         if not final_ids:
-
             messages.error(
                 request,
                 'حداقل یک شهر را انتخاب کنید.'
@@ -549,7 +547,6 @@ def select_city(request):
         final_ids = (previous_ids | valid_ids) - removed_ids
 
         if not final_ids:
-
             messages.error(
                 request,
                 'حداقل یک شهر را انتخاب کنید.'
@@ -562,9 +559,6 @@ def select_city(request):
         request.session.modified = True
 
     return redirect('/')
-
-
-
 
 
 def category_detail(request, slug):
@@ -615,3 +609,199 @@ def category_detail(request, slug):
         'category_detail.html',
         context
     )
+
+
+@login_required
+def create_listing(request):
+
+    category_form = ListingCategoryForm(
+        request.POST or None
+    )
+
+    details_form = ListingDetailsForm(
+        request.POST or None
+    )
+
+    location_form = ListingLocationImageForm(
+        request.POST or None,
+        request.FILES or None
+    )
+
+    review_form = ListingReviewForm(
+        request.POST or None
+    )
+
+    category = None
+
+    # تشخیص دسته‌بندی انتخاب‌شده
+    if request.method == 'POST' and category_form.is_valid():
+        category = category_form.cleaned_data['category']
+
+    attributes_form = DynamicListingAttributesForm(
+        request.POST or None,
+        category=category
+    )
+
+    if request.method == 'POST':
+
+        category_valid = category_form.is_valid()
+        details_valid = details_form.is_valid()
+        location_valid = location_form.is_valid()
+        review_valid = review_form.is_valid()
+        attributes_valid = attributes_form.is_valid()
+
+        # حداکثر ۸ تصویر
+        images = location_form.cleaned_data.get('images', []) if location_valid else []
+
+        if len(images) > 8:
+            location_form.add_error(
+                'images',
+                'حداکثر می‌توانید ۸ تصویر برای آگهی انتخاب کنید.'
+            )
+            location_valid = False
+
+        if (
+            category_valid
+            and details_valid
+            and location_valid
+            and review_valid
+            and attributes_valid
+        ):
+
+            try:
+                with transaction.atomic():
+
+                    data = details_form.cleaned_data
+                    location = location_form.cleaned_data
+
+                    listing = Listing(
+                        seller=request.user,
+                        category=category,
+                        title=data['title'],
+                        description=data['description'],
+                        transaction_type=data['transaction_type'],
+                        price=(
+                            data['price']
+                            if data['transaction_type'] == 'sale'
+                            else None
+                        ),
+                        is_negotiable=data['is_negotiable'],
+                        condition=data['condition'],
+                        province=location['province'],
+                        city=location['city'],
+                        neighborhood=location['neighborhood'],
+                        status=Listing.Status.PENDING,
+                    )
+
+                    listing.full_clean()
+                    listing.save()
+
+                    # ذخیره تصاویر
+                    for index, image in enumerate(images):
+                        listing_image = ListingImage(
+                            listing=listing,
+                            image=image,
+                            sort_order=index
+                        )
+                        listing_image.full_clean()
+                        listing_image.save()
+
+                    # ذخیره ویژگی‌های اختصاصی دسته‌بندی
+                    attribute_values = (
+                        attributes_form.get_attribute_values()
+                    )
+
+                    for attribute_id, value in attribute_values.items():
+
+                        if hasattr(value, 'isoformat'):
+                            value = value.isoformat()
+
+                        elif isinstance(value, Decimal):
+                            value = str(value)
+
+                        attribute_value = ListingAttributeValue(
+                            listing=listing,
+                            attribute_id=attribute_id,
+                            value=value
+                        )
+
+                        attribute_value.full_clean()
+                        attribute_value.save()
+
+                messages.success(
+                    request,
+                    'آگهی شما با موفقیت ثبت شد و در انتظار بررسی است.'
+                )
+
+                return redirect('create_listing')
+
+            except ValidationError as error:
+                messages.error(
+                    request,
+                    'اطلاعات واردشده معتبر نیست. لطفاً موارد را بررسی کنید.'
+                )
+
+    context = {
+        'category_form': category_form,
+        'details_form': details_form,
+        'location_form': location_form,
+        'review_form': review_form,
+        'attributes_form': attributes_form,
+
+        'categories': list(
+            Category.objects.filter(is_active=True).values(
+                'id', 'name', 'parent_id'
+            )
+        ),
+        'provinces': list(
+            Province.objects.filter(is_active=True).values(
+                'id', 'name'
+            )
+        ),
+
+        'cities': list(
+            City.objects.filter(is_active=True).values(
+                'id', 'name', 'province_id'
+            )
+        ),
+
+        'neighborhoods': list(
+            Neighborhood.objects.filter(is_active=True).values(
+                'id', 'name', 'city_id'
+            )
+        ),
+    }
+
+    return render(
+        request,
+        'create_listing.html',
+        context
+    )
+
+
+@require_GET
+def listing_attributes(request):
+    category_id = request.GET.get('category_id')
+
+    if not category_id:
+        return HttpResponse('', status=400)
+
+    try:
+        category = Category.objects.get(
+            id=category_id,
+            is_active=True
+        )
+    except Category.DoesNotExist:
+        return HttpResponse('', status=404)
+
+    attributes_form = DynamicListingAttributesForm(
+        category=category
+    )
+
+    html = render_to_string(
+        'partials/listing_attributes_fields.html',
+        {'attributes_form': attributes_form},
+        request=request
+    )
+
+    return HttpResponse(html)

@@ -192,6 +192,7 @@ button {
     color: #ED1C24;
     white-space: nowrap;
     transition: 0.2s;
+    /*padding: 20px;*/
 }
 
 .header-logo:hover {
@@ -200,12 +201,12 @@ button {
 
 .location-btn {
     background: var(--light-background);
-    border: 1px solid transparent;
+    border: 1px solid #b3d7ff;
     border-radius: 8px;
     padding: 11px 14px;
     font-size: 13px;
     white-space: nowrap;
-    color: #555;
+    color: #2a2929;
     transition: 0.2s;
 }
 
@@ -1577,4 +1578,206 @@ button {
     left: 5px;
     top: 50%;
     transform: translateY(-50%);
+}
+
+/*-----------------------------------------*/
+
+.listing-create-page {
+    max-width: 950px;
+}
+
+.listing-panel {
+    background: #fff;
+    border: 1px solid #e8e9f1;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.listing-create-page .form-label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.listing-create-page .form-control,
+.listing-create-page .form-select {
+    min-height: 43px;
+    font-size: 13px;
+    border-color: #e2e3eb;
+}
+
+.listing-create-page textarea.form-control {
+    min-height: 115px;
+}
+
+.listing-create-page .form-control:focus,
+.listing-create-page .form-select:focus {
+    border-color: #2E3192;
+    box-shadow: 0 0 0 3px rgba(46,49,146,.08);
+}
+
+.hidden-fields {
+    display: none;
+}
+
+.select-modal-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: right;
+    color: #555;
+    background: #fff;
+}
+
+.select-modal-button span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.category-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.category-item {
+    width: 100%;
+    border: 1px solid #e9e9ef;
+    background: #fff;
+    padding: 13px;
+    border-radius: 8px;
+    text-align: right;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+}
+
+.category-item:hover {
+    background: #f3f4fc;
+    border-color: #2E3192;
+    color: #2E3192;
+}
+
+.category-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.image-upload-area {
+    border: 2px dashed #d8d9e8;
+    border-radius: 10px;
+    background: #fafaff;
+    min-height: 135px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    gap: 8px;
+    color: #2E3192;
+}
+
+.image-upload-area:hover {
+    background: #f3f4fc;
+    border-color: #2E3192;
+}
+
+.image-upload-area i {
+    font-size: 30px;
+}
+
+.image-upload-area span {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.image-upload-area small {
+    color: #888;
+    font-size: 11px;
+}
+
+#id_images {
+    display: none;
+}
+
+.preview-title {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.empty-preview {
+    border: 1px dashed #ddd;
+    border-radius: 8px;
+    padding: 25px;
+    text-align: center;
+    color: #999;
+    font-size: 12px;
+}
+
+.image-preview-item {
+    position: relative;
+}
+
+.image-preview-item img {
+    width: 100%;
+    height: 125px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #eee;
+}
+
+.remove-preview {
+    position: absolute;
+    top: 5px;
+    left: 12px;
+    width: 25px;
+    height: 25px;
+    border: none;
+    border-radius: 50%;
+    background: #ED1C24;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.submit-listing-btn {
+    background: #2E3192;
+    border-color: #2E3192;
+    min-width: 220px;
+    padding: 12px 25px;
+}
+
+.submit-listing-btn:hover {
+    background: #242675;
+    border-color: #242675;
+}
+
+@media(max-width: 576px) {
+
+    .listing-panel {
+        padding: 14px;
+    }
+
+    .listing-create-page .form-label {
+        font-size: 11px;
+    }
+
+    .listing-create-page .form-control,
+    .listing-create-page .form-select {
+        font-size: 11px;
+        padding: 7px;
+    }
+
+    .select-modal-button {
+        font-size: 10px !important;
+    }
+
+    .image-preview-item img {
+        height: 95px;
+    }
+
 }

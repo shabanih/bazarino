@@ -14,7 +14,12 @@ class Listing(models.Model):
 
     class TransactionType(models.TextChoices):
         SALE = 'sale', 'فروش'
-        FREE = 'free', 'رایگان'
+        FREE = 'free', 'خرید'
+
+    class ContactMethod(models.TextChoices):
+        CHAT = 'chat', 'گفت‌وگو در چت'
+        PHONE = 'phone', '  تماس تلفنی'
+        BOTH = 'both', 'چت و تماس تلفنی'
 
     class Status(models.TextChoices):
         DRAFT = 'draft', 'پیش‌نویس'
@@ -45,6 +50,12 @@ class Listing(models.Model):
 
     description = models.TextField(
         verbose_name='توضیحات آگهی'
+    )
+    contact_method = models.CharField(
+        max_length=10,
+        choices=ContactMethod.choices,
+        default=ContactMethod.CHAT,
+        verbose_name='روش ارتباط با فروشنده'
     )
 
     transaction_type = models.CharField(
@@ -268,9 +279,18 @@ class ListingAttributeValue(models.Model):
         super().clean()
 
         if self.listing_id and self.attribute_id:
-            if self.listing.category_id != self.attribute.category_id:
+
+            current_category = self.listing.category
+
+            valid_category_ids = []
+
+            while current_category:
+                valid_category_ids.append(current_category.id)
+                current_category = current_category.parent
+
+            if self.attribute.category_id not in valid_category_ids:
                 raise ValidationError(
-                    'این ویژگی متعلق به دسته‌بندی آگهی نیست.'
+                    'این ویژگی متعلق به دسته‌بندی آگهی یا دسته‌بندی والد آن نیست.'
                 )
 
     def __str__(self):

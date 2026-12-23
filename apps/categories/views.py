@@ -1,11 +1,11 @@
 
 from rest_framework import generics
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAdminUser
 
-from .models import Category
+from .models import Category, CategoryAttribute
 from .serializers import (
     CategoryListSerializer,
-    CategoryDetailSerializer,
+    CategoryDetailSerializer, CategoryWriteSerializer, CategoryAttributeWriteSerializer,
 )
 
 
@@ -40,3 +40,16 @@ class CategoryDetailView(generics.RetrieveAPIView):
             'attributes__options',
             'children'
         )
+
+
+
+class CategoryCreateView(generics.CreateAPIView):
+    queryset = Category.objects.all()
+    serializer_class = CategoryWriteSerializer
+    permission_classes = [IsAdminUser]
+
+
+class CategoryAttributeCreateView(generics.CreateAPIView):
+    queryset = CategoryAttribute.objects.all()
+    serializer_class = CategoryAttributeWriteSerializer
+    permission_classes = [IsAdminUser]

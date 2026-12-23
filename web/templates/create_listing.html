@@ -1,0 +1,515 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% load poll_extras %}
+
+{% block title %}ثبت آگهی جدید | نفتاد{% endblock %}
+
+{% block content %}
+
+<div class="container py-4 listing-create-page">
+ {{ form.non_field_errors }}
+                    <div class="container p-0">
+                    {% if messages %}
+                      <div class="mt-3 mb-4">
+                        {% for message in messages %}
+                          <div class="alert {% if 'error' in message.tags %}alert-danger{% else %}alert-{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+
+                            <div class="me-5 text-dark ">
+                              {{ message }}
+                            </div>
+
+                            <button type="button" class="btn-close bg-white bordered text-dark" data-bs-dismiss="alert" aria-label="Close"></button>
+                          </div>
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                    </div>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h5 class="fw-bold p-0 m-0" style="color: #2E3192; font-family: VazirB2;">ثبت آگهی جدید</h5>
+{#            <small class="text-muted">#}
+{#                اطلاعات آگهی خود را وارد کنید.#}
+{#            </small>#}
+        </div>
+
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-right"></i>
+            بازگشت
+        </a>
+    </div>
+
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+
+    <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <!-- فیلدهای اصلی دسته بندی و موقعیت که توسط مدال کنترل می شوند -->
+        <div class="hidden-fields">
+
+            {{ category_form.category }}
+
+            {{ location_form.province }}
+            {{ location_form.city }}
+            {{ location_form.neighborhood }}
+
+        </div>
+
+
+        <!-- نوع آگهی، دسته بندی و موقعیت -->
+        <div class="listing-panel mb-3">
+
+            <div class="row g-3">
+
+                <div class="col-3">
+
+                    <label class="form-label">نوع آگهی</label>
+
+                    {{ details_form.transaction_type }}
+
+                    {% for error in details_form.transaction_type.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="col-6">
+
+                    <label class="form-label">دسته‌بندی</label>
+
+                    <button type="button"
+                            class="form-control select-modal-button"
+                            data-bs-toggle="modal"
+                            data-bs-target="#categoryModal">
+
+                        <span id="selectedCategory">
+                            انتخاب دسته‌بندی
+                        </span>
+
+                        <i class="bi bi-chevron-down"></i>
+
+                    </button>
+
+                    {% for error in category_form.category.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="col-3">
+
+                    <label class="form-label">موقعیت</label>
+
+                    <button type="button"
+                            class="form-control select-modal-button"
+                            data-bs-toggle="modal"
+                            data-bs-target="#locationModal">
+
+                        <span id="selectedLocation">
+                            انتخاب موقعیت
+                        </span>
+
+                        <i class="bi bi-geo-alt"></i>
+
+                    </button>
+
+                    {% for error in location_form.province.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+
+                    {% for error in location_form.city.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+
+                    {% for error in location_form.neighborhood.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- عنوان و توضیحات -->
+        <div class="listing-panel mb-3">
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    {{ details_form.title.label }}
+                </label>
+
+                {{ details_form.title }}
+
+                {% for error in details_form.title.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+            <div>
+
+                <label class="form-label">
+                    {{ details_form.description.label }}
+                </label>
+
+                {{ details_form.description }}
+
+                {% for error in details_form.description.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- وضعیت و قیمت -->
+        <div class="listing-panel mb-3">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+
+                    <label class="form-label">
+                        {{ details_form.condition.label }}
+                    </label>
+
+                    {{ details_form.condition }}
+
+                    {% for error in details_form.condition.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="col-md-5" id="priceField">
+
+                    <label class="form-label">
+                        {{ details_form.price.label }}
+                    </label>
+
+                    {{ details_form.price }}
+
+                    {% for error in details_form.price.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="col-md-3 d-flex align-items-end pb-2">
+
+                    <div class="form-check">
+
+                        {{ details_form.is_negotiable }}
+
+                        <label class="form-check-label">
+                            قیمت توافقی
+                        </label>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ویژگی های اختصاصی دسته بندی -->
+   <div id="dynamicAttributesContainer"
+     data-url="{% url 'listing_attributes' %}">
+
+    {% include 'partials/listing_attributes_fields.html' %}
+
+</div>
+
+
+        <!-- تصاویر -->
+        <div class="listing-panel mb-3">
+
+{#            <h6 class="fw-bold mb-3">تصاویر کالا</h6>#}
+
+            <label for="id_images" class="image-upload-area">
+
+                <i class="bi bi-cloud-arrow-up"></i>
+
+                <span>انتخاب تصاویر آگهی</span>
+
+                <small>حداکثر ۸ تصویر انتخاب کنید</small>
+
+            </label>
+
+            {{ location_form.images }}
+
+            {% for error in location_form.images.errors %}
+                <div class="text-danger small mt-2">
+                    {{ error }}
+                </div>
+            {% endfor %}
+
+
+            <div class="mt-4">
+
+                <div class="preview-title mb-2">
+                    پیش‌نمایش تصاویر
+                </div>
+
+                <div id="imagePreview" class="row g-3">
+
+                    <div id="emptyPreview" class="col-12">
+                        <div class="empty-preview">
+                            هنوز تصویری انتخاب نشده است.
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+<div class="listing-panel mb-3">
+    <h6 class="fw-bold mb-3">روش ارتباط با فروشنده</h6>
+
+    <div class="d-flex flex-row flex-wrap align-items-center gap-4" style="font-size: small;">
+
+        <div class="form-check">
+            <input type="radio" name="contact_method" value="chat"
+                   id="contact_chat" class="form-check-input"
+                   {% if details_form.contact_method.value == 'chat' or not details_form.contact_method.value %}checked{% endif %}>
+            <label class="form-check-label" for="contact_chat">
+                <span>
+                      گفت‌وگو در چت
+                </span>
+
+            </label>
+        </div>
+
+        <div class="form-check">
+            <input type="radio" name="contact_method" value="phone"
+                   id="contact_phone" class="form-check-input"
+                   {% if details_form.contact_method.value == 'phone' %}checked{% endif %}>
+            <label class="form-check-label" for="contact_phone">
+                نمایش شماره تماس
+                <span class="text-muted me-2" dir="ltr">
+                    {{ request.user.phone_number }}
+                </span>
+            </label>
+        </div>
+
+        <div class="form-check">
+            <input type="radio" name="contact_method" value="both"
+                   id="contact_both" class="form-check-input"
+                   {% if details_form.contact_method.value == 'both' %}checked{% endif %}>
+            <label class="form-check-label" for="contact_both">
+                چت و تماس تلفنی
+            </label>
+        </div>
+
+    </div>
+
+    {% for error in details_form.contact_method.errors %}
+        <div class="text-danger small mt-2">{{ error }}</div>
+    {% endfor %}
+</div>
+
+
+
+        <!-- تایید نهایی -->
+        <div class="listing-panel mb-3" style="font-size: small;">
+
+            <div class="form-check">
+
+                {{ review_form.confirm }}
+
+                <label class="form-check-label">
+                    {{ review_form.confirm.label }}
+                </label>
+
+            </div>
+
+            {% for error in review_form.confirm.errors %}
+                <div class="text-danger small mt-2">
+                    {{ error }}
+                </div>
+            {% endfor %}
+
+        </div>
+
+
+        <!-- ثبت نهایی -->
+        <div class="text-center mt-4">
+
+            <p class="text-muted small mb-3">
+                آگهی شما پس از ثبت برای بررسی مدیریت ارسال می‌شود.
+            </p>
+
+            <button type="submit" class="btn btn-primary submit-listing-btn">
+                <i class="bi bi-check-circle me-1"></i>
+                تأیید و ثبت آگهی
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- مدال دسته بندی -->
+<div class="modal fade" id="categoryModal" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">انتخاب دسته‌بندی</h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"></button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <div class="category-breadcrumb mb-3" id="categoryBreadcrumb">
+                    <button type="button" class="btn btn-sm btn-light">
+                        همه دسته‌ها
+                    </button>
+                </div>
+
+                <div id="categoryList" class="category-list"></div>
+
+                <div class="text-danger small mt-2" id="categoryModalError"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- مدال موقعیت -->
+<div class="modal fade" id="locationModal" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">انتخاب موقعیت مکانی</h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"></button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <div class="mb-3">
+
+                    <label class="form-label">استان</label>
+
+                    <select id="modalProvince" class="form-select">
+                        <option value="">انتخاب استان</option>
+
+                        {% for province in location_form.province.field.queryset %}
+                            <option value="{{ province.id }}">
+                                {{ province.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <label class="form-label">شهر</label>
+
+                    <select id="modalCity" class="form-select" disabled>
+                        <option value="">ابتدا استان را انتخاب کنید</option>
+                    </select>
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <label class="form-label">محله</label>
+
+                    <select id="modalNeighborhood" class="form-select" disabled>
+                        <option value="">انتخاب محله (اختیاری)</option>
+                    </select>
+
+                </div>
+
+                <div class="text-danger small" id="locationModalError"></div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-primary w-100"
+                        id="confirmLocation">
+
+                    تأیید موقعیت
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{{ categories|json_script:"categories-data" }}
+{{ cities|json_script:"cities-data" }}
+{{ neighborhoods|json_script:"neighborhoods-data" }}
+
+
+
+  <script>
+  // صبر می‌کنه 3 ثانیه بعد، پیام‌ها رو محو می‌کنه
+  setTimeout(function() {
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+      // استفاده از کلاس Bootstrap fade و remove
+      alert.classList.remove('show');
+      alert.classList.add('hide'); // fade out
+      setTimeout(() => alert.remove(), 500); // بعد از fade حذف می‌کنه
+    });
+  }, 5000); // 3000 میلی‌ثانیه = 3 ثانیه
+</script>
+{% endblock %}

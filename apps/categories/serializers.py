@@ -104,3 +104,67 @@ class CategoryDetailSerializer(serializers.ModelSerializer):
             many=True,
             context=self.context
         ).data
+
+
+
+class CategoryAttributeOptionWriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CategoryAttributeOption
+        fields = [
+            'id',
+            'label',
+            'value',
+            'sort_order',
+        ]
+
+
+class CategoryAttributeWriteSerializer(serializers.ModelSerializer):
+    options = CategoryAttributeOptionWriteSerializer(
+        many=True,
+        required=False
+    )
+
+    class Meta:
+        model = CategoryAttribute
+        fields = [
+            'id',
+            'category',
+            'name',
+            'key',
+            'field_type',
+            'is_required',
+            'is_filterable',
+            'is_searchable',
+            'unit',
+            'help_text',
+            'sort_order',
+            'is_active',
+            'options',
+        ]
+
+    def create(self, validated_data):
+        options_data = validated_data.pop('options', [])
+        attribute = CategoryAttribute.objects.create(**validated_data)
+
+        for option_data in options_data:
+            CategoryAttributeOption.objects.create(
+                attribute=attribute,
+                **option_data
+            )
+
+        return attribute
+
+
+class CategoryWriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Category
+        fields = [
+            'id',
+            'name',
+            'slug',
+            'parent',
+            'description',
+            'icon',
+            'is_active',
+            'sort_order',
+        ]

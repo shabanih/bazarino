@@ -56,6 +56,13 @@ class SupportTicket(models.Model):
         verbose_name='آخرین بروزرسانی'
     )
 
+    @property
+    def tracking_number(self):
+        if not self.pk:
+            return None
+
+        return f"NA40593{self.pk:02d}"
+
     class Meta:
         verbose_name = 'درخواست پشتیبانی'
         verbose_name_plural = 'درخواست‌های پشتیبانی'
@@ -85,11 +92,11 @@ class SupportMessage(models.Model):
         verbose_name='متن پیام'
     )
 
-    attachment = models.ImageField(
+    attachment = models.FileField(
         upload_to='support/%Y/%m/',
         blank=True,
         null=True,
-        verbose_name='تصویر پیوست'
+        verbose_name='فایل پیوست'
     )
 
     is_read = models.BooleanField(

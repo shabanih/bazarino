@@ -11,4 +11,11 @@ urlpatterns = [
     path('category/<str:slug>/', views.category_detail, name='category_detail'),
 
     path('select-city/', views.select_city, name='select_city'),
+
+    path('listing/create/', views.create_listing, name='create_listing'),
+    path(
+        'listing/attributes/',
+        views.listing_attributes,
+        name='listing_attributes'
+    ),
 ]

@@ -57,3 +57,47 @@ class SupportTicketCreateForm(forms.Form):
                 )
 
         return attachment
+
+class SupportReplyForm(forms.Form):
+
+    message = forms.CharField(
+        label='متن پاسخ',
+        required=True,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'rows': 4,
+            'placeholder': 'پیام خود را بنویسید...',
+        })
+    )
+
+    attachment = forms.FileField(
+        required=False,
+        label='فایل یا تصویر پیوست',
+        widget=forms.ClearableFileInput(attrs={
+            'class': 'form-control',
+            'accept': '.jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.xls,.xlsx',
+        })
+    )
+
+    def clean_attachment(self):
+        attachment = self.cleaned_data.get('attachment')
+
+        if attachment:
+            allowed_extensions = [
+                'jpg', 'jpeg', 'png', 'webp',
+                'pdf', 'doc', 'docx', 'xls', 'xlsx'
+            ]
+
+            extension = attachment.name.rsplit('.', 1)[-1].lower()
+
+            if extension not in allowed_extensions:
+                raise forms.ValidationError(
+                    'فرمت فایل انتخاب‌شده مجاز نیست.'
+                )
+
+            if attachment.size > 10 * 1024 * 1024:
+                raise forms.ValidationError(
+                    'حجم فایل نباید بیشتر از ۱۰ مگابایت باشد.'
+                )
+
+        return attachment

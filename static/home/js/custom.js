@@ -434,5 +434,25 @@ if (logoutBtn && logoutForm) {
 
 }
     // =============================================
+function confirmCloseTicket(event, formId) {
 
+    event.preventDefault();
 
+    Swal.fire({
+        title: 'بستن درخواست',
+        text: 'آیا از بستن این درخواست مطمئن هستید؟',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'بله، ببند',
+        cancelButtonText: 'انصراف',
+        reverseButtons: true
+    }).then((result) => {
+
+        if (result.isConfirmed) {
+            document.getElementById(formId).submit();
+        }
+
+    });
+
+    return false;
+}
