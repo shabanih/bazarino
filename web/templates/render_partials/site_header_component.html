@@ -1,0 +1,185 @@
+{% load static %}
+{% load poll_extras %}
+
+
+<section class="main-header">
+    <div class="container ">
+        <nav class="navbar navigation">
+
+            <!-- لوگو -->
+            <a href="{% url 'home' %}" class="header-logo">
+                نفتاد
+            </a>
+
+            <!-- جستجو و انتخاب شهر -->
+            <form method="get"
+                  action="{% url 'home' %}"
+                  class="header-search">
+
+                <div class="input-group w-100">
+
+{#                    <span class="input-group-text border-0 bg-light">#}
+{#                        <i class="bi bi-search"></i>#}
+{#                    </span>#}
+
+                    <input type="text"
+                           name="q"
+                           class="form-control search-input"
+                           value="{{ request.GET.q|default:'' }}"
+                           placeholder="جستجو در آگهی‌های نفتاد..."
+                           autocomplete="off">
+
+                    {% if request.GET.q %}
+                        <a href="{% url 'home' %}"
+                           class="input-group-text border-0 bg-light">
+                            <i class="bi bi-x-circle"></i>
+                        </a>
+                    {% endif %}
+
+                    <button type="button"
+                            class="input-group-text header-location-btn"
+                            data-bs-toggle="modal"
+                            data-bs-target="#cityModal">
+
+                        <i class="bi bi-geo-alt"></i>
+
+                        <span>
+                            {% if all_iran_selected %}
+                                کل ایران
+                            {% else %}
+                                {{ selected_cities|length|to_persian_number }} شهر
+                            {% endif %}
+                        </span>
+
+                    </button>
+
+                </div>
+            </form>
+
+            <!-- دکمه‌های انتهای هدر -->
+            <div class="header-actions">
+
+                <!-- بازارینو / پروفایل -->
+                {% if request.user.is_authenticated %}
+
+                    <div class="dropdown bazarino-user-dropdown">
+
+                        <button class="btn bazarino-user-btn dropdown-toggle header-profile-btn"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
+
+                            <i class="bi bi-person"></i>
+                            بازارینو
+
+                        </button>
+
+                        <div class="dropdown-menu dropdown-menu-end bazarino-dropdown-menu">
+
+                            <div class="bazarino-user-info">
+                                <div class="bazarino-user-title">
+                                    <i class="bi bi-person"></i>
+                                    <span>پروفایل من</span>
+                                </div>
+
+                                <div class="bazarino-user-phone">
+                                    {{ request.user.phone_number|to_persian_number }}
+                                </div>
+                            </div>
+
+                            <div class="bazarino-menu-divider"></div>
+
+                            <a href="{% url 'my_listings' %}" class="bazarino-menu-item">
+                                <i class="bi bi-card-list"></i>
+                                <span>آگهی‌های من</span>
+                            </a>
+
+                            <a href="{% url 'favorite_list' %}" class="bazarino-menu-item">
+                                <i class="bi bi-bookmark"></i>
+                                <span>نشان‌ها</span>
+                            </a>
+
+                            <a href="{% url 'recent_listing_views' %}" class="bazarino-menu-item">
+                                <i class="bi bi-clock-history"></i>
+                                <span>بازدیدهای اخیر</span>
+                            </a>
+
+                            <div class="bazarino-menu-divider"></div>
+
+                            <form method="post" action="{% url 'site_logout' %}" id="logoutForm">
+                                {% csrf_token %}
+
+                                <button type="button"
+                                        class="bazarino-menu-item bazarino-logout"
+                                        id="logoutBtn">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                    خروج از حساب کاربری
+                                </button>
+                            </form>
+
+                        </div>
+                    </div>
+
+                {% else %}
+
+                    <button type="button"
+                            class="btn bazarino-user-btn"
+                            data-bs-toggle="modal"
+                            data-bs-target="#loginModal">
+
+                        <i class="bi bi-person"></i>
+                        ورود
+
+                    </button>
+
+                {% endif %}
+
+                <!-- گفتگوها -->
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'chat_list' %}" class="header-chat-link">
+                        <i class="bi bi-chat-dots-fill"></i>
+                        <span style="font-size: 14px">گفتگوها</span>
+                    </a>
+                {% endif %}
+
+                <!-- پشتیبانی -->
+                {% if request.user.is_authenticated %}
+
+                    <a href="{% url 'user_ticket' %}"
+                       class="header-support-link text-nowrap px-3" style="font-size: 14px">
+                        <i class="bi bi-headset"></i>
+                        پشتیبانی
+                    </a>
+
+                {% else %}
+
+                    <a href="#"
+                       class="header-support-link text-nowrap px-3"
+                       data-bs-toggle="modal"
+                       data-bs-target="#loginModal"
+                       data-next-url="{% url 'user_ticket' %}">
+                        <i class="bi bi-headset"></i>
+                        پشتیبانی
+                    </a>
+
+                {% endif %}
+
+                <!-- ثبت آگهی -->
+                <a href="{% url 'create_listing' %}"
+                   class="btn btn-market text-nowrap">
+
+                    <i class="bi bi-plus-lg"></i>
+                    ثبت آگهی
+
+                </a>
+
+            </div>
+
+        </nav>
+    </div>
+</section>
+
+
+
+{% include 'render_partials/login_modal.html' %}
+{% include 'render_partials/city_modal.html' %}

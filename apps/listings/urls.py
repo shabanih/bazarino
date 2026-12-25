@@ -1,6 +1,7 @@
 
 from django.urls import path
 
+from web import views
 from .views import (
     ListingListCreateView,
     ListingDetailView, ListingImageCreateView, ListingAttributeValueCreateView, MyListingsView, SubmitListingView,
@@ -39,5 +40,25 @@ urlpatterns = [
         'images/<int:pk>/order/',
         ListingImageOrderUpdateView.as_view(),
         name='listing-image-order-update',
+    ),
+    path(
+        'listing/<int:pk>/',
+        views.listing_detail,
+        name='listing_detail'
+    ),
+    path(
+        'web/toggle/<int:listing_id>/',
+        views.toggle_favorite,
+        name='toggle_favorite'
+    ),
+    path(
+        'note/save/<int:listing_id>/',
+        views.save_listing_note,
+        name='save_listing_note'
+    ),
+    path(
+        'note/delete/<int:listing_id>/',
+        views.delete_listing_note,
+        name='delete_listing_note'
     ),
 ]

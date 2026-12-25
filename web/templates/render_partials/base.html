@@ -1,0 +1,138 @@
+
+{% load static %}
+{% load render_partial %}
+{% load poll_extras %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <!-- SITE TITTLE -->
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %}</title>
+ {% include 'render_partials/header_references.html' %}
+
+
+
+
+</head>
+
+<body>
+
+   {% render_partial 'web.views.site_headers_component' %}
+
+<div class="container main-container">
+<section class="section-sm py-4">
+	<div class="container">
+{#		<div class="row">#}
+{% if featured_listings %}
+
+<section class="featured-section">
+
+    <div class="featured-carousel">
+
+     <button type="button" class="featured-nav featured-prev"
+        onclick="moveFeatured(-1)">
+    <i class="bi bi-chevron-right"></i>
+</button>
+
+<button type="button" class="featured-nav featured-next"
+        onclick="moveFeatured(1)">
+    <i class="bi bi-chevron-left"></i>
+</button>
+
+        <div class="featured-track" id="featuredTrack">
+
+            {% for listing in featured_listings %}
+
+            <div class="featured-item">
+
+                <a href="{% url 'listing_detail' listing.id %}"
+                   class="listing-card featured-card">
+
+                    {% with first_image=listing.images.all|first %}
+
+                        {% if first_image %}
+                            <img src="{{ first_image.image.url }}"
+                                 class="listing-image"
+                                 alt="{{ listing.title }}">
+                        {% else %}
+                            <div class="no-image">
+                                <i class="bi bi-image"></i>
+                            </div>
+                        {% endif %}
+
+                    {% endwith %}
+
+                    <div class="listing-info">
+
+                        <div class="featured-label">
+                            <i class="bi bi-star-fill"></i>
+                            ویژه
+                        </div>
+
+                        <div class="listing-title">
+                            {{ listing.title }}
+                        </div>
+
+                        <div class="listing-price">
+
+                            {% if listing.transaction_type == 'free' %}
+                                رایگان
+                            {% elif listing.is_negotiable %}
+                                توافقی
+                            {% elif listing.price %}
+                                {{ listing.price|floatformat:0 }} تومان
+                            {% else %}
+                                قیمت نامشخص
+                            {% endif %}
+
+                        </div>
+
+                        <div class="listing-meta">
+                            <span>
+                                <i class="bi bi-geo-alt"></i>
+                                {{ listing.city.name }}
+                            </span>
+
+                            <span>
+                                {{ listing.get_condition_display }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endif %}
+
+		<div class="row">
+      {% block content %}
+        {% endblock %}
+		</div>
+	</div>
+</section>
+
+<!--============================
+=            Footer            =
+=============================-->
+
+{% render_partial 'web.views.site_footer_component' %}
+
+{% include 'render_partials/footer_references.html' %}
+</div>
+
+</body>
+
+</html>

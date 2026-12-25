@@ -1,47 +1,32 @@
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 
+import jdatetime
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, get_object_or_404, redirect
-from django.db.models import Prefetch, Q
+from django.db.models import Prefetch, Q, F, Exists, OuterRef
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST, require_GET
 
 from apps.categories.models import Category
-from apps.listings.models import Listing, ListingImage, ListingAttributeValue
+from apps.chat.models import Conversation, Message
+from apps.favorites.models import Favorite, ListingNote
+from apps.listings.models import Listing, ListingImage, ListingAttributeValue, RecentListingView
 from apps.locations.models import Neighborhood, City, Province
+from apps.reports.models import Report
 from web.forms import ListingCategoryForm, ListingDetailsForm, ListingLocationImageForm, ListingReviewForm, \
     DynamicListingAttributesForm
 
+# def index(request):
+#     return render(request, 'render_partials/base.html')
 
-def base(request):
-    # تصاویر آگهی‌ها
-    listing_images = ListingImage.objects.order_by(
-        'sort_order', 'id'
-    )
-
-    # آگهی‌های ویژه (بدون اعمال فیلترهای عمومی)
-    featured_listings = (
-        Listing.objects.filter(
-            status=Listing.Status.PUBLISHED,
-            featured_listings=True
-        )
-        .select_related('category', 'city')
-        .prefetch_related(
-            Prefetch('images', queryset=listing_images)
-        )
-        .order_by('-published_at')[:3]
-    )
-    return render(request, 'partials/base.html', {'featured_listings': featured_listings})
-
-
-def site_header_component(request):
+def site_headers_component(request):
     all_iran_selected = False
     selected_city_ids = []
 
@@ -124,12 +109,10 @@ def site_header_component(request):
         'selected_city_ids': selected_city_ids,
         'all_iran_selected': all_iran_selected,
     }
+    return render(request, 'render_partials/site_header_component.html', context)
 
-    return render(
-        request,
-        'partials/header_component.html',
-        context
-    )
+def site_footer_component(request):
+    return render(request, 'render_partials/site_footer_component.html')
 
 
 @ensure_csrf_cookie
@@ -407,7 +390,7 @@ def home(request):
 
     featured_listings = featured_listings.order_by(
         '-published_at'
-    )[:4]
+    )
 
     # ==========================================
     # اطلاعات شهرهای انتخاب‌شده
@@ -778,6 +761,35 @@ def create_listing(request):
         context
     )
 
+@login_required
+def my_listings(request):
+
+    listings = Listing.objects.filter(
+        seller=request.user
+    ).select_related(
+        'category',
+        'city',
+        'province'
+    ).prefetch_related(
+        'images'
+    ).order_by('-created_at')
+
+    context = {
+        'listings': listings,
+        'total_count': listings.count(),
+        'published_count': listings.filter(
+            status=Listing.Status.PUBLISHED
+        ).count(),
+        'pending_count': listings.filter(
+            status=Listing.Status.PENDING
+        ).count(),
+        'rejected_count': listings.filter(
+            status=Listing.Status.REJECTED
+        ).count(),
+    }
+
+    return render(request, 'my_listings.html', context)
+
 
 @require_GET
 def listing_attributes(request):
@@ -799,9 +811,598 @@ def listing_attributes(request):
     )
 
     html = render_to_string(
-        'partials/listing_attributes_fields.html',
+        'render_partials/listing_attributes_fields.html',
         {'attributes_form': attributes_form},
         request=request
     )
 
     return HttpResponse(html)
+
+
+def listing_detail(request, pk):
+    listing = get_object_or_404(
+        Listing.objects.select_related(
+            'seller',
+            'category',
+            'province',
+            'city',
+            'neighborhood',
+        ).prefetch_related(
+            'images',
+            'attribute_values__attribute__options',
+        ),
+        pk=pk,
+        status=Listing.Status.PUBLISHED,
+    )
+
+    # افزایش تعداد بازدید
+    Listing.objects.filter(pk=listing.pk).update(
+        view_count=F('view_count') + 1
+    )
+    # ثبت بازدید اخیر برای کاربران واردشده
+
+    if request.user.is_authenticated:
+
+        RecentListingView.objects.update_or_create(
+            user=request.user,
+            listing=listing,
+            defaults={
+                'viewed_at': timezone.now()
+            }
+        )
+
+        # نگهداری حداکثر ۵۰ بازدید اخیر
+        old_views = RecentListingView.objects.filter(
+            user=request.user
+        ).order_by('-viewed_at')[50:]
+
+        old_ids = list(old_views.values_list('id', flat=True))
+
+        if old_ids:
+            RecentListingView.objects.filter(
+                id__in=old_ids
+            ).delete()
+
+    if listing.category.parent_id:
+        similar_categories = Listing.objects.filter(
+            status=Listing.Status.PUBLISHED,
+            category__parent_id=listing.category.parent_id,
+        )
+    else:
+        similar_categories = Listing.objects.filter(
+            status=Listing.Status.PUBLISHED,
+            category=listing.category,
+        )
+
+    # similar_listings = similar_categories.exclude(
+    #     pk=listing.pk
+    # ).prefetch_related(
+    #     'images'
+    # ).order_by(
+    #     '-published_at'
+    # )[:12]
+    similar_listings = Listing.objects.all()
+
+    gallery_images = [
+        {
+            'url': image.image.url,
+            'alt': image.alt_text or listing.title,
+        }
+        for image in listing.images.all()
+    ]
+
+    listing.refresh_from_db(fields=['view_count'])
+
+    user_note = None
+
+    if request.user.is_authenticated:
+        user_note = ListingNote.objects.filter(
+            user=request.user,
+            listing=listing
+        ).first()
+
+    vehicle_category = listing.category
+
+    is_vehicle = False
+
+    while vehicle_category:
+        if vehicle_category.slug == 'vehicles':
+            is_vehicle = True
+            break
+
+        vehicle_category = vehicle_category.parent
+
+    category_breadcrumb = []
+    current_category = listing.category
+
+    while current_category:
+        category_breadcrumb.insert(0, current_category)
+        current_category = current_category.parent
+
+    return render(request, 'listing_detail.html', {
+        'listing': listing,
+        'similar_listings': similar_listings,
+        'gallery_images': gallery_images,
+        'user_note': user_note,
+        'is_vehicle': is_vehicle,
+        'category_breadcrumb': category_breadcrumb,
+        'report_reasons': Report.REASON_CHOICES,
+    })
+
+
+@login_required
+@require_POST
+def toggle_favorite(request, listing_id):
+
+    listing = get_object_or_404(
+        Listing,
+        id=listing_id,
+        status=Listing.Status.PUBLISHED
+    )
+
+    favorite = Favorite.objects.filter(
+        user=request.user,
+        listing=listing
+    ).first()
+
+    if favorite:
+        favorite.delete()
+        is_favorite = False
+    else:
+        Favorite.objects.create(
+            user=request.user,
+            listing=listing
+        )
+        is_favorite = True
+
+    return JsonResponse({
+        'success': True,
+        'is_favorite': is_favorite,
+    })
+
+
+@login_required
+@require_POST
+def save_listing_note(request, listing_id):
+
+    listing = get_object_or_404(
+        Listing,
+        pk=listing_id,
+        status=Listing.Status.PUBLISHED
+    )
+
+    content = request.POST.get('content', '').strip()
+
+    if not content:
+        messages.error(request, 'متن یادداشت نمی‌تواند خالی باشد.')
+        return redirect('listing_detail', pk=listing.id)
+
+    ListingNote.objects.update_or_create(
+        user=request.user,
+        listing=listing,
+        defaults={'content': content}
+    )
+
+    messages.success(request, 'یادداشت شما با موفقیت ذخیره شد.')
+
+    return redirect('listing_detail', pk=listing.id)
+
+
+@login_required
+@require_POST
+def delete_listing_note(request, listing_id):
+
+    listing = get_object_or_404(
+        Listing,
+        pk=listing_id,
+        status=Listing.Status.PUBLISHED
+    )
+
+    ListingNote.objects.filter(
+        user=request.user,
+        listing=listing
+    ).delete()
+
+    messages.success(request, 'یادداشت شما حذف شد.')
+
+    return redirect('listing_detail', pk=listing.id)
+
+@login_required
+@require_POST
+def create_listing_report(request, listing_id):
+
+    listing = get_object_or_404(
+        Listing,
+        pk=listing_id,
+        status=Listing.Status.PUBLISHED
+    )
+
+    # جلوگیری از گزارش آگهی خود کاربر
+    if listing.seller_id == request.user.id:
+        messages.error(request, 'نمی‌توانید آگهی خودتان را گزارش کنید.')
+        return redirect('listing_detail', pk=listing.id)
+
+    reason = request.POST.get('reason', '').strip()
+    description = request.POST.get('description', '').strip()
+
+    # بررسی معتبر بودن دلیل گزارش
+    valid_reasons = dict(Report.REASON_CHOICES)
+
+    if reason not in valid_reasons:
+        messages.error(request, 'لطفاً دلیل گزارش را انتخاب کنید.')
+        return redirect('listing_detail', pk=listing.id)
+
+    report = Report(
+        reporter=request.user,
+        reported_listing=listing,
+        reason=reason,
+        description=description,
+    )
+
+    try:
+        report.full_clean()
+        report.save()
+
+        messages.success(
+            request,
+            'گزارش شما با موفقیت ثبت شد و پس از بررسی کارشناسان رسیدگی خواهد شد.'
+        )
+
+    except ValidationError:
+        messages.error(request, 'اطلاعات گزارش معتبر نیست.')
+
+    return redirect('listing_detail', pk=listing.id)
+
+
+# =================== Chat Views =====================
+@login_required
+@require_POST
+def start_conversation(request, listing_id):
+
+    listing = get_object_or_404(
+        Listing,
+        pk=listing_id,
+        status=Listing.Status.PUBLISHED
+    )
+
+    if listing.seller_id == request.user.id:
+        messages.error(request, 'نمی‌توانید با خودتان گفتگو کنید.')
+        return redirect('listing_detail', pk=listing.id)
+
+    if listing.contact_method not in ['chat', 'both']:
+        messages.error(request, 'امکان گفت‌وگو برای این آگهی فعال نیست.')
+        return redirect('listing_detail', pk=listing.id)
+
+    with transaction.atomic():
+
+        conversation, created = Conversation.objects.get_or_create(
+            listing=listing,
+            buyer=request.user,
+            defaults={
+                'seller': listing.seller,
+            }
+        )
+
+        if not created:
+            conversation.buyer_archived = False
+            conversation.seller_archived = False
+
+            conversation.save(update_fields=[
+                'buyer_archived',
+                'seller_archived',
+            ])
+
+    return redirect(
+        f'/chat/?conversation={conversation.id}'
+    )
+
+
+@login_required
+def chat_list(request):
+
+    conversations = Conversation.objects.filter(
+        Q(buyer=request.user, buyer_archived=False) |
+        Q(seller=request.user, seller_archived=False)
+    ).annotate(
+        has_messages=Exists(
+            Message.objects.filter(
+                conversation_id=OuterRef('pk')
+            )
+        )
+    ).filter(
+        has_messages=True
+    ).select_related(
+        'listing',
+        'buyer',
+        'seller',
+    ).prefetch_related(
+        'messages'
+    ).order_by('-updated_at')
+
+    conversation_id = request.GET.get('conversation')
+
+    selected_conversation = None
+    chat_messages = []
+
+    if conversation_id:
+
+        # ابتدا بررسی می‌کنیم کاربر عضو این گفت‌وگو باشد
+        selected_conversation = get_object_or_404(
+            Conversation.objects.filter(
+                Q(buyer=request.user, buyer_archived=False) |
+                Q(seller=request.user, seller_archived=False)
+            ).select_related(
+                'listing',
+                'buyer',
+                'seller',
+            ),
+            pk=conversation_id
+        )
+
+        # پیام‌های گفت‌وگو
+        chat_messages = selected_conversation.messages.select_related(
+            'sender'
+        ).order_by('created_at')
+
+        # خوانده‌شدن پیام‌های دریافتی
+        selected_conversation.messages.filter(
+            is_read=False
+        ).exclude(
+            sender=request.user
+        ).update(is_read=True)
+
+    chat_message_days = []
+
+    if selected_conversation:
+        messages_list = list(chat_messages)
+
+        current_day = None
+        current_group = None
+
+        for message in messages_list:
+            local_datetime = timezone.localtime(message.created_at)
+            message_day = local_datetime.date()
+
+            if message_day != current_day:
+                jalali_date = jdatetime.date.fromgregorian(
+                    date=message_day
+                )
+
+                date_label = jalali_date.strftime('%Y/%m/%d')
+                date_label = date_label.translate(
+                    str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
+                )
+
+                current_group = {
+                    'date': date_label,
+                    'messages': [],
+                }
+
+                chat_message_days.append(current_group)
+                current_day = message_day
+
+            current_group['messages'].append(message)
+
+    for conversation in conversations:
+        local_datetime = timezone.localtime(conversation.updated_at)
+
+        jalali_date = jdatetime.date.fromgregorian(
+            date=local_datetime.date()
+        )
+
+        conversation.display_date = jalali_date.strftime('%Y/%m/%d').translate(
+            str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
+        )
+
+    return render(request, 'chat_home.html', {
+        'conversations': conversations,
+        'selected_conversation': selected_conversation,
+        'chat_messages': chat_messages,
+        'chat_message_days': chat_message_days,
+    })
+
+
+@login_required
+@require_POST
+def cleanup_empty_conversation(request, conversation_id):
+
+    with transaction.atomic():
+
+        conversation = get_object_or_404(
+            Conversation.objects.select_for_update().filter(
+                Q(buyer=request.user) | Q(seller=request.user)
+            ),
+            pk=conversation_id
+        )
+
+        # فقط گفت‌وگوی بدون پیام حذف شود
+        if not Message.objects.filter(
+            conversation_id=conversation.id
+        ).exists():
+
+            conversation.delete()
+
+    return JsonResponse({'success': True})
+
+@login_required
+def chat_detail(request, conversation_id):
+
+    conversation = get_object_or_404(
+        Conversation.objects.select_related(
+            'listing',
+            'buyer',
+            'seller',
+        ),
+        Q(buyer=request.user) | Q(seller=request.user),
+        pk=conversation_id
+    )
+
+    # رفع آرشیو برای کاربری که دوباره وارد گفتگو شده است
+    if conversation.buyer_id == request.user.id and conversation.buyer_archived:
+        conversation.buyer_archived = False
+        conversation.save(update_fields=['buyer_archived'])
+
+    elif conversation.seller_id == request.user.id and conversation.seller_archived:
+        conversation.seller_archived = False
+        conversation.save(update_fields=['seller_archived'])
+
+    # پیام‌های دریافتی خوانده شوند
+    conversation.messages.filter(
+        is_read=False
+    ).exclude(
+        sender=request.user
+    ).update(is_read=True)
+
+    chat_messages = conversation.messages.select_related(
+        'sender'
+    ).order_by('created_at')
+
+    return render(request, 'chat_home.html', {
+        'conversation': conversation,
+        'chat_messages': chat_messages,
+    })
+
+
+@login_required
+@require_POST
+def send_message(request, conversation_id):
+
+    conversation = get_object_or_404(
+        Conversation.objects.select_related('buyer', 'seller'),
+        Q(buyer=request.user) | Q(seller=request.user),
+        pk=conversation_id
+    )
+
+    body = request.POST.get('body', '').strip()
+    uploaded_file = request.FILES.get('file')
+
+    # حداقل متن یا فایل باید وجود داشته باشد
+    if not body and not uploaded_file:
+        messages.error(request, 'لطفاً متن پیام یا فایل پیوست را وارد کنید.')
+        return redirect(f'/chat/?conversation={conversation.id}')
+
+    try:
+        with transaction.atomic():
+
+            message = Message(
+                conversation=conversation,
+                sender=request.user,
+                body=body,
+                file=uploaded_file,
+            )
+
+            # اعتبارسنجی متن، فایل و فرستنده
+            message.full_clean()
+            message.save()
+
+            # فعال‌کردن گفتگو برای طرف مقابل
+            if conversation.buyer_id == request.user.id:
+                conversation.seller_archived = False
+                conversation.save(
+                    update_fields=['updated_at', 'seller_archived']
+                )
+            else:
+                conversation.buyer_archived = False
+                conversation.save(
+                    update_fields=['updated_at', 'buyer_archived']
+                )
+
+    except ValidationError as e:
+        messages.error(request, e.messages[0] if hasattr(e, 'messages') else str(e))
+
+    return redirect(f'/chat/?conversation={conversation.id}')
+
+
+@login_required
+@require_POST
+def archive_conversation(request, conversation_id):
+
+    conversation = get_object_or_404(
+        Conversation.objects.filter(
+            Q(buyer=request.user) | Q(seller=request.user)
+        ),
+        pk=conversation_id
+    )
+
+    if conversation.buyer_id == request.user.id:
+        conversation.buyer_archived = True
+        conversation.save(update_fields=['buyer_archived'])
+
+    else:
+        conversation.seller_archived = True
+        conversation.save(update_fields=['seller_archived'])
+
+    messages.success(request, 'گفت‌وگو به آرشیو منتقل شد.')
+
+    return redirect('chat_list')
+
+
+@login_required
+def favorite_list(request):
+
+    favorites = Favorite.objects.filter(
+        user=request.user,
+        listing__status='published'
+    ).select_related(
+        'listing',
+        'listing__category',
+        'listing__city',
+        'listing__province'
+    ).prefetch_related(
+        'listing__images'
+    )
+
+    context = {
+        'favorites': favorites,
+        'total_count': favorites.count(),
+    }
+
+    return render(
+        request,
+        'favorite_list.html',
+        context
+    )
+
+
+
+@login_required
+@require_POST
+def remove_favorite(request, listing_id):
+
+    favorite = get_object_or_404(
+        Favorite,
+        user=request.user,
+        listing_id=listing_id
+    )
+
+    favorite.delete()
+
+    return redirect('favorite_list')
+
+
+
+@login_required
+def recent_listing_views(request):
+
+    recent_views = RecentListingView.objects.filter(
+        user=request.user,
+        listing__status='published'
+    ).select_related(
+        'listing',
+        'listing__category',
+        'listing__city',
+        'listing__province'
+    ).prefetch_related(
+        'listing__images'
+    ).order_by('-viewed_at')[:20]
+
+    context = {
+        'recent_views': recent_views,
+        'total_count': recent_views.count(),
+    }
+
+    return render(
+        request,
+        'recent_listing_views.html',
+        context
+    )

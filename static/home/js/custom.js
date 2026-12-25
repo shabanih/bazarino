@@ -163,12 +163,12 @@ requestOtpBtn.addEventListener('click', async function () {
 
     const phone = toEnglishNumber(phoneInput.value.trim());
 
-    const acceptTerms = document.getElementById('acceptTerms');
-
-    if (!acceptTerms || !acceptTerms.checked) {
-        showLoginMessage('لطفاً ابتدا قوانین و مقررات را بپذیرید.');
-        return;
-    }
+    // const acceptTerms = document.getElementById('acceptTerms');
+    //
+    // if (!acceptTerms || !acceptTerms.checked) {
+    //     showLoginMessage('لطفاً ابتدا قوانین و مقررات را بپذیرید.');
+    //     return;
+    // }
 
     if (!/^09\d{9}$/.test(phone)) {
         showLoginMessage('شماره موبایل معتبر وارد کنید.');
@@ -433,7 +433,8 @@ if (logoutBtn && logoutForm) {
     });
 
 }
-    // =============================================
+
+// =============================================
 function confirmCloseTicket(event, formId) {
 
     event.preventDefault();
@@ -455,4 +456,201 @@ function confirmCloseTicket(event, formId) {
     });
 
     return false;
+}
+
+// ======================
+
+function moveSimilarListings(direction) {
+    const slider = document.getElementById('similarSlider');
+
+    if (!slider) return;
+
+    const slide = slider.querySelector('.similar-slide');
+
+    if (!slide) return;
+
+    const gap = 16;
+    const amount = slide.offsetWidth + gap;
+
+    slider.scrollBy({
+        left: direction === 'left' ? -amount : amount,
+        behavior: 'smooth'
+    });
+}
+
+// ------------------------------------
+const galleryImages = JSON.parse(
+    document.getElementById('listing-images-data')?.textContent || '[]'
+);
+
+let currentGalleryIndex = 0;
+
+function openGallery(index) {
+
+    if (!galleryImages.length) return;
+
+    currentGalleryIndex = index;
+
+    const lightbox = document.getElementById('galleryLightbox');
+
+    lightbox.classList.add('active');
+
+    showLightboxImage();
+
+    document.body.style.overflow = 'hidden';
+}
+
+function showLightboxImage() {
+
+    const image = galleryImages[currentGalleryIndex];
+
+    document.getElementById('lightboxImage').src = image.url;
+    document.getElementById('lightboxImage').alt = image.alt || '';
+
+    document.getElementById('lightboxCounter').textContent =
+        `${currentGalleryIndex + 1} / ${galleryImages.length}`;
+}
+
+function changeGalleryImage(direction) {
+
+    if (!galleryImages.length) return;
+
+    currentGalleryIndex =
+        (currentGalleryIndex + direction + galleryImages.length)
+        % galleryImages.length;
+
+    showLightboxImage();
+}
+
+function closeGallery() {
+
+    document.getElementById('galleryLightbox')
+        .classList.remove('active');
+
+    document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', function(event) {
+
+    const lightbox = document.getElementById('galleryLightbox');
+
+    if (!lightbox.classList.contains('active')) return;
+
+    if (event.key === 'Escape') {
+        closeGallery();
+    }
+
+    if (event.key === 'ArrowRight') {
+        changeGalleryImage(-1);
+    }
+
+    if (event.key === 'ArrowLeft') {
+        changeGalleryImage(1);
+    }
+});
+
+// ------------------------------
+function shareListing() {
+    const url = window.location.href;
+
+    if (navigator.share) {
+        navigator.share({
+            title: document.title,
+            url: url
+        });
+    } else {
+        navigator.clipboard.writeText(url).then(() => {
+            alert('لینک آگهی کپی شد.');
+        });
+    }
+}
+
+document.getElementById('favoriteBtn')?.addEventListener('click', function () {
+
+    const button = this;
+    const url = button.dataset.url;
+
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value,
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => {
+        if (response.status === 401 || response.redirected) {
+            window.location.href = '/accounts/login/';
+            return null;
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (!data || !data.success) return;
+
+        button.classList.toggle('active', data.is_favorite);
+
+        button.querySelector('i').className = data.is_favorite
+            ? 'bi bi-bookmark-fill'
+            : 'bi bi-bookmark';
+    })
+    .catch(error => console.error('Favorite error:', error));
+
+});
+
+// =======================
+document.getElementById('chatSearch')?.addEventListener('input', function () {
+    const value = this.value.trim().toLowerCase();
+
+    document.querySelectorAll('.chat-conversation-item').forEach(item => {
+        item.style.display = item.dataset.search.toLowerCase().includes(value)
+            ? 'flex'
+            : 'none';
+    });
+});
+
+// =============================
+// پیام‌های آماده چت
+document.querySelectorAll('.chat-quick-messages button').forEach(button => {
+
+    button.addEventListener('click', function () {
+
+        const message = this.dataset.message;
+        const form = document.querySelector('.chat-send-form');
+
+        if (!form) return;
+
+        const textarea = form.querySelector('textarea');
+
+        if (!textarea) return;
+
+        textarea.value = message;
+
+        form.requestSubmit();
+
+    });
+
+});
+
+
+// انتخاب فایل چت
+const chatFile = document.getElementById('chatFile');
+const fileNameBox = document.getElementById('selectedFileName');
+
+if (chatFile && fileNameBox) {
+
+    chatFile.addEventListener('change', function () {
+
+        if (this.files.length > 0) {
+
+            fileNameBox.textContent =
+                'فایل انتخاب‌شده: ' + this.files[0].name;
+
+        } else {
+
+            fileNameBox.textContent = '';
+
+        }
+
+    });
+
 }

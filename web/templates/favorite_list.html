@@ -1,0 +1,143 @@
+
+{% extends 'render_partials/base.html' %}
+{% load static %}
+{% load poll_extras %}
+
+{% block title %}
+    آگهی‌های نشان‌شده | نفتاد
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4" dir="rtl">
+
+    <div class="favorite-page">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="favor-title mb-2">آگهی‌های نشان‌شده ( {{ total_count|to_persian_number }} )</h4>
+                <hr>
+{#                <span class="text-muted">#}
+{#                     آگهی ذخیره‌شده#}
+{#                </span>#}
+            </div>
+        </div>
+
+        <div class="row g-1">
+
+            {% for favorite in favorites %}
+
+                {% with listing=favorite.listing %}
+
+                <div class="col-12 col-sm-6 col-lg-2">
+
+                    <div class="favorite-card">
+
+                        <a href="{% url 'listing_detail' listing.id %}"
+                           class="favorite-card-link">
+
+                            <div class="favorite-card-image">
+
+                                {% with first_image=listing.images.all|first %}
+
+                                    {% if first_image %}
+                                        <img src="{{ first_image.image.url }}"
+                                             alt="{{ listing.title }}">
+                                    {% else %}
+                                        <i class="bi bi-image"></i>
+                                    {% endif %}
+
+                                {% endwith %}
+
+                            </div>
+
+                            <div class="favorite-card-body">
+
+                                <h6 class="favorite-card-title">
+                                    {{ listing.title }}
+                                </h6>
+
+                                <div class="favorite-card-price">
+
+                                    {% if listing.transaction_type == 'free' %}
+                                        رایگان
+
+                                    {% elif listing.is_negotiable %}
+                                        توافقی
+
+                                    {% elif listing.price %}
+                                        {{ listing.price|three_digit_currency }} تومان
+
+                                    {% else %}
+                                        قیمت مشخص نشده
+                                    {% endif %}
+
+                                </div>
+
+                                <div class="favorite-card-meta">
+                                    <span>
+                                        <i class="bi bi-geo-alt"></i>
+                                        {{ listing.city.name }}
+                                    </span>
+                                </div>
+
+                                <div class="favorite-card-date">
+                                    {{ listing.published_at|show_jalali_date_time}}
+                                </div>
+
+                            </div>
+
+                        </a>
+
+                        <div class="favorite-card-footer">
+
+                      <form method="post"
+      action="{% url 'remove_favorite' listing.id %}">
+    {% csrf_token %}
+
+    <button type="submit" class="favorite-remove-btn text-center">
+        <i class="bi bi-bookmark-x"></i>
+        حذف از نشان‌شده‌ها
+    </button>
+</form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endwith %}
+
+            {% empty %}
+
+         <div class="col-12">
+    <div class="favorite-empty-card">
+
+        <div class="favorite-empty-icon">
+            <i class="bi bi-bookmark-heart"></i>
+        </div>
+
+        <h5>هنوز آگهی‌ای نشان نکرده‌اید</h5>
+
+        <p>
+            آگهی‌های موردعلاقه‌تان را ذخیره کنید تا هر زمان خواستید به آن‌ها دسترسی داشته باشید.
+        </p>
+
+        <a href="{% url 'home' %}" class="favorite-empty-btn">
+            <i class="bi bi-search"></i>
+            مشاهده آگهی‌ها
+        </a>
+
+    </div>
+</div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

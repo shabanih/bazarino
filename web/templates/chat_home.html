@@ -1,0 +1,353 @@
+
+{% extends 'render_partials/base.html' %}
+{% load static %}
+{% load poll_extras %}
+
+{% block title %}گفتگوهای من | نفتاد{% endblock %}
+
+{% block content %}
+
+<div class="container py-4" dir="rtl">
+
+    <div class="chat-page">
+
+        <!-- ستون سمت راست: فهرست گفتگوها -->
+        <aside class="chat-sidebar">
+
+            <div class="chat-sidebar-header">
+                <h5>
+                    <i class="bi bi-chat-dots"></i>
+                    گفتگوهای من
+                </h5>
+                <span>{{ conversations.count |to_persian_number}}</span>
+            </div>
+
+            <div class="chat-search">
+                <i class="bi bi-search"></i>
+                <input type="text"
+                       id="chatSearch"
+                       placeholder="جستجوی گفتگو...">
+            </div>
+
+            <div class="chat-conversation-list" id="conversationList">
+
+                {% for conversation in conversations %}
+
+                    <a href="{% url 'chat_list' %}?conversation={{ conversation.id }}"
+                       class="chat-conversation-item {% if selected_conversation.id == conversation.id %}active{% endif %}"
+                       data-search="{{ conversation.listing.title|to_persian_number }} {% if request.user.id == conversation.buyer_id %}{{ conversation.seller.phone_number|to_persian_number }}{% else %}{{ conversation.buyer.phone_number|to_persian_number }}{% endif %}">
+
+                        <div class="chat-item-image">
+                            {% with first_image=conversation.listing.images.all|first %}
+                                {% if first_image %}
+                                    <img src="{{ first_image.image.url }}"
+                                         alt="{{ conversation.listing.title|to_persian_number }}">
+                                {% else %}
+                                    <i class="bi bi-image"></i>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+
+                        <div class="chat-item-content">
+
+                            <div class="chat-item-top">
+                                <strong>
+                                    {% if request.user.id == conversation.buyer_id %}
+                                        {{ conversation.seller.phone_number|to_persian_number }}
+                                    {% else %}
+                                        {{ conversation.buyer.phone_number|to_persian_number }}
+                                    {% endif %}
+                                </strong>
+
+<small class="chat-item-date">
+    {{ conversation.display_date }}
+</small>
+                            </div>
+
+                            <div class="chat-item-listing">
+                                {{ conversation.listing.title|to_persian_number }}
+                            </div>
+
+                            <div class="chat-item-message">
+                                {% with last_message=conversation.messages.last %}
+                                    {% if last_message %}
+                                        {% if last_message.sender_id == request.user.id %}
+                                            شما:
+                                        {% endif %}
+                                        {{ last_message.body|truncatechars:35 }}
+                                    {% else %}
+                                        شروع گفتگو
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                {% empty %}
+
+                    <div class="chat-sidebar-empty">
+                        <i class="bi bi-chat-square-text"></i>
+                        <p>هنوز گفتگویی ندارید.</p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </aside>
+
+
+        <!-- ستون سمت چپ: محیط گفتگو -->
+        <main class="chat-main">
+
+            {% if selected_conversation %}
+
+                <!-- سربرگ گفتگو -->
+                <div class="chat-main-header">
+
+                    <div class="chat-main-user">
+                        <div class="chat-user-avatar">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+
+                        <div>
+                            <strong>
+                                {% if request.user.id == selected_conversation.buyer_id %}
+                                    {{ selected_conversation.seller.phone_number|to_persian_number }}
+                                {% else %}
+                                    {{ selected_conversation.buyer.phone_number|to_persian_number }}
+                                {% endif %}
+                            </strong>
+
+                            <small>
+                                گفتگو درباره آگهی
+                            </small>
+                        </div>
+                    </div>
+
+                    <a href="{% url 'listing_detail' selected_conversation.listing.id %}"
+                       class="chat-listing-link">
+                        <i class="bi bi-tag"></i>
+                        مشاهده آگهی
+                    </a>
+
+                </div>
+
+
+                <!-- اطلاعات آگهی -->
+                <div class="chat-listing-info">
+
+                    {% with first_image=selected_conversation.listing.images.all|first %}
+                        {% if first_image %}
+                            <img src="{{ first_image.image.url }}"
+                                 alt="{{ selected_conversation.listing.title|to_persian_number }}">
+                        {% else %}
+                            <div class="chat-listing-placeholder">
+                                <i class="bi bi-image"></i>
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+
+                    <div>
+                        <strong>{{ selected_conversation.listing.title }}</strong>
+                        <small>
+                            {% if selected_conversation.listing.transaction_type == 'free' %}
+                                رایگان
+                            {% elif selected_conversation.listing.price %}
+                                {{ selected_conversation.listing.price|three_digit_currency }} تومان
+                            {% else %}
+                                توافقی
+                            {% endif %}
+                        </small>
+                    </div>
+
+                </div>
+
+
+             <!-- پیام‌ها -->
+<div class="chat-messages" id="chatMessages">
+
+    {% for day in chat_message_days %}
+
+        <!-- تاریخ روز -->
+        <div class="chat-date-divider">
+            <span>{{ day.date }}</span>
+        </div>
+
+        {% for message in day.messages %}
+
+            <div class="chat-message-row {% if message.sender_id == request.user.id %}my-message{% else %}other-message{% endif %}">
+
+                <div class="chat-message-bubble">
+
+                    <div class="chat-message-text">
+                        {{ message.body|linebreaksbr }}
+                    </div>
+
+                    <div class="chat-message-time">
+                        {{ message.created_at|date:"H:i" }}
+
+                        {% if message.sender_id == request.user.id %}
+                            {% if message.is_read %}
+                                <i class="bi bi-check2-all"></i>
+                            {% else %}
+                                <i class="bi bi-check2"></i>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                {% if message.file %}
+    <a href="{{ message.file.url }}"
+       class="chat-message-attachment"
+       target="_blank"
+       download>
+
+        {% with ext=message.file.name|lower %}
+            {% if '.pdf' in ext %}
+                <i class="bi bi-file-earmark-pdf-fill text-danger"></i>
+            {% elif '.jpg' in ext or '.jpeg' in ext or '.png' in ext or '.webp' in ext %}
+                <i class="bi bi-file-earmark-image-fill text-primary"></i>
+            {% elif '.doc' in ext %}
+                <i class="bi bi-file-earmark-word-fill text-primary"></i>
+            {% elif '.xls' in ext %}
+                <i class="bi bi-file-earmark-excel-fill text-success"></i>
+            {% else %}
+                <i class="bi bi-file-earmark-fill"></i>
+            {% endif %}
+        {% endwith %}
+
+        <span>{{ message.file.name|cut:"chat/" }}</span>
+
+        <i class="bi bi-download"></i>
+    </a>
+{% endif %}
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% empty %}
+
+        <div class="chat-no-messages">
+            <i class="bi bi-chat-heart"></i>
+            <p>هنوز پیامی ارسال نشده است.</p>
+            <small>اولین پیام را ارسال کنید.</small>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+<div class="chat-quick-messages">
+    <button type="button" data-message="سلام">سلام</button>
+    <button type="button" data-message="بله">بله</button>
+    <button type="button" data-message="خیر">خیر</button>
+    <button type="button" data-message="بله، موجوده">بله، موجوده</button>
+    <button type="button" data-message="خیر، فروخته شد">فروخته شد</button>
+    <button type="button" data-message="لطفاً تماس بگیرید">لطفاً تماس بگیرید</button>
+    <button type="button" data-message="امکان تخفیف وجود داره؟">امکان تخفیف؟</button>
+    <button type="button" data-message="ممنون از پیامتون">ممنون از پیامتون</button>
+</div>
+             <!-- فرم ارسال پیام -->
+<form method="post"
+      action="{% url 'send_message' selected_conversation.id %}"
+      class="chat-send-form"
+      enctype="multipart/form-data">
+
+    {% csrf_token %}
+
+    <label for="chatFile" class="chat-file-btn" title="پیوست فایل">
+        <i class="bi bi-paperclip"></i>
+    </label>
+
+    <input type="file"
+           name="file"
+           id="chatFile"
+           accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.xls,.xlsx,.txt"
+           hidden>
+
+    <textarea name="body"
+              rows="1"
+              placeholder="پیام خود را بنویسید..."></textarea>
+
+    <button type="submit" title="ارسال پیام">
+        <i class="bi bi-send-fill"></i>
+    </button>
+
+</form>
+
+<div id="selectedFileName" class="selected-file-name"></div>
+
+
+            {% else %}
+
+                <!-- حالت اولیه و بدون انتخاب گفتگو -->
+                <div class="chat-welcome">
+
+                    <div class="chat-welcome-icon">
+                        <i class="bi bi-chat-square-text"></i>
+                    </div>
+
+                    <h5>به گفتگوی نفتاد خوش آمدید</h5>
+
+                    <p>
+                        برای مشاهده پیام‌ها، یکی از گفتگوهای سمت راست را انتخاب کنید.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </main>
+
+    </div>
+
+</div>
+{% if selected_conversation and not chat_messages %}
+<script>
+(function () {
+
+    const cleanupUrl = "{% url 'cleanup_empty_conversation' selected_conversation.id %}";
+
+    const sendForm = document.querySelector('.chat-send-form');
+
+    let messageSubmitting = false;
+    let cleanupRequested = false;
+
+    // به محض شروع ارسال پیام، حذف خودکار غیرفعال شود
+    if (sendForm) {
+        sendForm.addEventListener('submit', function () {
+            messageSubmitting = true;
+        });
+    }
+
+    // هنگام خروج، Refresh یا بستن صفحه
+    window.addEventListener('pagehide', function () {
+
+        if (messageSubmitting || cleanupRequested) {
+            return;
+        }
+
+        cleanupRequested = true;
+
+        const csrfInput = sendForm.querySelector(
+            'input[name="csrfmiddlewaretoken"]'
+        );
+
+        const formData = new FormData();
+        formData.append(
+            'csrfmiddlewaretoken',
+            csrfInput.value
+        );
+
+        navigator.sendBeacon(cleanupUrl, formData);
+
+    });
+
+})();
+</script>
+{% endif %}
+{% endblock %}

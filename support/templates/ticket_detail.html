@@ -57,7 +57,7 @@
                             </div>
 
                             <div class="bazarino-user-phone">
-                                {{ request.user.phone_number }}
+                                {{ request.user.phone_number|to_persian_number }}
                             </div>
                         </div>
 

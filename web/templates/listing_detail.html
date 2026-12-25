@@ -1,0 +1,686 @@
+
+{% extends 'render_partials/base.html' %}
+{% load static %}
+{% load poll_extras %}
+{% block title %}
+    {{ listing.title }} | نفتاد
+{% endblock %}
+
+{% block content %}
+<div class="container">
+<div class="listing-detail-page py-4">
+
+    <!-- مسیر دسته‌بندی -->
+<nav aria-label="breadcrumb" class="listing-breadcrumb">
+    <ol class="breadcrumb mb-0">
+
+        <li class="breadcrumb-item">
+            <a href="{% url 'home' %}">صفحه اصلی</a>
+        </li>
+
+        {% for category in category_breadcrumb %}
+            <li class="breadcrumb-item">
+                <a href="{% url 'category-detail' category.slug %}">
+                    {{ category.name }}
+                </a>
+            </li>
+        {% endfor %}
+
+    </ol>
+</nav>
+
+    <div class="row g-4">
+
+        <!-- محتوای اصلی -->
+        <div class="col-lg-6">
+
+            <!-- تصاویر -->
+
+<div class="listing-detail-panel mb-4">
+
+    <div class="listing-gallery">
+
+        {% with total_images=listing.images.count %}
+
+        {% if total_images %}
+
+            <div class="gallery-grid">
+
+                {% for image in listing.images.all|slice:":5" %}
+
+                    <div class="gallery-grid-item"
+                         onclick="openGallery({{ forloop.counter0 }})">
+
+                        <img src="{{ image.image.url }}"
+                             alt="{{ image.alt_text|default:listing.title }}">
+
+                        {% if forloop.counter == 5 and total_images > 5 %}
+                            <div class="gallery-more-overlay">
+                                +{{ total_images|add:"-5" }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="no-image p-5 text-center">
+                <i class="bi bi-image fs-1"></i>
+                <p>تصویری برای این آگهی ثبت نشده است.</p>
+            </div>
+
+        {% endif %}
+
+        {% endwith %}
+
+    </div>
+
+</div>
+
+<!-- نمایش بزرگ تصاویر -->
+<div class="gallery-lightbox" id="galleryLightbox">
+
+    <button class="lightbox-close"
+            type="button"
+            onclick="closeGallery()">
+        <i class="bi bi-x-lg"></i>
+    </button>
+
+    <button class="lightbox-arrow lightbox-next"
+            type="button"
+            onclick="changeGalleryImage(-1)">
+        <i class="bi bi-chevron-right"></i>
+    </button>
+
+    <img id="lightboxImage" src="" alt="">
+
+    <button class="lightbox-arrow lightbox-prev"
+            type="button"
+            onclick="changeGalleryImage(1)">
+        <i class="bi bi-chevron-left"></i>
+    </button>
+
+    <div class="lightbox-counter" id="lightboxCounter"></div>
+
+</div>
+
+{{ gallery_images|json_script:"listing-images-data" }}
+
+
+            <!-- اطلاعات آگهی -->
+
+<div class="listing-detail-panel mb-4">
+
+<div class="listing-header">
+
+    <!-- ردیف اول: عنوان و دکمه‌ها -->
+    <div class="d-flex justify-content-between align-items-center gap-3">
+
+        <h5 class="fw-bold mb-0">
+            {{ listing.title|to_persian_number }}
+        </h5>
+
+        <div class="d-flex align-items-center gap-2 flex-shrink-0 saving-icon">
+
+            <button type="button"
+                    class="listing-action-btn {% if is_favorite %}active{% endif %}"
+                    id="favoriteBtn"
+                    data-url="{% url 'toggle_favorite' listing.id %}"
+                    title="ذخیره آگهی">
+                <i class="bi {% if is_favorite %}bi-bookmark-fill{% else %}bi-bookmark{% endif %}"></i>
+            </button>
+
+            <button type="button"
+                    class="listing-action-btn me-2"
+                    title="اشتراک گذاری"
+                    onclick="shareListing()">
+                <i class="bi bi-share"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- ردیف دوم: قیمت و زمان انتشار و موقعیت -->
+    <div class="d-flex justify-content-between align-items-center mt-3">
+
+        <!-- قیمت سمت راست -->
+
+
+        <!-- زمان انتشار و موقعیت سمت چپ -->
+        <div class="text-muted small">
+            <span>
+                <i class="bi bi-clock"></i>
+                {{ listing.published_at|publish_time }}
+            </span>
+
+            <span class="mx-2">|</span>
+
+            <span>
+                <i class="bi bi-geo-alt"></i>
+                {{ listing.province.name }}،
+{{ listing.city.name }}
+{% if listing.neighborhood %}
+    ، {{ listing.neighborhood.name }}
+{% endif %}
+            </span>
+        </div>
+      <div class="fw-bold fs-5">
+            {% if listing.transaction_type == 'free' %}
+                رایگان
+            {% elif listing.price %}
+                {{ listing.price|three_digit_currency }} تومان
+            {% else %}
+                توافقی
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+
+    <hr>
+<div class="listing-specs-grid mb-4">
+{% if is_vehicle %}
+    <!-- مدل -->
+    <div class="listing-spec-card">
+        <div class="spec-icon">
+            <i class="bi bi-car-front"></i>
+        </div>
+        <div class="spec-info">
+            <span>مدل</span>
+            <strong>
+                {% for item in listing.attribute_values.all %}
+                    {% if item.attribute.key == 'model' %}
+                        {{ item.value }}
+                    {% endif %}
+                {% endfor %}
+            </strong>
+        </div>
+    </div>
+
+    <!-- کارکرد -->
+    <div class="listing-spec-card">
+        <div class="spec-icon">
+            <i class="bi bi-speedometer2"></i>
+        </div>
+        <div class="spec-info">
+            <span>کارکرد</span>
+            <strong>
+                {% for item in listing.attribute_values.all %}
+                    {% if item.attribute.key == 'mileage' %}
+                        {{ item.value|to_persian_number }} کیلومتر
+                    {% endif %}
+                {% endfor %}
+            </strong>
+        </div>
+    </div>
+
+    <!-- رنگ -->
+    <div class="listing-spec-card">
+        <div class="spec-icon">
+            <i class="bi bi-palette"></i>
+        </div>
+        <div class="spec-info">
+            <span>رنگ</span>
+            <strong>
+             {% for item in listing.attribute_values.all %}
+    {% if item.attribute.key == 'color' %}
+        {% for option in item.attribute.options.all %}
+            {% if option.value == item.value %}
+                {{ option.label }}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+{% endfor %}
+            </strong>
+        </div>
+    </div>
+{% endif %}
+</div>
+
+             <div class="listing-details-list">
+
+    <div class="listing-detail-row">
+        <span class="text-muted">وضعیت </span>
+        <strong>{{ listing.get_condition_display }}</strong>
+    </div>
+
+    {% for item in listing.attribute_values.all %}
+        {% if item.attribute.key != 'model' and item.attribute.key != 'color' and item.attribute.key != 'mileage' %}
+
+            <div class="listing-detail-row">
+                <span class="text-muted">
+                    {{ item.attribute.name }}
+                </span>
+
+                <strong>
+                    {{ item.value }}
+                </strong>
+            </div>
+
+        {% endif %}
+    {% endfor %}
+
+</div>
+
+
+
+
+
+</div>
+
+
+            <!-- ویژگی‌ها -->
+            <div class="listing-detail-panel mb-4">
+                <h6 class="fw-bold mb-1">توضیحات آگهی</h6>
+
+    <p class="text-muted" style="white-space: pre-line;">
+        {{ listing.description|to_persian_number }}
+    </p>
+            </div>
+
+        </div>
+
+        <!-- ستون کناری -->
+
+<!-- ستون کناری -->
+<div class="col-lg-6">
+
+    <!-- ارتباط با فروشنده -->
+    <div class="listing-detail-panel seller-contact-panel">
+
+        <h6 class="fw-bold mb-3">
+            {% if listing.transaction_type == 'sale' %}
+                ارتباط با فروشنده
+            {% else %}
+                ارتباط با خریدار
+            {% endif %}
+        </h6>
+
+        <div class="d-flex gap-2">
+
+            {% if listing.contact_method == 'phone' or listing.contact_method == 'both' %}
+
+                {% if request.user.is_authenticated %}
+
+                    <a href="tel:{{ listing.seller.phone_number }}"
+                       class="btn btn-primary flex-fill">
+                        <i class="bi bi-telephone"></i>
+                        {{ listing.seller.phone_number|to_persian_number }}
+                    </a>
+
+                {% else %}
+
+                    <button type="button"
+                            class="btn btn-primary flex-fill"
+                            data-bs-toggle="modal"
+                            data-bs-target="#loginModal">
+                        <i class="bi bi-telephone"></i>
+                        تماس
+                    </button>
+
+                {% endif %}
+
+            {% endif %}
+
+            {% if listing.contact_method == 'chat' or listing.contact_method == 'both' %}
+
+                {% if request.user.is_authenticated %}
+
+                    <form method="post"
+                          action="{% url 'start_conversation' listing.id %}"
+                          class="flex-fill">
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="btn btn-outline-primary w-100">
+                            <i class="bi bi-chat-dots"></i>
+                            چت
+                        </button>
+                    </form>
+
+                {% else %}
+
+                    <button type="button"
+                            class="btn btn-outline-primary flex-fill"
+                            data-bs-toggle="modal"
+                            data-bs-target="#loginModal">
+                        <i class="bi bi-chat-dots"></i>
+                        چت
+                    </button>
+
+                {% endif %}
+
+            {% else %}
+
+                <button type="button"
+                        class="btn btn-outline-secondary flex-fill"
+                        disabled>
+                    <i class="bi bi-chat-dots"></i>
+                    چت
+                </button>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- یادداشت شخصی -->
+    <div class="listing-detail-panel listing-note-card mt-4">
+
+        <div class="d-flex align-items-center justify-content-between mb-3">
+
+            <h6 class="fw-bold mb-0">
+                <i class="bi bi-journal-text me-1"></i>
+                یادداشت شخصی شما
+            </h6>
+
+            <span class="text-muted small">
+                <i class="bi bi-lock"></i>
+                فقط برای شما قابل مشاهده است
+            </span>
+
+        </div>
+
+        {% if request.user.is_authenticated %}
+
+            <form method="post"
+                  action="{% url 'save_listing_note' listing.id %}">
+
+                {% csrf_token %}
+
+                <textarea
+                    name="content"
+                    id="listingNoteContent"
+                    class="form-control"
+                    rows="4"
+                    placeholder="یادداشت خود را درباره این آگهی بنویسید..."
+                >{{ user_note.content|default:'' }}</textarea>
+
+                <div class="d-flex justify-content-end align-items-center mt-3 gap-2">
+
+                    <button type="submit"
+                            class="note-action-btn note-save-btn"
+                            title="ذخیره یادداشت">
+                        <i class="bi bi-floppy"></i>
+                    </button>
+
+                </div>
+
+            </form>
+
+            {% if user_note %}
+                <form method="post"
+                      action="{% url 'delete_listing_note' listing.id %}"
+                      class="d-flex justify-content-end mt-2">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="note-action-btn note-delete-btn"
+                            title="حذف یادداشت">
+                        <i class="bi bi-trash3"></i>
+                    </button>
+
+                </form>
+            {% endif %}
+
+        {% else %}
+
+            <textarea
+                class="form-control"
+                rows="4"
+                placeholder="یادداشت خود را درباره این آگهی بنویسید..."
+                readonly
+                data-bs-toggle="modal"
+                data-bs-target="#loginModal"
+            ></textarea>
+
+            <div class="d-flex justify-content-end mt-3">
+
+                <button type="button"
+                        class="btn btn-primary btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#loginModal">
+                    <i class="bi bi-check2"></i>
+                    ذخیره یادداشت
+                </button>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- گزارش تخلف -->
+{#    {% if not request.user.is_authenticated or request.user.id != listing.seller_id %}#}
+
+        <div class="report-modal-header mt-3"
+             role="button"
+             data-bs-toggle="modal"
+             data-bs-target="{% if request.user.is_authenticated %}#reportListingModal{% else %}#loginModal{% endif %}">
+
+            <div class="report-header-title">
+
+                <div class="report-header-icon">
+                    <i class="bi bi-flag-fill"></i>
+                </div>
+
+                <div>
+                    <span>گزارش تخلف در آگهی</span>
+                    <br>
+                    <span>
+                        شناسه آگهی: {{ listing.id|to_persian_number }}
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+{#    {% endif %}#}
+
+</div>
+
+
+    </div>
+
+
+
+{% if similar_listings %}
+<section class="similar-listings-section mt-5">
+
+    <h5 class="fw-bold mb-3">آگهی‌های مشابه</h5>
+
+    <div class="similar-slider-wrapper">
+
+        <button type="button"
+                class="similar-nav-btn similar-nav-right"
+                onclick="moveSimilarListings('right')">
+            <i class="bi bi-chevron-right"></i>
+        </button>
+
+        <div class="similar-slider" id="similarSlider">
+
+            {% for item in similar_listings %}
+            <div class="similar-slide">
+
+                <a href="{% url 'listing_detail' item.pk %}"
+                   class="listing-card text-decoration-none">
+
+                    {% with first_image=item.images.all|first %}
+                        {% if first_image %}
+                            <img src="{{ first_image.image.url }}"
+                                 class="listing-image"
+                                 alt="{{ item.title|to_persian_number }}">
+                        {% else %}
+                            <div class="no-image">
+                                <i class="bi bi-image"></i>
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+
+                    <div class="listing-info">
+                        <div class="listing-title">{{ item.title|to_persian_number }}</div>
+
+                        <div class="listing-price">
+                            {% if item.transaction_type == 'free' %}
+                                رایگان
+                            {% elif item.is_negotiable %}
+                                توافقی
+                            {% else %}
+                                {{ item.price|three_digit_currency }} تومان
+                            {% endif %}
+                        </div>
+
+                        <div class="listing-meta">
+                            <span>
+                                <i class="bi bi-geo-alt"></i>
+                                {{ item.city.name }}
+                            </span>
+                            <span>{{ item.get_condition_display }}</span>
+                        </div>
+                    </div>
+
+                </a>
+            </div>
+            {% endfor %}
+
+        </div>
+
+        <button type="button"
+                class="similar-nav-btn similar-nav-left"
+                onclick="moveSimilarListings('left')">
+            <i class="bi bi-chevron-left"></i>
+        </button>
+
+    </div>
+
+</section>
+{% endif %}
+
+
+<div class="modal fade" id="reportListingModal"
+     tabindex="-1"
+     aria-labelledby="reportListingModalLabel"
+     aria-hidden="true"
+     dir="rtl">
+
+   <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+
+            <div class="modal-header border-0 pb-0 d-flex justify-content-between">
+                <h5 class="modal-title fw-bold" id="reportListingModalLabel">
+                    گزارش آگهی
+                </h5>
+
+      <button type="button"
+        class="btn btn-outline-secondary btn-sm"
+        data-bs-dismiss="modal">
+    بستن
+</button>
+            </div>
+
+            <div class="modal-body">
+
+                <!-- اطلاعات آگهی -->
+                <div class="report-modal-header mt-2 mb-4">
+
+                    <div class="report-header-title">
+
+                        <div class="report-header-icon">
+                            <i class="bi bi-flag-fill"></i>
+                        </div>
+
+                        <div class="report-header-info">
+                            <div class="report-header-main">
+                                گزارش تخلف در آگهی
+                            </div>
+
+                            <div class="report-header-id">
+                                شناسه آگهی:
+                                <strong>{{ listing.id|to_persian_number }}</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <form method="post"
+                      action="{% url 'create_listing_report' listing.id %}">
+
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            دلیل گزارش را انتخاب کنید:
+                        </label>
+
+                        {% for value, label in report_reasons %}
+                            <div class="form-check mb-3 me-3">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       name="reason"
+                                       id="report_{{ value }}"
+                                       value="{{ value }}"
+                                       required>
+
+                                <label class="form-check-label"
+                                       for="report_{{ value }}">
+                                    {{ label }}
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="reportDescription"
+                               class="form-label fw-bold">
+                            توضیحات بیشتر
+                            <span class="text-muted small">(اختیاری)</span>
+                        </label>
+
+                        <textarea name="description"
+                                  id="reportDescription"
+                                  class="form-control"
+                                  rows="4"
+                                  maxlength="2000"
+                                  placeholder="توضیحات تکمیلی خود را بنویسید..."></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+
+                        <button type="button"
+                                class="btn btn-light"
+                                data-bs-dismiss="modal">
+                            انصراف
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-danger">
+                            <i class="bi bi-send me-1"></i>
+                            ثبت گزارش
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+</div>
+
+    </div>
+{% endblock %}

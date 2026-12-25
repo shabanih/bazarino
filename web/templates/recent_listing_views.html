@@ -1,0 +1,126 @@
+
+{% extends 'render_partials/base.html' %}
+{% load static %}
+{% load poll_extras %}
+
+{% block title %}
+    بازدیدهای اخیر | نفتاد
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4" dir="rtl">
+
+    <div class="recent-views-page">
+
+        <div class="mb-4">
+            <h4 class="fw-bold mb-2">بازدیدهای اخیر ({{ total_count|to_persian_number }})</h4>
+            <hr>
+{#            <span class="text-muted">#}
+{#                 آگهی مشاهده‌شده#}
+{#            </span>#}
+        </div>
+
+        <div class="row g-3">
+
+            {% for item in recent_views %}
+
+                {% with listing=item.listing %}
+
+                <div class="col-4">
+
+                    <div class="recent-view-card">
+
+                        <a href="{% url 'listing_detail' listing.id %}"
+                           class="recent-view-card-link">
+
+                            <div class="recent-view-image">
+
+                                {% with first_image=listing.images.all|first %}
+
+                                    {% if first_image %}
+                                        <img src="{{ first_image.image.url }}"
+                                             alt="{{ listing.title }}">
+                                    {% else %}
+                                        <i class="bi bi-image"></i>
+                                    {% endif %}
+
+                                {% endwith %}
+
+                            </div>
+
+                            <div class="recent-view-info">
+
+                                <h6 class="recent-view-title">
+                                    {{ listing.title }}
+                                </h6>
+
+                                <div class="recent-view-price">
+
+                                    {% if listing.transaction_type == 'free' %}
+                                        رایگان
+                                    {% elif listing.is_negotiable %}
+                                        توافقی
+                                    {% elif listing.price %}
+                                        {{ listing.price|three_digit_currency }} تومان
+                                    {% else %}
+                                        قیمت مشخص نشده
+                                    {% endif %}
+
+                                </div>
+
+                                <div class="recent-view-meta">
+                                    <span>
+                                        <i class="bi bi-geo-alt"></i>
+                                        {{ listing.city.name }}
+                                    </span>
+                                </div>
+
+                                <div class="recent-view-date">
+                                    <i class="bi bi-clock"></i>
+                                    آخرین بازدید:
+                                    {{ item.viewed_at|date:"Y/m/d - H:i" }}
+                                </div>
+
+                            </div>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                {% endwith %}
+
+            {% empty %}
+
+          <div class="col-12">
+    <div class="recent-view-empty-card">
+
+        <div class="recent-view-empty-icon">
+            <i class="bi bi-clock-history"></i>
+        </div>
+
+        <h5>هنوز آگهی‌ای مشاهده نکرده‌اید</h5>
+
+        <p>
+            آگهی‌هایی که مشاهده می‌کنید در این قسمت نمایش داده می‌شوند.
+        </p>
+
+        <a href="{% url 'home' %}" class="recent-view-empty-btn">
+            <i class="bi bi-search"></i>
+            مشاهده آگهی‌ها
+        </a>
+
+    </div>
+</div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,3 +1,4 @@
+from datetime import timedelta
 
 from django.contrib import admin
 from django.core.exceptions import ValidationError
@@ -61,6 +62,7 @@ class ListingAdmin(admin.ModelAdmin):
             ).values_list('status', flat=True).first()
 
         if obj.status == Listing.Status.PUBLISHED:
+
             required_attributes = obj.category.attributes.filter(
                 is_required=True,
                 is_active=True,
@@ -89,14 +91,16 @@ class ListingAdmin(admin.ModelAdmin):
                     + '، '.join(missing_attributes)
                 )
 
-            if not obj.published_at:
+            # فقط هنگام انتشار اولیه یا انتشار مجدد
+            if old_status != Listing.Status.PUBLISHED or not obj.published_at:
                 from django.utils import timezone
 
                 obj.published_at = timezone.now()
-                obj.expires_at = obj.published_at + timezone.timedelta(days=30)
+                obj.expires_at = obj.published_at + timedelta(days=30)
 
-        else:
+        elif obj.status not in (Listing.Status.EXPIRED,):
             obj.published_at = None
+            obj.expires_at = None
 
         super().save_model(request, obj, form, change)
 

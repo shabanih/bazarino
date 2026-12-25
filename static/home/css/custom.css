@@ -100,7 +100,7 @@
 }
 
 html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto !important;
 }
 
 body {
@@ -110,7 +110,16 @@ body {
     overflow-x: hidden;
 }
 
+.container,
+.container-fluid {
+    width: 93% !important;
+    max-width: none !important;
+}
+
 h1, h2, h3, h4, h5, h6 {
+    font-family: 'Vazir', sans-serif;
+}
+p{
     font-family: 'Vazir', sans-serif;
 }
 
@@ -217,7 +226,7 @@ button {
 }
 
 .header-search {
-    min-width: 150px;
+    min-width: 170px;
 }
 
 .search-input {
@@ -236,7 +245,7 @@ button {
 
 .header-search .input-group-text {
     color: var(--primary-color);
-    border-radius: 0 8px 8px 0;
+    border-radius: 8px 0 0 8px;
 }
 
 .header-search .form-control {
@@ -244,7 +253,7 @@ button {
 }
 
 .btn-market {
-    padding: 11px 18px;
+    padding: 9px 15px;
     font-size: 13px;
     border: none;
     white-space: nowrap;
@@ -295,7 +304,7 @@ button {
     color: var(--text-color);
 }
 
-.category-item {
+.sidebar .listing-create-page .category-item {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -306,11 +315,11 @@ button {
     border-radius: 7px;
 }
 
-.category-item:last-child {
+.sidebar .category-item:last-child {
     border-bottom: none;
 }
 
-.category-item:hover {
+.sidebar .listing-create-page .category-item:hover {
     background: var(--primary-light);
     color: var(--primary-color);
 }
@@ -320,8 +329,17 @@ button {
     text-align: center;
     font-size: 17px;
     color: var(--primary-color);
+    /*padding: 10px;*/
+    margin: 3px 7px;
 }
 
+#publishedTime {
+    height: 38px;
+    font-size: 14px;
+    padding: 8px 12px;
+    width: 100%;
+    border-radius: 5px;
+}
 
 /* =========================================
    عنوان بخش‌ها
@@ -383,9 +401,9 @@ button {
     flex-direction: row;
     direction: ltr;
     align-items: center;
-    gap: 12px;
+    /*gap: 12px;*/
     height: 100%;
-    padding: 10px;
+    padding: 7px;
     background: #FFFFFF;
     border: 1px solid var(--border-color);
     border-radius: 12px;
@@ -460,7 +478,6 @@ button {
     font-size: 12px;
     color: var(--text-muted);
 }
-
 
 /* =========================================
    فیلترها
@@ -542,10 +559,10 @@ button {
     /*border: 1px solid var(--primary-soft);*/
     /*color: var(--primary-color);*/
     border-radius: 8px;
-    padding: 10px 18px;
+    /*padding: 10px 18px;*/
     font-size: 14px;
     font-weight: 500;
-    min-width: 115px;
+    min-width: 100px;
     transition: all 0.2s;
 }
 
@@ -660,24 +677,76 @@ button {
 /* =========================================
    مدال ورود و ثبت‌نام
 ========================================= */
+/* Login Modal */
+#loginModal .modal-dialog {
+    max-width: 430px;
+    width: calc(100% - 30px);
+    margin: auto;
+}
+
+#loginModal.modal {
+    overflow-y: auto;
+}
+
+#loginModal .modal-dialog-centered {
+    display: flex;
+    align-items: center;
+    min-height: calc(100% - 1rem);
+}
 
 .bazarino-login-modal {
+    width: 100%;
     border: none;
     border-radius: 14px;
-    padding: 8px;
+    padding: 0;
+    background: #fff;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+    overflow: hidden;
+    direction: rtl;
+}
+
+/* Header */
+.bazarino-login-modal .modal-header {
+    padding: 20px 24px 12px;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
 }
 
 .bazarino-login-modal .modal-title {
     font-size: 18px;
     font-weight: 700;
     color: var(--primary-color);
+    margin: 0;
 }
 
+/* Close Button */
+.bazarino-login-modal .modal-header .btn {
+    min-width: 40px;
+    height: 30px;
+    border-radius: 7px;
+    font-size: 13px;
+    padding: 0 10px;
+}
+
+/* Body */
+.bazarino-login-modal .modal-body {
+    padding: 12px 24px 28px;
+}
+
+.bazarino-login-modal .modal-body p {
+    line-height: 2;
+    font-family: Vazir, sans-serif;
+}
+
+/* Inputs */
 .bazarino-login-modal .form-control {
     height: 48px;
     border-radius: 8px;
     border: 1px solid #DDDEE8;
+    font-size: 14px;
 }
 
 .bazarino-login-modal .form-control:focus {
@@ -685,12 +754,14 @@ button {
     box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
 }
 
+/* Primary Button */
 .bazarino-login-modal .btn-primary {
     height: 46px;
     border-radius: 8px;
     background: var(--primary-color);
     border-color: var(--primary-color);
     color: #FFFFFF;
+    text-align: center;
 }
 
 .bazarino-login-modal .btn-primary:hover {
@@ -698,11 +769,55 @@ button {
     border-color: var(--primary-hover);
 }
 
+/* OTP Code */
 #loginCode {
     letter-spacing: 8px;
     font-size: 22px;
     font-weight: bold;
     color: var(--primary-color);
+}
+
+/* Terms */
+.bazarino-login-modal .form-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding-right: 0;
+}
+
+.bazarino-login-modal .form-check-input {
+    float: none;
+    flex-shrink: 0;
+    margin: 4px 0 0 0;
+}
+
+.bazarino-login-modal .form-check-label {
+    line-height: 1.9;
+}
+
+.bazarino-login-modal .terms-link {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    #loginModal .modal-dialog {
+        max-width: none;
+        margin: 12px auto;
+    }
+
+    .bazarino-login-modal {
+        border-radius: 12px;
+    }
+
+    .bazarino-login-modal .modal-header {
+        padding: 17px 16px 10px;
+    }
+
+    .bazarino-login-modal .modal-body {
+        padding: 10px 16px 22px;
+    }
 }
 
 
@@ -950,19 +1065,16 @@ button {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    border: 0;
+    border-radius: 8px;
+    direction: rtl;
+    background: #fff;
 }
 
 .city-modal-body {
     max-height: 60vh;
     overflow-y: auto;
-}
-
-.city-modal-content {
-    border: 0;
-    border-radius: 8px;
-    overflow: hidden;
-    direction: rtl;
-    background: #fff;
+    padding: 0 28px;
 }
 
 .city-modal-header {
@@ -988,9 +1100,6 @@ button {
     cursor: pointer;
 }
 
-.city-modal-body {
-    padding: 0 28px;
-}
 
 /* Tabs */
 
@@ -1582,58 +1691,2176 @@ button {
 
 /*-----------------------------------------*/
 
-.listing-create-page {
-    max-width: 950px;
+/*.listing-detail-page{*/
+/*    padding: 80px;*/
+/*}*/
+
+.listing-detail-panel {
+    background: #fff;
+    border: 1px solid #e9e9ef;
+    border-radius: 12px;
+    padding: 10px;
 }
 
-.listing-panel {
+.listing-detail-page .listing-detail-panel img {
+    max-width: 100%;
+    /*height: auto;*/
+}
+
+/*--------------------------------*/
+.similar-slider {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    direction: rtl;
+}
+
+.similar-slider::-webkit-scrollbar {
+    display: none;
+}
+
+.similar-slide {
+    flex: 0 0 calc((100% - 48px) / 4);
+    min-width: 0;
+    scroll-snap-align: start;
+}
+.similar-listings-section {
+    border: 1px solid #E1E2EF;
+    border-radius: 14px;
+    padding: 20px;
+    background: #fff;
+}
+
+
+@media (max-width: 991px) {
+    .similar-slide {
+        flex-basis: calc((100% - 32px) / 3);
+    }
+}
+
+@media (max-width: 767px) {
+    .similar-slide {
+        flex-basis: calc((100% - 16px) / 2);
+    }
+}
+
+@media (max-width: 480px) {
+    .similar-slide {
+        flex-basis: 85%;
+    }
+}
+.similar-slider-wrapper {
+    position: relative;
+}
+
+.similar-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    width: 38px;
+    height: 38px;
+    border: 1px solid #ddd;
+    border-radius: 50%;
+    background: #fff;
+    color: #2E3192;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    cursor: pointer;
+}
+
+.similar-nav-right {
+    right: -40px;
+}
+
+.similar-nav-left {
+    left: -40px;
+}
+
+.similar-nav-btn:hover {
+    background: #2E3192;
+    color: #fff;
+}
+
+/* =========================================
+   گالری تصاویر آگهی و لایت‌باکس
+========================================= */
+.listing-gallery {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.gallery-grid-item {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border: 1px solid #E1E2EF;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.gallery-grid-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .3s ease;
+}
+
+.gallery-grid-item:hover img {
+    transform: scale(1.04);
+}
+
+.gallery-more-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, .65);
+    color: #fff;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.gallery-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, .94);
+}
+
+.gallery-lightbox.active {
+    display: flex;
+}
+
+.gallery-lightbox img {
+    max-width: 85%;
+    max-height: 85vh;
+    object-fit: contain;
+}
+
+.lightbox-close,
+.lightbox-arrow {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .15);
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.lightbox-close { top: 25px; right: 25px; }
+.lightbox-next { right: 25px; }
+.lightbox-prev { left: 25px; }
+
+.lightbox-counter {
+    position: absolute;
+    bottom: 25px;
+    color: #fff;
+    font-size: 14px;
+}
+
+@media (max-width: 767px) {
+    .gallery-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .gallery-more-overlay { font-size: 18px; }
+    .gallery-lightbox img { max-width: 95%; max-height: 75vh; }
+    .lightbox-next { right: 8px; }
+    .lightbox-prev { left: 8px; }
+}
+
+.listing-action-btn {
+    width: 35px;
+    height: 35px;
+    border: 1px solid #e1e2ef;
+    border-radius: 9px;
+    background: #fff;
+    color: #555;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all .2s ease;
+
+}
+
+.listing-action-btn:hover {
+    color: #2E3192;
+    border-color: #2E3192;
+    background: #F3F4FC;
+}
+
+.saving-icon{
+    gap: 10px;
+}
+
+
+.seller-contact-panel {
+    padding: 18px;
+}
+
+.seller-contact-panel .d-flex.gap-2 {
+    display: flex;
+    align-items: center;
+    gap: 10px !important;
+}
+
+.seller-contact-panel .btn,
+.seller-contact-panel form {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.seller-contact-panel .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.seller-contact-panel .btn-primary {
+    background: #2E3192;
+    border-color: #2E3192;
+}
+
+.seller-contact-panel .btn-primary:hover {
+    background: #242675;
+    border-color: #242675;
+}
+
+.seller-contact-panel .btn-outline-primary {
+    color: #2E3192;
+    border-color: #2E3192;
+}
+.seller-contact-panel .btn-outline-primary:hover {
+    background: #242675;
+    border-color: #242675;
+    color: #fff;
+}
+
+.seller-contact-panel .btn-primary:hover i {
+    color: #fff;
+}
+
+.seller-contact-panel .btn-outline-secondary:disabled {
+    background: #f5f5f7;
+    opacity: .6;
+}
+
+.seller-contact-panel .btn i {
+    font-size: 17px;
+}
+.listing-specs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.listing-spec-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    background: #F3F4FC;
+    border: 1px solid #E1E2EF;
+    border-radius: 12px;
+    min-width: 0;
+}
+
+.spec-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    color: #2E3192;
+    border-radius: 10px;
+    font-size: 21px;
+}
+
+.spec-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.spec-info span {
+    font-size: 12px;
+    color: #777;
+}
+
+.spec-info strong {
+    font-size: 14px;
+    color: #222;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 576px) {
+    .listing-specs-grid {
+        gap: 6px;
+    }
+
+    .listing-spec-card {
+        padding: 9px 6px;
+        gap: 6px;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .spec-info strong {
+        font-size: 12px;
+    }
+}
+
+.listing-details-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.listing-detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 13px 17px;
+    border-bottom: 1px solid #E1E2EF;
+}
+
+.listing-detail-row:last-child {
+    border-bottom: none;
+}
+
+.listing-detail-row span {
+    font-size: 13px;
+}
+
+.listing-detail-row strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    text-align: left;
+}
+/*=================================*/
+.report-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    cursor: pointer;
+    /*background: #F3F4FC;*/
+    /*border-bottom: 1px solid #E1E2EF;*/
+}
+
+.report-header-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.report-header-icon {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FCE8E8;
+    color: #ED1C24;
+    border-radius: 12px;
+    font-size: 15px;
+    padding-top: 8px;
+}
+
+.report-header-title h5 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 5px;
+}
+
+.report-header-title span {
+    font-size: 12px;
+    color: #777;
+}
+
+.report-listing-info {
+    margin: 18px 20px;
+    padding: 15px;
+    background: #FAFAFC;
+    border: 1px solid #E6E6EF;
+    border-radius: 12px;
+}
+
+.report-listing-label {
+    color: #777;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.report-listing-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 13px;
+}
+
+.report-listing-id {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid #E6E6EF;
+    font-size: 12px;
+}
+
+.report-listing-id span {
+    color: #777;
+}
+
+.report-listing-id strong {
+    color: #2E3192;
+    font-size: 13px;
+}
+
+
+.listing-breadcrumb .breadcrumb {
+    font-size: 13px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+}
+
+.listing-breadcrumb a {
+    color: #2E3192;
+    text-decoration: none;
+}
+
+.listing-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.listing-breadcrumb .active {
+    color: #555;
+    font-weight: 600;
+}
+#reportListingModal .modal-dialog {
+    max-width: 400px;
+}
+/* فشرده‌سازی مدال گزارش آگهی */
+#reportListingModal .modal-title {
+    font-size: 15px;
+}
+
+#reportListingModal .report-modal-header {
+    padding: 10px 12px;
+    margin-bottom: 12px !important;
+}
+
+#reportListingModal .report-header-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    font-size: 16px;
+}
+
+#reportListingModal .report-header-title span {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#reportListingModal .modal-body {
+    padding: 12px 16px;
+}
+
+#reportListingModal .form-label {
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+#reportListingModal .form-check {
+    margin-bottom: 6px !important;
+    min-height: auto;
+}
+
+#reportListingModal .form-check-label {
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 0 25px;
+}
+
+#reportListingModal .form-check-input {
+    width: 14px;
+    height: 14px;
+    margin-top: 3px;
+}
+
+#reportListingModal textarea {
+    font-size: 12px;
+    padding: 7px 10px;
+}
+
+#reportListingModal textarea::placeholder {
+    font-size: 11px;
+}
+
+#reportListingModal .btn {
+    font-size: 12px;
+    padding: 6px 12px;
+}
+.listing-note-card textarea {
+    width: 100%;
+    min-height: 100px;
+    resize: vertical;
+    direction: rtl;
+    text-align: right;
+    box-sizing: border-box;
+}
+
+.note-action-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    border: 1px solid #E1E2EF;
+    background: #F3F4FC;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.note-save-btn {
+    color: #2E3192;
+}
+
+.note-save-btn:hover {
+    background: #2E3192;
+    color: #fff;
+}
+
+.note-delete-btn {
+    color: #ED1C24;
+}
+
+.note-delete-btn:hover {
+    background: #ED1C24;
+    color: #fff;
+}
+
+.listing-note-card form {
+    margin: 0;
+}
+
+/*========== Chat Style ============*/
+
+.chat-page {
+    display: grid;
+    grid-template-columns: 350px minmax(0, 1fr);
+    height: 680px;
+    background: #fff;
+    border: 1px solid #E1E2EF;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 3px 15px rgba(0,0,0,.04);
+}
+
+/* ستون گفتگوها */
+
+.chat-sidebar {
+    border-left: 1px solid #E1E2EF;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #fff;
+}
+
+.chat-sidebar-header {
+    height: 65px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #eee;
+}
+
+.chat-sidebar-header h5 {
+    font-size: 15px;
+    font-weight: bold;
+    margin: 0;
+    color: #2E3192;
+}
+
+.chat-sidebar-header h5 i {
+    margin-left: 5px;
+}
+
+.chat-sidebar-header span {
+    background: #E9EAF8;
+    color: #2E3192;
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 12px;
+}
+
+.chat-search {
+    position: relative;
+    margin: 12px;
+}
+
+.chat-search i {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+}
+
+.chat-search input {
+    width: 100%;
+    border: 1px solid #E1E2EF;
+    background: #F8F8FC;
+    border-radius: 8px;
+    padding: 9px 35px 9px 10px;
+    font-size: 12px;
+    outline: none;
+}
+
+.chat-conversation-list {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.chat-conversation-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 12px;
+    border-bottom: 1px solid #f1f1f1;
+    color: #333;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.chat-conversation-item:hover,
+.chat-conversation-item.active {
+    background: #F3F4FC;
+}
+
+.chat-conversation-item.active {
+    border-right: 3px solid #2E3192;
+}
+
+.chat-item-image {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+    border-radius: 10px;
+    background: #E9EAF8;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2E3192;
+    font-size: 22px;
+}
+
+.chat-item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.chat-item-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.chat-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+}
+
+.chat-item-top strong {
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-item-top small {
+    color: #999;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.chat-item-listing {
+    font-size: 11px;
+    color: #2E3192;
+    margin-top: 4px;
+}
+
+.chat-item-message {
+    font-size: 11px;
+    color: #888;
+    margin-top: 4px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.chat-sidebar-empty {
+    text-align: center;
+    padding: 45px 10px;
+    color: #999;
+    font-size: 13px;
+}
+
+.chat-sidebar-empty i {
+    font-size: 35px;
+    display: block;
+    margin-bottom: 10px;
+    color: #2E3192;
+}
+
+/* محیط گفتگو */
+
+.chat-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #FAFAFD;
+}
+
+.chat-main-header {
+    min-height: 65px;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #fff;
+    border-bottom: 1px solid #eee;
+}
+
+.chat-main-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.chat-user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #E9EAF8;
+    color: #2E3192;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+}
+
+.chat-main-user strong {
+    display: block;
+    font-size: 13px;
+}
+
+.chat-main-user small {
+    display: block;
+    font-size: 10px;
+    color: #999;
+    margin-top: 3px;
+}
+
+.chat-listing-link {
+    color: #2E3192;
+    text-decoration: none;
+    font-size: 11px;
+}
+
+/* کارت آگهی */
+
+.chat-listing-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #E1E2EF;
+    border-radius: 10px;
+}
+
+.chat-listing-info img,
+.chat-listing-placeholder {
+    width: 55px;
+    height: 48px;
+    min-width: 55px;
+    border-radius: 7px;
+    object-fit: cover;
+    background: #E9EAF8;
+}
+
+.chat-listing-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2E3192;
+    font-size: 20px;
+}
+
+.chat-listing-info strong {
+    display: block;
+    font-size: 12px;
+}
+
+.chat-listing-info small {
+    display: block;
+    font-size: 11px;
+    color: #2E3192;
+    margin-top: 5px;
+}
+
+/* پیام‌ها */
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.chat-message-row {
+    display: flex;
+}
+
+.my-message {
+    justify-content: flex-end;
+}
+
+.other-message {
+    justify-content: flex-start;
+}
+
+.chat-message-bubble {
+    max-width: 75%;
+    padding: 10px 13px 6px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.my-message .chat-message-bubble {
+    background: #E9EAF8;
+    color: #222;
+    border-bottom-right-radius: 3px;
+}
+
+.other-message .chat-message-bubble {
+    background: #fff;
+    color: #222;
+    border: 1px solid #eee;
+    border-bottom-left-radius: 3px;
+}
+
+.chat-message-time {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    font-size: 9px;
+    color: #999;
+    margin-top: 3px;
+}
+
+.my-message .chat-message-time i {
+    color: #2E3192;
+    font-size: 13px;
+}
+
+.chat-no-messages {
+    margin: auto;
+    text-align: center;
+    color: #999;
+}
+
+.chat-no-messages i {
+    font-size: 38px;
+    color: #2E3192;
+}
+
+.chat-no-messages p {
+    margin: 10px 0 3px;
+    font-size: 13px;
+    color: #444;
+}
+
+.chat-no-messages small {
+    font-size: 11px;
+}
+
+/* فرم ارسال */
+
+.chat-send-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: #fff;
+    border-top: 1px solid #eee;
+}
+
+.chat-send-form textarea {
+    flex: 1;
+    resize: none;
+    border: 1px solid #E1E2EF;
+    background: #F8F8FC;
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 12px;
+    outline: none;
+}
+
+.chat-send-form textarea:focus {
+    border-color: #2E3192;
+}
+
+.chat-send-form button {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 10px;
+    background: #2E3192;
+    color: #fff;
+    font-size: 17px;
+}
+
+/* حالت اولیه */
+
+.chat-welcome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+}
+
+.chat-welcome-icon {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: #E9EAF8;
+    color: #2E3192;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    margin-bottom: 20px;
+}
+
+.chat-welcome h5 {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.chat-welcome p {
+    font-size: 12px;
+    color: #999;
+}
+
+/* موبایل */
+
+@media(max-width:767px) {
+
+    .chat-page {
+        grid-template-columns: 1fr;
+        height: 650px;
+    }
+
+    .chat-sidebar {
+        border-left: none;
+    }
+
+    .chat-main {
+        display: none;
+    }
+
+    .chat-page:has(.chat-main .chat-main-header) .chat-sidebar {
+        display: none;
+    }
+
+    .chat-page:has(.chat-main .chat-main-header) .chat-main {
+        display: flex;
+    }
+
+}
+
+.chat-date-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /*margin: 10px 0;*/
+    position: relative;
+}
+
+.chat-date-divider::before,
+.chat-date-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #e5e5e5;
+}
+
+.chat-date-divider span {
+    background: #f1f2f6;
+    color: #555;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin: 0 12px;
+}
+
+.chat-item-date {
+    font-size: 11px;
+    color: #777;
+    white-space: nowrap;
+}
+
+.chat-quick-messages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 10px 12px;
+    background: #fff;
+    border-top: 1px solid #eee;
+}
+
+.chat-quick-messages button {
+    border: 1px solid #e1e2ef;
+    background: #f7f7fc;
+    color: #2e3192;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.chat-quick-messages button:hover {
+    background: #2e3192;
+    color: #fff;
+}
+.chat-message-attachment {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 12px;
+    margin-top: 8px;
+    background: #f5f5fa;
+    border: 1px solid #e5e5ef;
+    border-radius: 10px;
+    color: #2e3192;
+    text-decoration: none;
+    direction: rtl;
+    font-size: 12px;
+    max-width: 260px;
+    overflow-wrap: anywhere;
+}
+
+.chat-message-attachment > i:first-child {
+    font-size: 25px;
+    flex-shrink: 0;
+}
+
+.chat-message-attachment:hover {
+    background: #e9eaf8;
+}
+
+.header-search .input-group {
+    width: 100% !important;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.header-search .search-input {
+    max-width: 320px;
+    height: 46px;
+}
+
+.header-search .header-location-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 15px;
+    background: #F3F4FC;
+    color: #2E3192;
+    border: 0;
+    border-right: 1px solid #e1e2ef !important;
+    white-space: nowrap;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.header-search .header-location-btn:hover {
+    background: #E9EAF8;
+}
+
+/*================================*/
+/* بخش آگهی های ویژه */
+.featured-carousel {
+    position: relative;
+    padding: 0 5px;
+    direction: rtl;
+}
+
+.featured-track {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding: 5px 0 5px;
+}
+
+.featured-track::-webkit-scrollbar {
+    display: none;
+}
+
+/* عرض هر کارت */
+.featured-item {
+    flex: 0 0 calc(25% - 12px);
+    min-width: 220px;
+    padding: 0;
+    margin: 0;
+}
+
+.featured-item .listing-card {
+    width: 100%;
+    height: 100%;
+}
+
+/* دکمه های حرکت */
+.featured-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+
+    width: 34px;
+    height: 34px;
+
+    border: 1px solid #E8E8EE;
+    border-radius: 50%;
+
+    background: #FFFFFF;
+    color: #333333;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+    transition: 0.2s;
+}
+
+.featured-nav:hover {
+    background: var(--primary-color);
+    color: #FFFFFF;
+}
+
+.featured-prev {
+    right: -38px;
+}
+
+.featured-next {
+    left: -38px;
+}
+
+/* نمایش در موبایل */
+@media (max-width: 768px) {
+    .featured-item {
+        flex: 0 0 85%;
+        min-width: 0;
+    }
+
+    .featured-carousel {
+        padding: 0 30px;
+    }
+}
+
+/*===========================*/
+
+/* هدر اصلی */
+.main-header {
+    position: sticky;
+    top: 0;
+    z-index: 1050;
+    width: 100%;
+    background: #fff;
+    border-bottom: 1px solid #E8E8EE;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.main-header .main-header-final{
+    width: 95%;
+}
+
+/* ساختار هدر */
+.main-header .navigation {
+    display: flex;
+    flex-direction: row;
+    direction: rtl;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: nowrap;
+    padding: 12px 0;
+
+}
+
+/* لوگو */
+.main-header .header-logo {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* جستجو */
+.main-header .header-search {
+    flex: 1;
+    min-width: 150px;
+    margin: 0;
+}
+
+/* دکمه‌های انتهای هدر */
+.header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* جلوگیری از فاصله‌های اضافی */
+.header-actions > * {
+    margin: 0 !important;
+}
+
+/* موبایل و تبلت */
+@media (max-width: 992px) {
+
+    .main-header .navigation {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .main-header .header-search {
+        order: 3;
+        flex: 0 0 100%;
+    }
+
+    .header-actions {
+        margin-right: 0;
+        gap: 12px;
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    .header-actions {
+        gap: 15px;
+    }
+
+    .header-actions .header-support-link,
+    .header-actions .header-chat-link {
+        font-size: 12px;
+    }
+
+    .main-header .header-logo {
+        padding: 0 5px;
+    }
+
+}
+
+
+/* صفحه آگهی‌های من */
+.my-listings-page {
+    direction: rtl;
+}
+
+/* کارت آمار */
+.listing-stat-card {
+    background: #fff;
+    border: 1px solid #E8E8EE;
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.listing-stat-card span {
+    color: #777;
+    font-size: 13px;
+}
+
+.listing-stat-card strong {
+    color: #2E3192;
+    font-size: 22px;
+}
+
+/* کارت آگهی */
+.my-listing-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    background: #fff;
+    border: 1px solid #E8E8EE;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 14px;
+    transition: .2s ease;
+}
+
+.my-listing-card:hover {
+    border-color: #c9cbed;
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+}
+
+/* تصویر */
+.my-listing-image {
+    width: 145px;
+    height: 125px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #F5F5F7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.my-listing-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.my-listing-image i {
+    font-size: 35px;
+    color: #aaa;
+}
+
+/* اطلاعات */
+.my-listing-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.my-listing-info h6 {
+    color: #222;
+    font-size: 15px;
+}
+
+.my-listing-price {
+    font-size: 15px;
+    font-weight: 700;
+    color: #2E3192;
+}
+
+.my-listing-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    color: #777;
+    font-size: 12px;
+}
+
+.my-listing-date {
+    font-size: 12px;
+    color: #888;
+}
+
+/* وضعیت آگهی */
+.listing-status {
+    display: inline-block;
+    white-space: nowrap;
+    border-radius: 20px;
+    padding: 5px 11px;
+    font-size: 11px;
+}
+
+.status-published {
+    background: #e8f7ed;
+    color: #198754;
+}
+
+.status-pending {
+    background: #fff4dc;
+    color: #a87500;
+}
+
+.status-rejected {
+    background: #fdeaea;
+    color: #dc3545;
+}
+
+.status-draft {
+    background: #f0f0f0;
+    color: #666;
+}
+
+.status-archived,
+.status-expired {
+    background: #eeeeF5;
+    color: #666;
+}
+
+/* دلیل رد */
+.listing-rejection-reason {
+    background: #fff5f5;
+    color: #c0392b;
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+/* موبایل */
+@media (max-width: 576px) {
+
+    .my-listing-card {
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .my-listing-image {
+        width: 100px;
+        height: 105px;
+    }
+
+    .my-listing-info h6 {
+        font-size: 13px;
+    }
+
+    .my-listing-price {
+        font-size: 13px;
+    }
+
+    .my-listing-meta {
+        gap: 8px;
+        font-size: 11px;
+    }
+
+    .listing-status {
+        font-size: 10px;
+        padding: 4px 8px;
+    }
+}
+
+.listing-stat-card {
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: .2s ease;
+}
+
+.listing-stat-card span {
+    font-size: 13px;
+}
+
+.listing-stat-card strong {
+    font-size: 23px;
+}
+
+/* همه آگهی‌ها */
+.stat-all {
+    background: #eef0ff;
+    border-color: #d9dcff;
+}
+.stat-all span,
+.stat-all strong {
+    color: #2E3192;
+}
+
+/* منتشرشده */
+.stat-published {
+    background: #e8f7ed;
+    border-color: #c9ebd3;
+}
+.stat-published span,
+.stat-published strong {
+    color: #198754;
+}
+
+/* در انتظار تأیید */
+.stat-pending {
+    background: #fff4df;
+    border-color: #ffe3ad;
+}
+.stat-pending span,
+.stat-pending strong {
+    color: #b77900;
+}
+
+/* ردشده */
+.stat-rejected {
+    background: #fdecec;
+    border-color: #f7cccc;
+}
+.stat-rejected span,
+.stat-rejected strong {
+    color: #dc3545;
+}
+
+.listing-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0,0,0,.06);
+}
+/*===========================*/
+
+
+.favorite-page {
+    min-height: 450px;
+}
+
+/* کارت علاقه‌مندی */
+.favorite-card {
+    height: 100%;
+    max-width: 200px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid #e8e8ee;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: .2s ease;
+}
+
+.favorite-card:hover {
+    box-shadow: 0 4px 15px rgba(0, 0, 0, .07);
+    transform: translateY(-3px);
+}
+
+.favorite-card-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+/* تصویر ۹۶ در ۹۶ */
+.favorite-card-image {
+    width: 100px;
+    height: 100px;
+    margin: 10px auto 0;
+    background: #f7f7f9;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.favorite-card-image img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+}
+
+.favorite-card-image i {
+    font-size: 30px;
+    color: #aaa;
+}
+
+/* اطلاعات آگهی */
+.favorite-card-body {
+    padding: 10px;
+}
+.favor-title{
+    font-family: VazirBold, sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+}
+.favorite-card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #333;
+    min-height: 22px;
+    margin-bottom: 6px;
+}
+
+.favorite-card-price {
+    font-size: 13px;
+    font-weight: 700;
+    color: #2E3192;
+    margin: 8px 0;
+}
+
+.favorite-card-meta,
+.favorite-card-date {
+    font-size: 11px;
+    color: #888;
+    margin-top: 5px;
+}
+
+/* دکمه حذف */
+.favorite-card-footer {
+    padding: 7px 10px;
+    border-top: 1px solid #eee;
+}
+
+.favorite-remove-btn {
+    width: 100%;
+    border: 0;
+    background: #fff1f1;
+    color: #dc3545;
+    border-radius: 7px;
+    padding: 6px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.favorite-remove-btn:hover {
+    background: #dc3545;
+    color: #fff;
+}
+
+/* حالت خالی */
+.favorite-empty {
+    text-align: center;
+    padding: 65px 15px;
+    color: #777;
+}
+
+.favorite-empty > i {
+    font-size: 55px;
+    color: #2E3192;
+    display: block;
+    margin-bottom: 15px;
+}
+
+.favorite-empty h5 {
+    color: #333;
+    font-weight: 700;
+}
+
+/* موبایل */
+@media (max-width: 576px) {
+    .favorite-card {
+        max-width: 100%;
+    }
+}
+
+/*==================================*/
+
+.recent-views-page {
+    min-height: 450px;
+}
+
+.recent-view-card {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 650px;
+    min-height: 120px;
+    margin: 0 auto;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #e8e8ee;
+    border-radius: 10px;
+    transition: .2s ease;
+}
+
+.recent-view-card:hover {
+    box-shadow: 0 4px 15px rgba(0, 0, 0, .07);
+    transform: translateY(-2px);
+}
+
+.recent-view-card-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+
+.recent-view-image {
+    width: 96px;
+    height: 96px;
+    flex: 0 0 96px;
+    background: #f7f7f9;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.recent-view-image img {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+}
+
+.recent-view-image i {
+    font-size: 30px;
+    color: #aaa;
+}
+
+.recent-view-info {
+    flex: 1;
+    min-width: 0;
+    padding: 5px;
+}
+
+.recent-view-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.recent-view-price {
+    font-size: 13px;
+    font-weight: 700;
+    color: #2E3192;
+    margin: 7px 0;
+}
+
+.recent-view-meta,
+.recent-view-date {
+    font-size: 11px;
+    color: #888;
+    margin-top: 5px;
+}
+
+.recent-view-empty {
+    text-align: center;
+    padding: 65px 15px;
+    color: #777;
+}
+
+.recent-view-empty > i {
+    font-size: 55px;
+    color: #2E3192;
+    display: block;
+    margin-bottom: 15px;
+}
+
+.recent-view-empty h5 {
+    color: #333;
+    font-weight: 700;
+}
+
+@media (max-width: 576px) {
+    .recent-view-card {
+        min-height: 110px;
+        padding: 8px;
+    }
+
+    .recent-view-image,
+    .recent-view-image img {
+        width: 80px;
+        height: 80px;
+    }
+
+    .recent-view-image {
+        flex-basis: 80px;
+    }
+
+    .recent-view-card-link {
+        gap: 8px;
+    }
+}
+
+
+/*============== footer ===========*/
+.footer-bottom {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    /*background: #fff;*/
+    /*border-top: 1px solid #e8e8ee;*/
+    padding: 12px 0;
+}
+
+.footer-bottom .copyright p {
+    margin: 0;
+}
+
+.footer-bottom .social-media-icons {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+}
+
+.footer-bottom .top-to {
+    position: absolute;
+    left: 20px;
+    bottom: 100%;
+}
+/*====================*/
+.empty-listings {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 55px 20px;
+    margin: 20px 0;
+    background: #fff;
+    border: 1px dashed #d9daeb;
+    border-radius: 14px;
+}
+
+.empty-listings-icon {
+    width: 85px;
+    height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0f0fb;
+    color: #2E3192;
+    border-radius: 50%;
+    margin-bottom: 20px;
+}
+
+.empty-listings-icon i {
+    font-size: 38px;
+}
+
+.empty-listings h5 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 12px;
+}
+
+.empty-listings p {
+    font-size: 13px;
+    color: #888;
+    line-height: 2;
+    max-width: 420px;
+    margin-bottom: 22px;
+}
+
+.empty-listings-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    background: #2E3192;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.empty-listings-btn:hover {
+    background: #242675;
+    color: #fff;
+    transform: translateY(-2px);
+}
+.favorite-empty-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 330px;
+    padding: 40px 20px;
+    background: #fff;
+    border: 1px solid #e8e8ee;
+    border-radius: 14px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.035);
+}
+
+.favorite-empty-icon {
+    width: 78px;
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0f0fb;
+    color: #2E3192;
+    border-radius: 50%;
+    margin-bottom: 20px;
+}
+
+.favorite-empty-icon i {
+    font-size: 35px;
+}
+
+.favorite-empty-card h5 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 12px;
+}
+
+.favorite-empty-card p {
+    font-size: 13px;
+    line-height: 2;
+    color: #888;
+    margin-bottom: 22px;
+}
+
+.favorite-empty-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    background: #2E3192;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.favorite-empty-btn:hover {
+    background: #242675;
+    color: #fff;
+    transform: translateY(-2px);
+}
+.recent-view-empty-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 330px;
+    padding: 40px 20px;
+    background: #fff;
+    border: 1px solid #e8e8ee;
+    border-radius: 14px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.035);
+}
+
+.recent-view-empty-icon {
+    width: 78px;
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0f0fb;
+    color: #2E3192;
+    border-radius: 50%;
+    margin-bottom: 20px;
+}
+
+.recent-view-empty-icon i {
+    font-size: 35px;
+}
+
+.recent-view-empty-card h5 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 12px;
+}
+
+.recent-view-empty-card p {
+    font-size: 13px;
+    line-height: 2;
+    color: #888;
+    margin-bottom: 22px;
+}
+
+.recent-view-empty-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    background: #2E3192;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.recent-view-empty-btn:hover {
+    background: #242675;
+    color: #fff;
+    transform: translateY(-2px);
+}
+/*=========================*/
+/* =================================
+   صفحه ثبت آگهی
+================================= */
+
+.listing-create-page {
+    max-width: 950px;
+    margin: 0 auto;
+    direction: rtl;
+}
+
+.listing-page-title {
+    color: #2E3192;
+    font-family: VazirB2, sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+}
+
+
+/* =================================
+   پنل‌های فرم
+================================= */
+
+.listing-create-page .listing-panel {
+    width: 100%;
     background: #fff;
     border: 1px solid #e8e9f1;
     border-radius: 12px;
     padding: 20px;
 }
 
+
+/* =================================
+   برچسب‌ها
+================================= */
+
 .listing-create-page .form-label {
+    display: block;
     font-size: 13px;
     font-weight: 600;
+    color: #444;
     margin-bottom: 8px;
 }
 
+
+/* =================================
+   ورودی‌ها
+================================= */
+
 .listing-create-page .form-control,
 .listing-create-page .form-select {
+    width: 100%;
     min-height: 43px;
     font-size: 13px;
-    border-color: #e2e3eb;
-}
-
-.listing-create-page textarea.form-control {
-    min-height: 115px;
+    border: 1px solid #e2e3eb;
+    border-radius: 8px;
+    background-color: #fff;
+    height: 20px;
 }
 
 .listing-create-page .form-control:focus,
 .listing-create-page .form-select:focus {
     border-color: #2E3192;
-    box-shadow: 0 0 0 3px rgba(46,49,146,.08);
+    box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.08);
 }
 
-.hidden-fields {
+.listing-create-page textarea.form-control {
+    min-height: 115px;
+    resize: vertical;
+}
+
+
+/* =================================
+   فیلدهای مخفی
+================================= */
+
+.listing-create-page .hidden-fields {
     display: none;
 }
 
-.select-modal-button {
+
+/* =================================
+   دکمه انتخاب دسته‌بندی و موقعیت
+================================= */
+
+.listing-create-page .select-modal-button {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
     text-align: right;
     color: #555;
     background: #fff;
+    overflow: hidden;
+    max-height: 9px;
 }
 
-.select-modal-button span {
+.listing-create-page .select-modal-button span {
+    display: block;
+    flex: 1;
+    min-width: 0;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
+
+.listing-create-page .select-modal-button i {
+    flex-shrink: 0;
+    color: #777;
+}
+
+
+/* =================================
+   دسته‌بندی
+================================= */
 
 .category-list {
     display: flex;
@@ -1643,15 +3870,15 @@ button {
 
 .category-item {
     width: 100%;
-    border: 1px solid #e9e9ef;
     background: #fff;
-    padding: 13px;
+    padding: 10px;
+    border: 1px solid #eee;
     border-radius: 8px;
     text-align: right;
     display: flex;
-    justify-content: space-between;
     align-items: center;
     font-size: 13px;
+    cursor: pointer;
 }
 
 .category-item:hover {
@@ -1666,11 +3893,50 @@ button {
     gap: 6px;
 }
 
-.image-upload-area {
+
+/* =================================
+   ویژگی‌های اختصاصی دسته‌بندی
+================================= */
+
+#dynamicAttributesContainer {
+    width: 100%;
+}
+
+#dynamicAttributesContainer .listing-panel {
+    margin-bottom: 12px;
+}
+
+
+/* =================================
+   قیمت توافقی
+================================= */
+
+.listing-create-page .negotiable-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 43px;
+    margin: 0;
+    padding-right: 0;
+}
+
+.listing-create-page .negotiable-check .form-check-input {
+    float: none;
+    flex-shrink: 0;
+    margin: 0;
+}
+
+
+/* =================================
+   آپلود تصاویر
+================================= */
+
+.listing-create-page .image-upload-area {
+    width: 100%;
+    min-height: 135px;
     border: 2px dashed #d8d9e8;
     border-radius: 10px;
     background: #fafaff;
-    min-height: 135px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1678,37 +3944,39 @@ button {
     cursor: pointer;
     gap: 8px;
     color: #2E3192;
+    transition: 0.2s ease;
 }
 
-.image-upload-area:hover {
+.listing-create-page .image-upload-area:hover {
     background: #f3f4fc;
     border-color: #2E3192;
 }
 
-.image-upload-area i {
+.listing-create-page .image-upload-area i {
     font-size: 30px;
 }
 
-.image-upload-area span {
+.listing-create-page .image-upload-area span {
     font-size: 14px;
     font-weight: 600;
 }
 
-.image-upload-area small {
+.listing-create-page .image-upload-area small {
     color: #888;
     font-size: 11px;
 }
 
-#id_images {
+.listing-create-page #id_images {
     display: none;
 }
 
-.preview-title {
+.listing-create-page .preview-title {
     font-size: 13px;
     font-weight: 600;
+    color: #444;
 }
 
-.empty-preview {
+.listing-create-page .empty-preview {
     border: 1px dashed #ddd;
     border-radius: 8px;
     padding: 25px;
@@ -1717,11 +3985,11 @@ button {
     font-size: 12px;
 }
 
-.image-preview-item {
+.listing-create-page .image-preview-item {
     position: relative;
 }
 
-.image-preview-item img {
+.listing-create-page .image-preview-item img {
     width: 100%;
     height: 125px;
     object-fit: cover;
@@ -1729,7 +3997,7 @@ button {
     border: 1px solid #eee;
 }
 
-.remove-preview {
+.listing-create-page .remove-preview {
     position: absolute;
     top: 5px;
     left: 12px;
@@ -1738,46 +4006,195 @@ button {
     border: none;
     border-radius: 50%;
     background: #ED1C24;
-    color: white;
+    color: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
+    cursor: pointer;
 }
 
-.submit-listing-btn {
+
+/* =================================
+   روش ارتباط با فروشنده
+================================= */
+
+.listing-section-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.contact-method-options {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 25px;
+    font-size: 13px;
+}
+
+.contact-method-options .form-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding-right: 0;
+}
+
+.contact-method-options .form-check-input {
+    float: none;
+    flex-shrink: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+.contact-method-options .form-check-label {
+    cursor: pointer;
+    line-height: 1.8;
+}
+
+.contact-method-options .phone-number {
+    display: inline-block;
+    margin-right: 5px;
+    white-space: nowrap;
+}
+
+
+/* =================================
+   تأیید نهایی
+================================= */
+
+.listing-create-page .form-check {
+    padding-right: 0;
+}
+
+.listing-create-page .form-check-input {
+    float: none;
+    margin-left: 8px;
+}
+
+.listing-create-page .form-check-label {
+    font-size: 12px;
+    line-height: 1.9;
+    padding: 0 20px;
+}
+
+
+/* =================================
+   دکمه ثبت
+================================= */
+
+.listing-create-page .submit-listing-btn {
     background: #2E3192;
     border-color: #2E3192;
     min-width: 220px;
     padding: 12px 25px;
+    border-radius: 8px;
+    font-size: 13px;
 }
 
-.submit-listing-btn:hover {
+.listing-create-page .submit-listing-btn:hover {
     background: #242675;
     border-color: #242675;
 }
 
-@media(max-width: 576px) {
 
-    .listing-panel {
+/* =================================
+   مودال‌ها
+================================= */
+
+#categoryModal .modal-content,
+#locationModal .modal-content {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#categoryModal .modal-header,
+#locationModal .modal-header {
+    border-bottom: 1px solid #eee;
+}
+
+#categoryModal .modal-title,
+#locationModal .modal-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #2E3192;
+}
+
+#categoryModal .modal-body,
+#locationModal .modal-body {
+    padding: 20px;
+}
+
+
+/* =================================
+   موبایل
+================================= */
+
+@media (max-width: 576px) {
+
+    .listing-create-page {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .listing-page-title {
+        font-size: 16px;
+    }
+
+    .listing-create-page .listing-panel {
         padding: 14px;
+        border-radius: 10px;
     }
 
     .listing-create-page .form-label {
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .listing-create-page .form-control,
     .listing-create-page .form-select {
-        font-size: 11px;
-        padding: 7px;
+        width: 100%;
+        min-height: 42px;
+        font-size: 12px;
+        padding: 8px 10px;
     }
 
-    .select-modal-button {
-        font-size: 10px !important;
+    .listing-create-page textarea.form-control {
+        min-height: 110px;
     }
 
-    .image-preview-item img {
+    .listing-create-page .select-modal-button {
+        font-size: 12px;
+    }
+
+    .listing-create-page .image-upload-area {
+        min-height: 120px;
+    }
+
+    .listing-create-page .image-upload-area span {
+        font-size: 13px;
+    }
+
+    .listing-create-page .image-preview-item img {
         height: 95px;
+    }
+
+    .contact-method-options {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+        font-size: 12px;
+    }
+
+    .listing-create-page .negotiable-check {
+        min-height: auto;
+        padding-top: 5px;
+    }
+
+    .listing-create-page .submit-listing-btn {
+        width: 100%;
+        min-width: 0;
     }
 
 }

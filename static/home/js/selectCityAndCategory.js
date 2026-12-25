@@ -349,13 +349,19 @@ modalInstance.hide();
     const transactionType = document.getElementById('id_transaction_type');
     const priceField = document.getElementById('priceField');
 
-    function updatePrice() {
+  function updatePrice() {
 
-        const isFree = transactionType.value === 'free';
+    if (!transactionType || !priceField) return;
 
-        priceField.style.display = isFree ? 'none' : '';
+    const isFree = transactionType.value === 'free';
 
+    priceField.style.display = isFree ? 'none' : '';
+
+    if (isFree) {
+        if (priceInput) priceInput.value = '';
+        if (negotiableInput) negotiableInput.checked = false;
     }
+}
 
     transactionType.addEventListener('change', updatePrice);
     updatePrice();

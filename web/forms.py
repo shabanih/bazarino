@@ -76,6 +76,7 @@ class ListingDetailsForm(forms.Form):
         choices=[
             ('sale', 'فروش'),
             ('free', 'خرید'),
+            ('buy', 'رایگان'),
         ],
         widget=forms.Select(attrs={
             'class': 'form-select',
@@ -111,6 +112,26 @@ class ListingDetailsForm(forms.Form):
             'class': 'form-select',
         })
     )
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        transaction_type = cleaned_data.get('transaction_type')
+        price = cleaned_data.get('price')
+        is_negotiable = cleaned_data.get('is_negotiable')
+
+        if transaction_type in ['buy', 'sale']:
+            if not price and not is_negotiable:
+                self.add_error(
+                    'price',
+                    'لطفاً قیمت را وارد کنید یا گزینه توافقی را فعال کنید.'
+                )
+
+        if transaction_type == 'free':
+            cleaned_data['price'] = None
+            cleaned_data['is_negotiable'] = False
+
+        return cleaned_data
 
 
 class ListingLocationImageForm(forms.Form):

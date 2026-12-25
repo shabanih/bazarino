@@ -1,0 +1,164 @@
+
+{% extends 'render_partials/base.html' %}
+{% load static %}
+{% load poll_extras %}
+
+{% block title %}
+    آگهی‌های من | نفتاد
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="my-listings-page">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0">آگهی‌های من</h4>
+
+{#            <a href="{% url 'create_listing' %}"#}
+{#               class="btn btn-primary">#}
+{#                <i class="bi bi-plus-lg"></i>#}
+{#                ثبت آگهی جدید#}
+{#            </a>#}
+        </div>
+
+        <!-- آمار آگهی‌ها -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-6 col-md-3">
+               <div class="listing-stat-card stat-all">
+                    <span>همه آگهی‌ها</span>
+                    <strong>{{ total_count|to_persian_number }}</strong>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3 ">
+              <div class="listing-stat-card stat-published">
+                    <span>منتشرشده</span>
+                    <strong>{{ published_count|to_persian_number }}</strong>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+               <div class="listing-stat-card stat-pending">
+                    <span>در انتظار تأیید</span>
+                    <strong>{{ pending_count|to_persian_number }}</strong>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="listing-stat-card stat-rejected">
+                    <span>ردشده</span>
+                    <strong>{{ rejected_count|to_persian_number }}</strong>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- فهرست آگهی‌ها -->
+        <div class="my-listings-content">
+
+
+{% for listing in listings %}
+
+    <div class="my-listing-card">
+
+        <!-- تصویر آگهی -->
+        <div class="my-listing-image">
+            {% with first_image=listing.images.all|first %}
+                {% if first_image %}
+                    <img src="{{ first_image.image.url }}"
+                         alt="{{ listing.title }}">
+                {% else %}
+                    <i class="bi bi-image"></i>
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- اطلاعات آگهی -->
+        <div class="my-listing-info">
+
+            <div class="d-flex justify-content-between align-items-start gap-2">
+
+                <h6 class="fw-bold mb-2">
+                    {{ listing.title|to_persian_number }}
+                </h6>
+
+                <span class="listing-status status-{{ listing.status }}">
+                    {{ listing.get_status_display }}
+                </span>
+
+            </div>
+
+            <div class="my-listing-price mb-2">
+                {% if listing.transaction_type == 'free' %}
+                    رایگان
+                {% elif listing.is_negotiable %}
+                    توافقی
+                {% elif listing.price %}
+                    {{ listing.price|three_digit_currency }} تومان
+                {% endif %}
+            </div>
+
+            <div class="my-listing-meta">
+
+                <span>
+                    <i class="bi bi-geo-alt"></i>
+                    {{ listing.city.name }}
+                </span>
+
+                <span>
+                    <i class="bi bi-eye"></i>
+                    {{ listing.view_count|to_persian_number }} بازدید
+                </span>
+
+            </div>
+
+            <div class="my-listing-date mt-2">
+                <i class="bi bi-calendar3"></i>
+                ثبت:
+                {{ listing.created_at|show_jalali_date_time }}
+            </div>
+
+            {% if listing.status == 'rejected' and listing.rejection_reason %}
+                <div class="listing-rejection-reason mt-2">
+                    دلیل رد: {{ listing.rejection_reason }}
+                </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+{% empty %}
+
+
+       <div class="empty-listings">
+
+    <div class="empty-listings-icon">
+        <i class="bi bi-card-list"></i>
+    </div>
+
+    <h5>هنوز آگهی ثبت نکرده‌اید</h5>
+
+    <p>
+        اولین آگهی خود را در نفتاد ثبت کنید و محصول یا خدمات خود را به دیگران معرفی کنید.
+    </p>
+
+    <a href="{% url 'create_listing' %}" class="empty-listings-btn">
+        <i class="bi bi-plus-lg"></i>
+        ثبت اولین آگهی
+    </a>
+
+</div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -234,3 +234,48 @@ def to_persian_number(value):
     translation_table = str.maketrans(english_digits, persian_digits)
     return str(value).translate(translation_table)
 
+
+
+
+@register.filter(name='publish_time')
+def publish_time(value):
+    if not value:
+        return ''
+
+    # تبدیل زمان انتشار به زمان محلی پروژه
+    if timezone.is_aware(value):
+        value = timezone.localtime(value)
+
+    now = timezone.localtime(timezone.now())
+    elapsed = now - value
+
+    minutes = elapsed.total_seconds() / 60
+    hours = elapsed.total_seconds() / 3600
+    days = elapsed.total_seconds() / 86400
+
+    if minutes < 20:
+        result = 'لحظاتی پیش'
+    elif minutes < 60:
+        result = 'نیم ساعت قبل'
+    elif hours < 3:
+        result = 'یک ساعت قبل'
+    elif hours < 6:
+        result = 'سه ساعت قبل'
+    elif hours < 9:
+        result = '۶ ساعت قبل'
+    elif hours < 24:
+        result = '۹ ساعت قبل'
+    elif days < 3:
+        result = 'یک روز قبل'
+    elif days < 7:
+        result = '۳ روز قبل'
+    elif days < 14:
+        result = 'یک هفته قبل'
+    elif days < 21:
+        result = 'دو هفته قبل'
+    elif days < 28:
+        result = 'سه هفته قبل'
+    else:
+        result = '۴ هفته قبل'
+
+    return result

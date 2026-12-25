@@ -1,110 +1,331 @@
-@media (max-width: 1300px) {}
+/* =========================
+   Header Responsive
+========================= */
 
-@media (max-width: 1120px) {}
-
-@media (max-width: 992px) {
-  .hero_area {
-    min-height: auto;
-  }
-
-  .custom_nav-container .navbar-nav {
-    padding-top: 15px;
-    align-items: center;
-  }
-
-
-  .custom_nav-container .navbar-nav .nav-item .nav-link {
-    padding: 5px 25px;
-    margin: 5px 0;
-  }
-
-  .slider_section .carousel-indicators {
-    margin-top: 45px;
-  }
-
-  .client_section .carousel-control-prev {
-    left: 15%;
-  }
-
-  .client_section .carousel-control-next {
-    right: 15%;
-  }
-
+.main-header {
+    background: #fff;
+    position: relative;
+    z-index: 100;
 }
 
-@media (max-width: 767px) {
+.main-header .container > .d-flex {
+    gap: 12px !important;
+}
 
-  .slider_bg_box img {
-    -o-object-position: top center;
-    object-position: top center;
-  }
+.header-logo {
+    flex-shrink: 0;
+    font-size: 24px;
+    font-weight: 900;
+    color: #2E3192;
+    text-decoration: none;
+}
 
-  .arrival_section .arrival_bg_box img {
-    -o-object-position: top right;
-    object-position: top right;
-  }
+.header-search {
+    min-width: 180px;
+}
 
-  .client_section .carousel-control-prev {
-    left: 5%;
-  }
+.header-search .input-group {
+    width: 100% !important;
+}
 
-  .client_section .carousel-control-next {
-    right: 5%;
-  }
+.header-chat-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 12px;
+    color: #2E3192;
+    background: #F3F4FC;
+    border-radius: 9px;
+    text-decoration: none;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+}
 
-  .slider_section .detail-box,
-  .about_section .detail-box {
-    margin-bottom: 45px;
-  }
+.header-chat-link:hover {
+    background: #E9EAF8;
+}
 
-  .about_section .row {
-    flex-direction: column-reverse;
-  }
+.header-support-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    text-decoration: none;
+    color: #444;
+    font-size: 13px;
+}
 
-  .subscribe_section .box,
-  .arrival_section .box {
-    padding: 75px 25px;
-  }
+/* تبلت */
+@media (max-width: 991px) {
 
-  .subscribe_section .subscribe_form form button {
-    margin-top: 15px;
-  }
+    .header-search {
+        flex: 1 1 100% !important;
+        order: 10;
+    }
+
+    .header-search .input-group {
+        width: 100% !important;
+    }
+}
+
+/* موبایل */
+@media (max-width: 576px) {
+
+    body {
+        padding-bottom: 75px;
+    }
+
+    .main-header .container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .main-header .container > .d-flex {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px !important;
+        padding-top: 12px !important;
+        padding-bottom: 12px !important;
+    }
+
+    /* ردیف اول: لوگو راست، ثبت آگهی چپ */
+
+    .header-logo {
+        order: 1;
+        margin-left: auto;
+        padding: 0 !important;
+        font-size: 21px;
+    }
+
+    .header-create-btn {
+        order: 2;
+        margin-right: auto;
+        padding: 8px 13px;
+        font-size: 12px;
+    }
+
+    /* جستجو */
+
+    .header-search {
+        order: 10;
+        flex: 0 0 100% !important;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .header-search .input-group {
+        width: 100% !important;
+    }
+
+    /* نوار ثابت پایین */
+
+    .header-location-btn,
+    .header-chat-link,
+    .bazarino-user-dropdown,
+    .header-support-link {
+        position: fixed !important;
+        bottom: 0 !important;
+        top: auto !important;
+        height: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        border-top: 1px solid #e5e5e5;
+        border-radius: 0;
+        margin: 0 !important;
+        z-index: 9999;
+    }
+
+    .header-location-btn {
+        right: 0;
+        width: 25%;
+        order: 3;
+    }
+
+    .header-chat-link {
+        right: 25%;
+        width: 25%;
+        order: 4;
+        padding: 0;
+    }
+
+    .bazarino-user-dropdown {
+        right: 50%;
+        width: 25%;
+        order: 5;
+    }
+
+    .header-support-link {
+        right: 75%;
+        width: 25%;
+        order: 6;
+        padding: 0;
+    }
+
+    /* آیکون و عنوان نوار پایین */
+
+    .header-location-btn,
+    .header-chat-link,
+    .header-support-link {
+        flex-direction: column;
+        gap: 4px;
+        font-size: 11px;
+        color: #2E3192;
+    }
+
+    .header-location-btn i,
+    .header-chat-link i,
+    .header-support-link i {
+        font-size: 20px;
+    }
+
+    /* پروفایل */
+
+    .bazarino-user-dropdown .bazarino-user-btn {
+        width: 100%;
+        height: 65px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        border: 0;
+        border-radius: 0;
+        font-size: 11px;
+    }
+
+    /* منوی پروفایل */
+
+    .bazarino-dropdown-menu {
+        min-width: 230px;
+        position: absolute !important;
+        bottom: 65px !important;
+        top: auto !important;
+    }
+}
+
+/* موبایل کوچک */
+
+@media (max-width: 380px) {
+
+  .header-logo {
+    order: 1;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 21px;
+}
+
+.header-create-btn {
+    order: 2;
+    margin: 0 !important;
+    padding: 8px 13px;
+    font-size: 12px;
+}
 }
 
 @media (max-width: 576px) {
-  .heading_container h2 {
-    font-size: 2.2rem;
-  }
+
+    .main-header .container > .d-flex {
+        direction: ltr !important;
+        justify-content: space-between !important;
+    }
+
+    .header-logo {
+        order: 2 !important;
+        margin: 0 !important;
+    }
+
+    .header-create-btn {
+        order: 1 !important;
+        margin: 0 !important;
+    }
 }
+@media (max-width: 576px) {
 
-@media (max-width: 480px) {
-  .heading_container h2 {
-    font-size: 2rem;
-  }
+    .header-search {
+        width: 100%;
+        flex: 0 0 100% !important;
+    }
 
-  .carousel_btn_box {
+    .header-search .input-group {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        direction: ltr !important;
+        width: 100% !important;
+    }
+
+    /* دکمه انتخاب شهر - سمت چپ */
+    .header-search .header-location-btn {
+        order: 1 !important;
+        flex: 0 0 auto !important;
+        flex-shrink: 0 !important;
+        padding: 0 15px !important;
+        gap: 7px !important;
+        height: 46px;
+        font-size: 13px !important;
+        direction: rtl;
+        white-space: nowrap;
+    }
+
+    /* کادر جستجو */
+    .header-search .search-input {
+        order: 2 !important;
+        flex: 1 1 auto !important;
+        min-width: 0;
+        height: 46px;
+        font-size: 12px;
+        direction: rtl;
+    }
+
+    /* آیکن جستجو - سمت راست */
+    .header-search .input-group > .input-group-text:first-child {
+        order: 3 !important;
+    }
+
+    .header-search .header-location-btn i {
+        font-size: 16px;
+    }
+}
+.header-search .input-group {
     display: flex;
+    flex-wrap: nowrap;
+    direction: rtl;
+    width: 100% !important;
+}
+
+.header-search .search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 46px;
+}
+
+.header-search .header-location-btn {
+    flex: 0 0 auto;
+    height: 46px;
+    padding: 0 15px;
+    display: flex;
+    align-items: center;
     justify-content: center;
-    margin-top: 25px;
-  }
-
-  .client_section .carousel-control-prev,
-  .client_section .carousel-control-next {
-    position: unset;
-    transform: none;
-  }
+    gap: 7px;
+    white-space: nowrap;
+    background: #F3F4FC;
+    color: #2E3192;
+    border: 0;
+    border-right: 1px solid #e1e2ef;
 }
 
-@media (max-width: 420px) {}
+@media (max-width: 576px) {
+    .header-search .input-group {
+        width: 100% !important;
+    }
 
-@media (max-width: 376px) {
-  .slider_section .detail-box h1 {
-    font-size: 3rem;
-  }
-}
-
-@media (min-width: 1200px) {
-  .container {
-    max-width: 1170px;
-  }
+    .header-search .header-location-btn {
+        font-size: 13px;
+        padding: 0 15px;
+    }
 }

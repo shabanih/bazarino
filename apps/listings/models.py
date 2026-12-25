@@ -14,7 +14,8 @@ class Listing(models.Model):
 
     class TransactionType(models.TextChoices):
         SALE = 'sale', 'فروش'
-        FREE = 'free', 'خرید'
+        FREE = 'free', 'رایگان'
+        BUY = 'buy', 'خرید'
 
     class ContactMethod(models.TextChoices):
         CHAT = 'chat', 'گفت‌وگو در چت'
@@ -296,3 +297,39 @@ class ListingAttributeValue(models.Model):
     def __str__(self):
         return f'{self.listing.title} - {self.attribute.name}'
 
+
+class RecentListingView(models.Model):
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='recent_listing_views',
+        verbose_name='کاربر'
+    )
+
+    listing = models.ForeignKey(
+        'listings.Listing',
+        on_delete=models.CASCADE,
+        related_name='recent_views',
+        verbose_name='آگهی'
+    )
+
+    viewed_at = models.DateTimeField(
+        auto_now=True,
+        verbose_name='آخرین بازدید'
+    )
+
+    class Meta:
+        verbose_name = 'بازدید اخیر'
+        verbose_name_plural = 'بازدیدهای اخیر'
+        ordering = ['-viewed_at']
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'listing'],
+                name='unique_user_recent_listing_view'
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.user} - {self.listing.title}'
