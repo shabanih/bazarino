@@ -1,0 +1,1021 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% load poll_extras %}
+
+{% block title %}
+مدیریت آگهی | {{ listing.title }}
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- عنوان صفحه -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">مدیریت آگهی</h4>
+            <small class="text-muted">مشاهده و بررسی اطلاعات آگهی</small>
+        </div>
+
+        <a href="{% url 'user_detail' listing.seller.id %}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-right"></i>
+            بازگشت به کاربر
+        </a>
+    </div>
+
+    {% if is_edited_listing %}
+        <div class="alert alert-warning d-flex align-items-center gap-2">
+            <i class="bi bi-pencil-square fs-5"></i>
+            <div>
+                <strong>آگهی ویرایش شده است.</strong>
+                <div>
+                    این آگهی قبلاً منتشر شده و اکنون برای تأیید مجدد ارسال شده است.
+                </div>
+            </div>
+        </div>
+    {% endif %}
+<!-- سوابق ویرایش آگهی -->
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0">
+            <i class="bi bi-clock-history me-1"></i>
+            سوابق ویرایش آگهی
+        </h6>
+
+        <span class="badge bg-primary">
+            {{ edit_histories|length }} بار ویرایش
+        </span>
+    </div>
+
+    <div class="card-body">
+
+        {% if edit_histories %}
+
+            <div class="accordion" id="editHistoryAccordion">
+
+                {% for history in edit_histories %}
+
+                    <div class="accordion-item">
+
+                        <h2 class="accordion-header"
+                            id="headingHistory{{ history.id }}">
+
+                            <button
+                                class="accordion-button collapsed"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#collapseHistory{{ history.id }}"
+                                aria-expanded="false">
+
+                                <div class="d-flex flex-column flex-md-row gap-2 w-100">
+
+                                    <strong>
+                                        ویرایش شماره {{ forloop.revcounter|to_persian_number }}
+                                    </strong>
+
+                                    <span class="text-muted small">
+                                        {{ history.created_at|show_jalali_date_time }}
+                                    </span>
+
+                                    <span class="text-muted small">
+                                        توسط:
+                                        {% if history.edited_by %}
+                                            {{ history.edited_by.phone_number|to_persian_number }}
+                                        {% else %}
+                                            نامشخص
+                                        {% endif %}
+                                    </span>
+
+                                </div>
+
+                            </button>
+
+                        </h2>
+
+                        <div
+                            id="collapseHistory{{ history.id }}"
+                            class="accordion-collapse collapse"
+                            data-bs-parent="#editHistoryAccordion">
+
+                            <div class="accordion-body">
+
+                                <h6 class="fw-bold mb-3">
+                                    اطلاعات آگهی قبل از این ویرایش
+                                </h6>
+
+                                <table class="table table-bordered table-sm">
+
+                                    <tbody>
+
+                                        <tr>
+                                            <th style="width: 25%">عنوان</th>
+                                            <td>{{ history.previous_data.title|to_persian_number }}</td>
+                                        </tr>
+
+                                        <tr>
+                                            <th>توضیحات</th>
+                                            <td>
+                                                {{ history.previous_data.description|default:"-"|linebreaksbr|to_persian_number }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <th>دسته‌بندی</th>
+                                            <td>
+                                                {{ history.previous_data.category_name|default:"-" }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <th>نوع معامله</th>
+                                            <td>
+                                                {{ history.previous_data.transaction_type }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <th>قیمت</th>
+                                            <td>
+                                                {{ history.previous_data.price|three_digit_currency}}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <th>وضعیت کالا</th>
+                                            <td>
+                                                {{ history.previous_data.condition }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <th>استان</th>
+                                            <td>
+                                                {{ history.previous_data.province_name|default:"-" }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <th>شهر</th>
+                                            <td>
+                                                {{ history.previous_data.city_name|default:"-" }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <th>محله</th>
+                                            <td>
+                                                {{ history.previous_data.neighborhood_name|default:"-" }}
+                                            </td>
+                                        </tr>
+
+                                  
+                                       <tr>
+    <th>روش ارتباط</th>
+    <td>
+        {% if history.previous_data.contact_method == 'chat' %}
+            گفت‌وگو در چت
+        {% elif history.previous_data.contact_method == 'phone' %}
+            تماس تلفنی
+        {% elif history.previous_data.contact_method == 'both' %}
+            چت و تماس تلفنی
+        {% else %}
+            -
+        {% endif %}
+    </td>
+</tr>
+                                        </tr>
+
+                                    </tbody>
+
+                                </table>
+
+                                {% if history.previous_data.attributes %}
+
+                                    <h6 class="fw-bold mt-4 mb-3">
+                                        ویژگی‌های اختصاصی قبل از ویرایش
+                                    </h6>
+
+                                    <table class="table table-bordered table-sm">
+
+                                        <thead>
+                                            <tr>
+                                                <th>ویژگی</th>
+                                                <th>مقدار</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+
+{% for attribute in history.previous_data.attributes %}
+
+    <tr>
+        <td>{{ attribute.attribute_name }}</td>
+        <td>
+            {{ attribute.display_value|default:attribute.value|to_persian_number }}
+        </td>
+    </tr>
+
+{% empty %}
+
+    <tr>
+        <td colspan="2" class="text-center text-muted">
+            ویژگی اختصاصی ثبت نشده است.
+        </td>
+    </tr>
+
+{% endfor %}
+
+                                        </tbody>
+
+                                    </table>
+
+                                {% endif %}
+
+                                <div class="mt-3">
+                                    <small class="text-muted">
+                                        تعداد تصاویر قبل از ویرایش:
+                                        {{ history.previous_data.images|length|to_persian_number }}
+                                    </small>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p class="text-muted text-center mb-0">
+                هنوز سابقه‌ای برای ویرایش این آگهی ثبت نشده است.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+<!-- تاریخچه عملیات مدیران -->
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-header bg-white py-3">
+        <h6 class="fw-bold mb-0">
+            <i class="bi bi-clock-history text-primary me-1"></i>
+            تاریخچه عملیات مدیران
+        </h6>
+    </div>
+
+    <div class="card-body">
+
+        {% if admin_logs %}
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>مدیر</th>
+                            <th>عملیات</th>
+                            <th>دلیل</th>
+                            <th>تاریخ و ساعت</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for log in admin_logs %}
+                            <tr>
+
+                                <td>
+                                    {% if log.admin %}
+                                        {{ log.admin.get_full_name|default:log.admin.phone_number }}
+                                    {% else %}
+                                        <span class="text-muted">مدیر حذف‌شده</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if log.action == 'published' %}
+                                        <span class="badge bg-success">
+                                            انتشار آگهی
+                                        </span>
+                                    {% elif log.action == 'unpublished' %}
+                                        <span class="badge bg-secondary">
+                                            لغو انتشار
+                                        </span>
+                                    {% elif log.action == 'rejected' %}
+                                        <span class="badge bg-danger">
+                                            رد آگهی
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ log.reason|default:"-" }}
+                                </td>
+
+                                <td>
+                                    {{ log.created_at|show_jalali_date_time }}
+                                </td>
+
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="text-center text-muted py-4">
+                <i class="bi bi-clock-history fs-2 d-block mb-2"></i>
+                هنوز عملیاتی توسط مدیر روی این آگهی ثبت نشده است.
+            </div>
+
+        {% endif %}
+
+    </div>
+</div>
+    <div class="row g-4">
+
+        <!-- ستون اصلی -->
+        <div class="col-lg-8">
+
+            {% if is_edited_listing and previous_data %}
+
+            <!-- مقایسه تغییرات اطلاعات اصلی -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-clock-history text-warning"></i>
+                            مقایسه تغییرات آگهی
+                        </h5>
+
+                        <span class="badge bg-warning text-dark">
+                            نیازمند بررسی مجدد
+                        </span>
+                    </div>
+
+                    <p class="text-muted small">
+                        اطلاعات قبلی در ستون اول و اطلاعات فعلی در ستون دوم قرار دارند.
+                        ردیف‌های زردرنگ نشان‌دهنده تغییرات هستند.
+                    </p>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>عنوان اطلاعات</th>
+                                    <th>اطلاعات قبلی</th>
+                                    <th>اطلاعات فعلی</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <!-- عنوان -->
+                                <tr class="{% if changed_fields.title %}table-warning{% endif %}">
+                                    <th>عنوان آگهی</th>
+                                    <td>{{ previous_data.title|to_persian_number }}</td>
+                                    <td>
+                                        {{ listing.title|to_persian_number }}
+                                        {% if changed_fields.title %}
+                                            <span class="badge bg-warning text-dark">تغییر کرده</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                                <!-- دسته بندی -->
+                                <tr class="{% if changed_fields.category %}table-warning{% endif %}">
+                                    <th>دسته‌بندی</th>
+                                    <td>{{ previous_data.category_name }}</td>
+                                    <td>
+                                        {{ listing.category }}
+                                        {% if changed_fields.category %}
+                                            <span class="badge bg-warning text-dark">تغییر کرده</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                                <!-- توضیحات -->
+                                <tr class="{% if changed_fields.description %}table-warning{% endif %}">
+                                    <th>توضیحات</th>
+                                    <td>{{ previous_data.description|linebreaksbr }}</td>
+                                    <td>
+                                        {{ listing.description|linebreaksbr }}
+                                        {% if changed_fields.description %}
+                                            <span class="badge bg-warning text-dark">تغییر کرده</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                                <!-- نوع معامله -->
+                                <tr class="{% if changed_fields.transaction_type %}table-warning{% endif %}">
+                                    <th>نوع معامله</th>
+                                    <td>
+                                        {% if previous_data.transaction_type == 'sale' %}
+                                            فروش
+                                        {% elif previous_data.transaction_type == 'free' %}
+                                            رایگان
+                                        {% elif previous_data.transaction_type == 'buy' %}
+                                            خرید
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ listing.get_transaction_type_display }}
+                                        {% if changed_fields.transaction_type %}
+                                            <span class="badge bg-warning text-dark">تغییر کرده</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                                <!-- قیمت -->
+                                <tr class="{% if changed_fields.price or previous_data.is_negotiable != listing.is_negotiable %}table-warning{% endif %}">
+                                    <th>قیمت</th>
+                                    <td>
+                                        {% if previous_data.transaction_type == 'free' %}
+                                            رایگان
+                                        {% elif previous_data.price %}
+                                            {{ previous_data.price|three_digit_currency }} تومان
+                                        {% else %}
+                                            -
+                                        {% endif %}
+
+                                        {% if previous_data.is_negotiable %}
+                                            (توافقی)
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if listing.transaction_type == 'free' %}
+                                            رایگان
+                                        {% elif listing.price %}
+                                            {{ listing.price|three_digit_currency }} تومان
+                                        {% else %}
+                                            -
+                                        {% endif %}
+
+                                        {% if listing.is_negotiable %}
+                                            (توافقی)
+                                        {% endif %}
+
+                                        {% if changed_fields.price or previous_data.is_negotiable != listing.is_negotiable %}
+                                            <span class="badge bg-warning text-dark">تغییر کرده</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                                <!-- وضعیت کالا -->
+                                <tr class="{% if changed_fields.condition %}table-warning{% endif %}">
+                                    <th>وضعیت کالا</th>
+                                    <td>
+                                        {% if previous_data.condition == 'new' %}
+                                            نو
+                                        {% elif previous_data.condition == 'used' %}
+                                            کارکرده
+                                        {% elif previous_data.condition == 'refurbished' %}
+                                            بازسازی‌شده
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ listing.get_condition_display }}
+                                        {% if changed_fields.condition %}
+                                            <span class="badge bg-warning text-dark">تغییر کرده</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                                <!-- استان -->
+                                <tr class="{% if changed_fields.province %}table-warning{% endif %}">
+                                    <th>استان</th>
+                                    <td>{{ previous_data.province_name }}</td>
+                                    <td>
+                                        {{ listing.province }}
+                                        {% if changed_fields.province %}
+                                            <span class="badge bg-warning text-dark">تغییر کرده</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                                <!-- شهر -->
+                                <tr class="{% if changed_fields.city %}table-warning{% endif %}">
+                                    <th>شهر</th>
+                                    <td>{{ previous_data.city_name }}</td>
+                                    <td>
+                                        {{ listing.city }}
+                                        {% if changed_fields.city %}
+                                            <span class="badge bg-warning text-dark">تغییر کرده</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                                <!-- محله -->
+                                <tr class="{% if changed_fields.neighborhood %}table-warning{% endif %}">
+                                    <th>محله</th>
+                                    <td>{{ previous_data.neighborhood_name|default:"ثبت نشده" }}</td>
+                                    <td>
+                                        {{ listing.neighborhood|default:"ثبت نشده" }}
+                                        {% if changed_fields.neighborhood %}
+                                            <span class="badge bg-warning text-dark">تغییر کرده</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                                <!-- روش ارتباط -->
+                                <tr class="{% if changed_fields.contact_method %}table-warning{% endif %}">
+                                    <th>روش ارتباط</th>
+                                    <td>
+                                        {% if previous_data.contact_method == 'chat' %}
+                                            گفت‌وگو در چت
+                                        {% elif previous_data.contact_method == 'phone' %}
+                                            تماس تلفنی
+                                        {% elif previous_data.contact_method == 'both' %}
+                                            چت و تماس تلفنی
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ listing.get_contact_method_display }}
+                                        {% if changed_fields.contact_method %}
+                                            <span class="badge bg-warning text-dark">تغییر کرده</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <hr>
+
+         
+              <!-- ویژگی های قبلی -->
+<h6 class="fw-bold mb-3">ویژگی‌های قبلی آگهی</h6>
+
+{% for item in previous_data.attributes %}
+    <div class="d-flex justify-content-between border-bottom py-2">
+        <span class="text-muted">{{ item.attribute_name }}</span>
+        <strong>
+            {{ item.display_value|default:item.value|to_persian_number }}
+        </strong>
+    </div>
+{% empty %}
+    <p class="text-muted">ویژگی قبلی ثبت نشده است.</p>
+{% endfor %}
+
+                  
+                   <!-- ویژگی های فعلی -->
+<h6 class="fw-bold mt-4 mb-3">ویژگی‌های فعلی آگهی</h6>
+
+{% for item in attributes %}
+    <div class="d-flex justify-content-between border-bottom py-2">
+        <span class="text-muted">{{ item.attribute.name }}</span>
+        <strong>{{ item.display_value|to_persian_number }}</strong>
+    </div>
+{% empty %}
+    <p class="text-muted">ویژگی فعلی ثبت نشده است.</p>
+{% endfor %}
+
+                </div>
+            </div>
+
+            {% endif %}
+
+            <!-- تغییرات ویژگی های اختصاصی -->
+            {% if is_edited_listing and changed_attributes %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-list-check"></i>
+                        تغییرات ویژگی‌های اختصاصی
+                    </h5>
+
+                    {% for item in changed_attributes %}
+
+                        <div class="border rounded p-3 mb-2
+                            {% if item.change_type == 'added' %}
+                                border-success bg-light
+                            {% elif item.change_type == 'removed' %}
+                                border-danger bg-light
+                            {% else %}
+                                border-warning bg-light
+                            {% endif %}">
+
+                            <strong>{{ item.name }}</strong>
+
+                       <div>
+    <strong>مقدار قبلی:</strong>
+    {{ item.old_display_value|default:item.old_value }}
+</div>
+
+<div>
+    <strong>مقدار جدید:</strong>
+    {{ item.new_display_value|default:item.new_value }}
+</div>
+
+                            {% if item.change_type == 'added' %}
+                                <span class="badge bg-success mt-2">اضافه شده</span>
+                            {% elif item.change_type == 'removed' %}
+                                <span class="badge bg-danger mt-2">حذف شده</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark mt-2">تغییر کرده</span>
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- اطلاعات فعلی آگهی -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h5 class="fw-bold">{{ listing.title|to_persian_number }}</h5>
+
+                        {% if listing.status == 'published' %}
+                            <span class="badge bg-success p-3">منتشرشده</span>
+                        {% elif listing.status == 'pending' %}
+                            <span class="badge bg-warning text-dark p-3">در انتظار تأیید</span>
+                        {% elif listing.status == 'rejected' %}
+                            <span class="badge bg-danger p-3">ردشده</span>
+                        {% elif listing.status == 'draft' %}
+                            <span class="badge bg-secondary p-3">پیش‌نویس</span>
+                        {% elif listing.status == 'archived' %}
+                            <span class="badge bg-secondary p-3">بایگانی‌شده</span>
+                        {% elif listing.status == 'expired' %}
+                            <span class="badge bg-danger p-3">منقضی‌شده</span>
+                            {% elif listing.status == 'unpublished' %}
+                            <span class="badge bg-secondary p-3">لغو انتشار</span>
+                        {% endif %}
+                    </div>
+
+                    <hr>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <small class="text-muted">دسته‌بندی</small>
+                            <div class="fw-semibold">{{ listing.category }}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">نوع معامله</small>
+                            <div class="fw-semibold">{{ listing.get_transaction_type_display }}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">قیمت</small>
+                            <div class="fw-semibold">
+                                {% if listing.transaction_type == 'free' %}
+                                    رایگان
+                                {% elif listing.price %}
+                                    {{ listing.price|three_digit_currency }} تومان
+                                {% else %}
+                                    -
+                                {% endif %}
+                                {% if listing.is_negotiable %}
+                                    <span class="text-muted small">(توافقی)</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">وضعیت کالا</small>
+                            <div class="fw-semibold">{{ listing.get_condition_display }}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">استان</small>
+                            <div class="fw-semibold">{{ listing.province }}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">شهر</small>
+                            <div class="fw-semibold">{{ listing.city }}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">محله</small>
+                            <div class="fw-semibold">{{ listing.neighborhood|default:"ثبت نشده" }}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">روش ارتباط</small>
+                            <div class="fw-semibold">{{ listing.get_contact_method_display }}</div>
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <h6 class="fw-bold mb-3">توضیحات آگهی</h6>
+                    <div class="listing-description">
+                        {{ listing.description|linebreaksbr }}
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ویژگی های فعلی -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h6 class="fw-bold mb-3">ویژگی‌های آگهی</h6>
+
+            {% for item in attributes %}
+    <div class="d-flex justify-content-between border-bottom py-2">
+        <span class="text-muted">{{ item.attribute.name }}</span>
+        <strong>{{ item.display_value|to_persian_number }}</strong>
+    </div>
+{% empty %}
+    <p class="text-muted mb-0">
+        ویژگی اختصاصی برای این آگهی ثبت نشده است.
+    </p>
+{% endfor %}
+
+                </div>
+            </div>
+
+            <!-- تصاویر فعلی آگهی -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h6 class="fw-bold mb-3">تصاویر آگهی</h6>
+
+                    <div class="row g-3">
+                        {% for image in listing.images.all %}
+                            <div class="col-6 col-md-4">
+                                <a href="{{ image.image.url }}" target="_blank">
+                                    <img src="{{ image.image.url }}"
+                                         alt="{{ image.alt_text|default:listing.title }}"
+                                         class="img-fluid rounded listing-admin-image">
+                                </a>
+                            </div>
+                        {% empty %}
+                            <div class="col-12">
+                                <p class="text-muted mb-0">
+                                    تصویری برای این آگهی ثبت نشده است.
+                                </p>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- تغییرات تصاویر -->
+            {% if is_edited_listing and removed_images or is_edited_listing and added_images %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        <i class="bi bi-images"></i>
+                        تغییرات تصاویر آگهی
+                    </h5>
+
+                    {% if removed_images %}
+                        <h6 class="text-danger mb-3">تصاویر حذف‌شده</h6>
+
+                        <div class="d-flex flex-wrap gap-3 mb-4">
+                            {% for image in removed_images %}
+                                <div class="text-center">
+                                    <a href="{{ image.url }}" target="_blank">
+                                        <img src="{{ image.url }}"
+                                             style="width:130px;height:110px;object-fit:cover;border-radius:8px;">
+                                    </a>
+                                    <div class="mt-2">
+                                        <span class="badge bg-danger">حذف شده</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% if added_images %}
+                        <h6 class="text-success mb-3">تصاویر اضافه‌شده</h6>
+
+                        <div class="d-flex flex-wrap gap-3">
+                            {% for image in added_images %}
+                                <div class="text-center">
+                                    <a href="{{ image.image.url }}" target="_blank">
+                                        <img src="{{ image.image.url }}"
+                                             style="width:130px;height:110px;object-fit:cover;border-radius:8px;">
+                                    </a>
+                                    <div class="mt-2">
+                                        <span class="badge bg-success">اضافه شده</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- ستون کناری -->
+        <div class="col-lg-4">
+
+            <!-- تصمیم مدیریت -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h6 class="fw-bold mb-3">تصمیم مدیریت آگهی</h6>
+
+                    <form method="post"
+                          action="{% url 'publish_listing' listing.id %}"
+                          onsubmit="return confirm('آیا از تأیید و انتشار این آگهی اطمینان دارید؟');">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="btn btn-success w-100 mb-3">
+                            <i class="bi bi-check-circle"></i>
+                            تأیید و انتشار آگهی
+                        </button>
+                    </form>
+
+{% if listing.status == 'published' %}
+
+    <form method="post"
+          action="{% url 'unpublish_listing' listing.id %}"
+          onsubmit="return confirm('آیا از لغو انتشار این آگهی اطمینان دارید؟');">
+
+        {% csrf_token %}
+
+        <label class="form-label fw-semibold">
+            دلیل لغو انتشار
+        </label>
+
+        <textarea name="unpublish_reason"
+                  class="form-control mb-3"
+                  rows="3"
+                  required
+                  placeholder="دلیل لغو انتشار آگهی را بنویسید..."></textarea>
+
+        <button type="submit"
+                class="btn btn-outline-danger w-100">
+            <i class="bi bi-eye-slash"></i>
+            لغو انتشار آگهی
+        </button>
+
+    </form>
+
+{% endif %}
+
+                    <hr>
+
+                    <button type="button"
+                            class="btn btn-outline-danger w-100"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#rejectListingForm">
+
+                        <i class="bi bi-x-circle"></i>
+                        عدم تأیید آگهی
+                    </button>
+
+                    <div class="collapse mt-3" id="rejectListingForm">
+
+                        <form method="post"
+                              action="{% url 'reject_listing' listing.id %}">
+
+                            {% csrf_token %}
+
+                            <label class="form-label fw-semibold">
+                                دلیل عدم تأیید
+                            </label>
+
+                            <textarea name="rejection_reason"
+                                      class="form-control mb-3"
+                                      rows="4"
+                                      required
+                                      placeholder="دلیل عدم تأیید آگهی را بنویسید..."></textarea>
+
+                            <button type="submit"
+                                    class="btn btn-danger w-100"
+                                    onclick="return confirm('آیا از عدم تأیید این آگهی اطمینان دارید؟');">
+                                ثبت عدم تأیید
+                            </button>
+
+                        </form>
+                    </div>
+
+                 {% if listing.status == 'rejected' and listing.rejection_reason %}
+    <div class="alert alert-danger">
+        <strong>دلیل رد آگهی:</strong>
+        {{ listing.rejection_reason|linebreaksbr }}
+    </div>
+
+{% elif listing.status == 'unpublished' and listing.unpublish_reason %}
+    <div class="alert alert-warning">
+        <strong>دلیل لغو انتشار:</strong>
+        {{ listing.unpublish_reason|linebreaksbr }}
+    </div>
+{% endif %}
+
+                </div>
+            </div>
+
+            <!-- اطلاعات فروشنده -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h6 class="fw-bold mb-3">اطلاعات فروشنده</h6>
+
+                    <div class="mb-3">
+                        <small class="text-muted">نام و نام خانوادگی</small>
+                        <div class="fw-semibold">
+                            {{ listing.seller.get_full_name|default:"بدون نام" }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">شماره موبایل</small>
+                        <div class="fw-semibold">
+                            {{ listing.seller.phone_number|to_persian_number }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">وضعیت حساب</small>
+                        <div>
+                            {% if listing.seller.is_active %}
+                                <span class="badge bg-success">فعال</span>
+                            {% else %}
+                                <span class="badge bg-danger">غیرفعال</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <a href="{% url 'user_detail' listing.seller.id %}"
+                       class="btn btn-outline-primary w-100">
+                        مشاهده پروفایل فروشنده
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- آمار آگهی -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h6 class="fw-bold mb-3">آمار و اطلاعات ثبت</h6>
+
+                    <div class="mb-3">
+                        <small class="text-muted">تعداد بازدید</small>
+                        <div class="fw-semibold">
+                            {{ listing.view_count|to_persian_number }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">تاریخ ثبت</small>
+                        <div class="fw-semibold">
+                            {{ listing.created_at|show_jalali_date_time }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">آخرین ویرایش</small>
+                        <div class="fw-semibold">
+                            {{ listing.updated_at|show_jalali_date_time }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">تاریخ انتشار</small>
+                        <div class="fw-semibold">
+                            {{ listing.published_at|show_jalali_date_time|default:"منتشر نشده" }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <small class="text-muted">تاریخ انقضا</small>
+                        <div class="fw-semibold">
+                            {{ listing.expires_at|show_jalali_date_time|default:"-" }}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

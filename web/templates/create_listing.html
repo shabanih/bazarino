@@ -99,8 +99,12 @@
                             data-bs-toggle="modal"
                             data-bs-target="#categoryModal">
 
-                        <span id="selectedCategory">
-                            انتخاب دسته‌بندی
+                       <span id="selectedCategory">
+                            {% if listing %}
+                                {{ selected_category_path }}
+                            {% else %}
+                                انتخاب دسته‌بندی
+                            {% endif %}
                         </span>
 
                         <i class="bi bi-chevron-down"></i>
@@ -280,7 +284,27 @@
             {% endfor %}
 
             <div class="mt-4">
+{% if listing %}
+    <div class="existing-images mb-3">
+        <label class="form-label">تصاویر فعلی آگهی</label>
 
+        <div class="d-flex flex-wrap gap-3">
+            {% for image in listing.images.all %}
+                <div class="existing-image-item">
+                    <img src="{{ image.image.url }}"
+                         alt="{{ listing.title }}">
+
+                    <label class="delete-image-label">
+                      <input type="checkbox"
+       name="remove_images"
+       value="{{ image.id }}">
+                        حذف تصویر
+                    </label>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
                 <div class="preview-title mb-2">
                     پیش‌نمایش تصاویر
                 </div>

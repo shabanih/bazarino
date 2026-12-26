@@ -75,8 +75,8 @@ class ListingDetailsForm(forms.Form):
         label='نوع معامله',
         choices=[
             ('sale', 'فروش'),
-            ('free', 'خرید'),
-            ('buy', 'رایگان'),
+            ('free', 'رایگان'),
+            ('buy', 'خرید'),
         ],
         widget=forms.Select(attrs={
             'class': 'form-select',

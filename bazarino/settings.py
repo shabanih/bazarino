@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'web',
     'support',
     'polls',
+    'admin_panel',
 
     'apps.accounts.apps.AccountsConfig',
     'apps.locations.apps.LocationsConfig',
@@ -177,3 +178,7 @@ REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 20,
 }
+
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+]

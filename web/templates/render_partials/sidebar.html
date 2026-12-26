@@ -15,39 +15,111 @@
                     دسته‌بندی‌ها
                 </div>
 
-                <div class="category-list">
 
-                    <a href="{% url 'home' %}" class="category-item">
-                        <span class="category-icon">
-                            <i class="bi bi-house"></i>
-                        </span>
-                        همه آگهی‌ها
-                    </a>
+<div class="category-list">
 
-                   {% for category in categories %}
-                        <a href="{% url 'category_detail' category.slug %}"
-                           class="category-item">
+    <!-- همه آگهی‌ها -->
+    <a href="{% url 'home' %}"
+       class="category-item all-category-item">
 
-                   {% if category.image %}
-    <img src="{{ category.image.url }}"
-         alt="{{ category.name }}"
-         class="category-icon">
-{% endif %}
+        <span class="category-icon">
+            <i class="bi bi-house"></i>
+        </span>
 
-                            {{ category.name }}
+        همه آگهی‌ها
 
-{#                            <i class="bi bi-chevron-left"></i>#}
-                        </a>
-                    {% endfor %}
 
-                </div>
+    </a>
+
+
+    {% if selected_category %}
+
+        <!-- مسیر والدهای دسته انتخاب‌شده -->
+        {% for item in category_path %}
+
+            <a href="{% url 'home' %}?category={{ item.slug }}"
+               class="category-tree-parent">
+
+                {% if item.image %}
+                    <img src="{{ item.image.url }}"
+                         alt="{{ item.name }}"
+                         class="category-icon">
+                {% elif item.icon %}
+                    <i class="{{ item.icon }}"></i>
+                {% endif %}
+
+                <span>{{ item.name }}</span>
+
+                {% if forloop.last %}
+{#                    <i class="bi bi-chevron-down me-auto"></i>#}
+                {% endif %}
+
+            </a>
+
+        {% endfor %}
+
+
+        <!-- زیرمجموعه‌های شاخه فعلی -->
+        <div class="category-tree-children">
+
+            {% for item in sidebar_categories %}
+
+                <a href="{% url 'home' %}?category={{ item.slug }}"
+                   class="category-tree-item
+                   {% if item.id == selected_category.id %}active{% endif %}">
+
+                    <span>{{ item.name }}</span>
+
+                    {% if item.id == selected_category.id %}
+                        <span class="active-indicator"></span>
+                    {% endif %}
+
+                </a>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <!-- دسته‌های اصلی در حالت عادی -->
+        {% for category in categories %}
+
+            <a href="{% url 'home' %}?category={{ category.slug }}"
+               class="category-item">
+
+                {% if category.image %}
+                    <img src="{{ category.image.url }}"
+                         alt="{{ category.name }}"
+                         class="category-icon">
+                {% elif category.icon %}
+                    <i class="{{ category.icon }}"></i>
+                {% endif %}
+
+                {{ category.name }}
+
+{#                <i class="bi bi-chevron-left me-auto"></i>#}
+
+            </a>
+
+        {% endfor %}
+
+    {% endif %}
+</div>
+
 
             <div class="filter-box mt-4">
-
+   <hr>
 
     <form method="get" action="{% url 'home' %}" id="filterForm">
 
     <input type="hidden" name="q" value="{{ search }}">
+
+    {% if selected_category %}
+    <input type="hidden"
+           name="category"
+           value="{{ selected_category.slug }}">
+{% endif %}
 
 
     <!-- انتخاب محله -->
@@ -236,6 +308,37 @@
 
 
     </form>
+</div>
+               <!-- لینک‌های انتهای سایدبار -->
+<div class="sidebar-bottom-links">
+
+    <a href="{% url 'about' %}" class="sidebar-footer-link">
+        <i class="bi bi-info-circle"></i>
+        <span>درباره ما</span>
+    </a>
+
+    <a href="{% url 'terms' %}" class="sidebar-footer-link">
+        <i class="bi bi-file-earmark-text"></i>
+        <span>قوانین و مقررات</span>
+    </a>
+
+   <div class="sidebar-enamad">
+    <a referrerpolicy="origin"
+       target="_blank"
+       href="https://trustseal.enamad.ir/?id=770515&amp;Code=Rwng6fpbrOWzhHKP4JetNAi0tZMZ7zMQ">
+
+        <img referrerpolicy="origin"
+             src="/static/images/enamd.png"
+             alt="نماد اعتماد الکترونیکی نفتاد"
+             style="cursor:pointer; max-width:100%; height:auto;"
+             code="Rwng6fpbrOWzhHKP4JetNAi0tZMZ7zMQ">
+    </a>
+</div>
+
+    <div class="sidebar-copyright">
+        © تمامی حقوق برای نفتاد محفوظ است.
+    </div>
+
 </div>
 
             </div>

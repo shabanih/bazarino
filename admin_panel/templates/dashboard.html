@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load poll_extras %}
+{% block title %}داشبورد مدیریت | نفتاد{% endblock %}
+
+{% block content %}
+
+<div class="page-heading mb-4">
+    <h5 class="fw-bold">داشبورد مدیریت</h5>
+    <p class="text-muted mb-0">خوش آمدید؛ وضعیت کلی سامانه نفتاد</p>
+</div>
+
+<div class="row g-3">
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted">کل کاربران</small>
+                    <h4 class="fw-bold mt-2 mb-0">{{ total_users|to_persian_number }}</h4>
+                </div>
+                <i class="bi bi-people fs-2 text-primary"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted">کل آگهی‌ها</small>
+                    <h4 class="fw-bold mt-2 mb-0">{{ total_listings|to_persian_number }}</h4>
+                </div>
+                <i class="bi bi-card-list fs-2 text-success"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted">آگهی‌های در انتظار</small>
+                    <h4 class="fw-bold mt-2 mb-0">{{ pending_listings|to_persian_number }}</h4>
+                </div>
+                <i class="bi bi-hourglass-split fs-2 text-warning"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted">تیکت‌های باز</small>
+                    <h4 class="fw-bold mt-2 mb-0">{{ open_tickets|to_persian_number }}</h4>
+                </div>
+                <i class="bi bi-headset fs-2 text-danger"></i>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">به پنل مدیریت نفتاد خوش آمدید</h6>
+        <p class="text-muted mb-0">
+            از منوی سمت راست می‌توانید بخش‌های مختلف سامانه را مدیریت کنید.
+        </p>
+    </div>
+</div>
+
+{% endblock %}

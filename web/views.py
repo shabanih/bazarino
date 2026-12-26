@@ -17,11 +17,12 @@ from django.views.decorators.http import require_POST, require_GET
 from apps.categories.models import Category
 from apps.chat.models import Conversation, Message
 from apps.favorites.models import Favorite, ListingNote
-from apps.listings.models import Listing, ListingImage, ListingAttributeValue, RecentListingView
+from apps.listings.models import Listing, ListingImage, ListingAttributeValue, RecentListingView, ListingEditHistory
 from apps.locations.models import Neighborhood, City, Province
 from apps.reports.models import Report
 from web.forms import ListingCategoryForm, ListingDetailsForm, ListingLocationImageForm, ListingReviewForm, \
     DynamicListingAttributesForm
+
 
 # def index(request):
 #     return render(request, 'render_partials/base.html')
@@ -111,8 +112,23 @@ def site_headers_component(request):
     }
     return render(request, 'render_partials/site_header_component.html', context)
 
+
 def site_footer_component(request):
     return render(request, 'render_partials/site_footer_component.html')
+
+
+def terms(request):
+    return render(request, 'terms.html')
+
+
+def about(request):
+    context = {
+        'contact_phone': '',
+        'contact_email': '',
+        'contact_address': '',
+    }
+
+    return render(request, 'aboutUs.html', context)
 
 
 @ensure_csrf_cookie
@@ -182,13 +198,89 @@ def home(request):
                 all_iran_selected = True
 
     # ==========================================
-    # دسته‌بندی‌های اصلی
+    # دسته‌بندی‌ها
     # ==========================================
 
     categories = Category.objects.filter(
         parent__isnull=True,
         is_active=True
     ).order_by('sort_order', 'name')
+
+    selected_category_slug = request.GET.get(
+        'category', ''
+    ).strip()
+
+    selected_category = None
+    category_ids = []
+
+    category_path = []
+    sidebar_categories = Category.objects.none()
+
+    if selected_category_slug:
+
+        selected_category = get_object_or_404(
+            Category,
+            slug=selected_category_slug,
+            is_active=True
+        )
+
+        # ======================================
+        # دریافت خود دسته و تمام زیرمجموعه‌ها
+        # ======================================
+
+        category_ids = [selected_category.id]
+        current_ids = [selected_category.id]
+
+        while current_ids:
+            children = list(
+                Category.objects.filter(
+                    parent_id__in=current_ids,
+                    is_active=True
+                ).values_list('id', flat=True)
+            )
+
+            category_ids.extend(children)
+            current_ids = children
+
+        # ======================================
+        # تعیین شاخه‌ای که باید در سایدبار باز باشد
+        # ======================================
+
+        has_children = Category.objects.filter(
+            parent=selected_category,
+            is_active=True
+        ).exists()
+
+        if has_children:
+            # اگر دسته انتخاب‌شده زیرمجموعه دارد،
+            # خودش والد شاخه بازشده است.
+            sidebar_parent = selected_category
+
+        else:
+            # اگر دسته انتخاب‌شده برگ درخت است،
+            # والد آن باید باز بماند.
+            sidebar_parent = selected_category.parent
+
+        # ======================================
+        # ساخت مسیر از ریشه تا والد شاخه بازشده
+        # ======================================
+
+        current_category = sidebar_parent
+
+        while current_category:
+            category_path.insert(0, current_category)
+
+            current_category = current_category.parent
+
+        # ======================================
+        # فقط فرزندان والد شاخه فعلی
+        # ======================================
+
+        if sidebar_parent:
+            sidebar_categories = Category.objects.filter(
+                parent=sidebar_parent,
+                is_active=True
+            ).order_by('sort_order', 'name')
 
     # ==========================================
     # تصاویر آگهی‌ها
@@ -217,7 +309,10 @@ def home(request):
         )
     )
 
+    # ==========================================
     # فیلتر شهرها
+    # ==========================================
+
     if not all_iran_selected:
 
         if selected_city_ids:
@@ -228,10 +323,18 @@ def home(request):
             listings = listings.none()
 
     # ==========================================
+    # فیلتر دسته‌بندی
+    # ==========================================
+
+    if selected_category:
+        listings = listings.filter(
+            category_id__in=category_ids
+        )
+
+    # ==========================================
     # جستجوی عنوان و توضیحات
     # ==========================================
 
-    # جستجو در عنوان، توضیحات و دسته‌بندی آگهی
     search = request.GET.get('q', '').strip()
 
     if search:
@@ -245,7 +348,6 @@ def home(request):
     # فهرست محله‌ها
     # ==========================================
 
-    # فهرست محله‌ها بر اساس شهرهای انتخاب‌شده
     neighborhoods = Neighborhood.objects.filter(
         is_active=True,
         city__is_active=True,
@@ -269,21 +371,21 @@ def home(request):
     # انتخاب محله
     # ==========================================
 
-    # فیلتر بر اساس چند محله انتخاب‌شده
-    selected_neighborhood_ids = request.GET.getlist('neighborhood')
+    selected_neighborhood_ids = request.GET.getlist(
+        'neighborhood'
+    )
 
     if selected_neighborhood_ids:
-        # فقط شناسه‌های عددی
         selected_neighborhood_ids = [
             int(nid)
             for nid in selected_neighborhood_ids
             if nid.isdigit()
         ]
 
-        # فقط محله‌های فعال و متعلق به شهرهای مجاز
-        valid_neighborhood_ids = neighborhoods.filter(
-            is_active=True
-        ).values_list('id', flat=True)
+        valid_neighborhood_ids = neighborhoods.values_list(
+            'id',
+            flat=True
+        )
 
         selected_neighborhood_ids = [
             nid for nid in selected_neighborhood_ids
@@ -299,9 +401,12 @@ def home(request):
     # حداقل قیمت
     # ==========================================
 
-    min_price = request.GET.get('min_price', '').strip()
+    min_price = request.GET.get(
+        'min_price', ''
+    ).strip()
 
     if min_price:
+
         try:
             listings = listings.filter(
                 price__gte=Decimal(min_price)
@@ -313,9 +418,12 @@ def home(request):
     # حداکثر قیمت
     # ==========================================
 
-    max_price = request.GET.get('max_price', '').strip()
+    max_price = request.GET.get(
+        'max_price', ''
+    ).strip()
 
     if max_price:
+
         try:
             listings = listings.filter(
                 price__lte=Decimal(max_price)
@@ -338,14 +446,18 @@ def home(request):
     # زمان انتشار
     # ==========================================
 
-    published_time = request.GET.get('published_time', '')
+    published_time = request.GET.get(
+        'published_time', ''
+    )
 
     if published_time == 'hour':
+
         listings = listings.filter(
             published_at__gte=timezone.now() - timedelta(hours=1)
         )
 
     elif published_time in ['1', '3', '7']:
+
         listings = listings.filter(
             published_at__gte=timezone.now() - timedelta(
                 days=int(published_time)
@@ -382,10 +494,13 @@ def home(request):
     if not all_iran_selected:
 
         if selected_city_ids:
+
             featured_listings = featured_listings.filter(
                 city_id__in=selected_city_ids
             )
+
         else:
+
             featured_listings = featured_listings.none()
 
     featured_listings = featured_listings.order_by(
@@ -417,8 +532,15 @@ def home(request):
 
     context = {
         'categories': categories,
+
+        'selected_category': selected_category,
+        'selected_category_slug': selected_category_slug,
+        'category_path': category_path,
+        'sidebar_categories': sidebar_categories,
+
         'listings': listings,
         'featured_listings': featured_listings,
+
         'neighborhoods': neighborhoods,
         'selected_province_ids': selected_province_ids,
 
@@ -428,8 +550,10 @@ def home(request):
 
         'search': search,
         'selected_neighborhood_ids': selected_neighborhood_ids,
+
         'min_price': min_price,
         'max_price': max_price,
+
         'selected_condition': condition,
         'selected_published_time': published_time,
     }
@@ -545,28 +669,41 @@ def select_city(request):
 
 
 def category_detail(request, slug):
-    # دسته‌بندی انتخاب‌شده
     category = get_object_or_404(
         Category,
         slug=slug,
         is_active=True
     )
 
-    # زیرمجموعه‌های دسته‌بندی
+    # زیرمجموعه‌های مستقیم
     subcategories = Category.objects.filter(
         parent=category,
         is_active=True
     ).order_by('sort_order', 'name')
 
-    # تصاویر آگهی‌ها
+    # دریافت تمام دسته‌های زیرمجموعه در همه سطوح
+    category_ids = [category.id]
+    current_ids = [category.id]
+
+    while current_ids:
+        children = list(
+            Category.objects.filter(
+                parent_id__in=current_ids,
+                is_active=True
+            ).values_list('id', flat=True)
+        )
+
+        category_ids.extend(children)
+        current_ids = children
+
     listing_images = ListingImage.objects.order_by(
         'sort_order', 'id'
     )
 
-    # آگهی‌های همین دسته
+    # آگهی‌های دسته اصلی و تمام زیرمجموعه‌ها
     listings = (
         Listing.objects.filter(
-            category=category,
+            category_id__in=category_ids,
             status=Listing.Status.PUBLISHED
         )
         .select_related(
@@ -581,9 +718,24 @@ def category_detail(request, slug):
         .order_by('-published_at', '-created_at')
     )
 
+    featured_listings = (
+        Listing.objects.filter(
+            status=Listing.Status.PUBLISHED,
+            featured_listings=True
+        )
+        .select_related(
+            'category',
+            'city'
+        )
+        .prefetch_related(
+            Prefetch('images', queryset=listing_images)
+        )
+    )
+
     context = {
         'category': category,
         'subcategories': subcategories,
+        'featured_listings': featured_listings,
         'listings': listings[:12],
     }
 
@@ -596,7 +748,6 @@ def category_detail(request, slug):
 
 @login_required
 def create_listing(request):
-
     category_form = ListingCategoryForm(
         request.POST or None
     )
@@ -644,11 +795,11 @@ def create_listing(request):
             location_valid = False
 
         if (
-            category_valid
-            and details_valid
-            and location_valid
-            and review_valid
-            and attributes_valid
+                category_valid
+                and details_valid
+                and location_valid
+                and review_valid
+                and attributes_valid
         ):
 
             try:
@@ -761,9 +912,9 @@ def create_listing(request):
         context
     )
 
+
 @login_required
 def my_listings(request):
-
     listings = Listing.objects.filter(
         seller=request.user
     ).select_related(
@@ -790,6 +941,366 @@ def my_listings(request):
 
     return render(request, 'my_listings.html', context)
 
+
+@login_required
+def edit_listing(request, pk):
+
+    # فقط آگهی‌های متعلق به کاربر و دارای وضعیت مجاز
+    listing = get_object_or_404(
+        Listing.objects.prefetch_related(
+            'images',
+            'attribute_values__attribute__options'
+        ),
+        pk=pk,
+        seller=request.user,
+        status__in=[
+            Listing.Status.PUBLISHED,
+            Listing.Status.REJECTED
+        ]
+    )
+
+    # مقادیر اولیه فرم‌ها
+    initial_details = {
+        'title': listing.title,
+        'description': listing.description,
+        'contact_method': listing.contact_method,
+        'transaction_type': listing.transaction_type,
+        'price': listing.price,
+        'is_negotiable': listing.is_negotiable,
+        'condition': listing.condition,
+    }
+
+    initial_location = {
+        'province': listing.province,
+        'city': listing.city,
+        'neighborhood': listing.neighborhood,
+    }
+
+    initial_attributes = {
+        f'attribute_{item.attribute_id}': item.value
+        for item in listing.attribute_values.all()
+    }
+
+    if request.method == 'POST':
+
+        category_form = ListingCategoryForm(request.POST)
+
+        category = (
+            category_form.cleaned_data['category']
+            if category_form.is_valid()
+            else listing.category
+        )
+
+        details_form = ListingDetailsForm(request.POST)
+
+        location_form = ListingLocationImageForm(
+            request.POST,
+            request.FILES
+        )
+
+        review_form = ListingReviewForm(request.POST)
+
+        attributes_form = DynamicListingAttributesForm(
+            request.POST,
+            category=category
+        )
+
+        category_valid = category_form.is_valid()
+        details_valid = details_form.is_valid()
+        location_valid = location_form.is_valid()
+        review_valid = review_form.is_valid()
+        attributes_valid = attributes_form.is_valid()
+
+        new_images = (
+            location_form.cleaned_data.get('images', [])
+            if location_valid else []
+        )
+
+        # تصاویر انتخاب‌شده برای حذف
+        remove_ids = request.POST.getlist('remove_images')
+
+        images_to_remove = listing.images.filter(
+            id__in=remove_ids
+        )
+
+        print('REMOVE IDS:', remove_ids)
+        print('IMAGES TO REMOVE:', images_to_remove.count())
+
+        remaining_count = (
+            listing.images.count() - images_to_remove.count()
+        )
+
+        if remaining_count + len(new_images) > 8:
+            location_form.add_error(
+                'images',
+                'حداکثر ۸ تصویر می‌توانید برای آگهی داشته باشید.'
+            )
+            location_valid = False
+
+        if (
+            category_valid
+            and details_valid
+            and location_valid
+            and review_valid
+            and attributes_valid
+        ):
+
+            try:
+                with transaction.atomic():
+
+                    data = details_form.cleaned_data
+                    location = location_form.cleaned_data
+
+                    # آماده‌سازی ویژگی‌های اختصاصی همراه با مقادیر فارسی
+                    attributes_data = []
+
+                    attribute_values = listing.attribute_values.select_related(
+                        'attribute'
+                    ).prefetch_related(
+                        'attribute__options'
+                    )
+
+                    for item in attribute_values:
+
+                        attribute = item.attribute
+                        value = item.value
+                        display_value = value
+
+                        if attribute.field_type == 'select':
+
+                            option = attribute.options.filter(
+                                value=str(value)
+                            ).first()
+
+                            if option:
+                                display_value = option.label
+
+                        elif attribute.field_type == 'multiselect':
+
+                            if isinstance(value, list):
+
+                                labels = []
+
+                                for selected_value in value:
+                                    option = attribute.options.filter(
+                                        value=str(selected_value)
+                                    ).first()
+
+                                    labels.append(
+                                        option.label if option else str(selected_value)
+                                    )
+
+                                display_value = '، '.join(labels)
+
+                        elif attribute.field_type == 'boolean':
+
+                            if value is True or str(value).lower() in ['true', '1']:
+                                display_value = 'بله'
+
+                            elif value is False or str(value).lower() in ['false', '0']:
+                                display_value = 'خیر'
+
+                        attributes_data.append({
+                            'attribute_id': item.attribute_id,
+                            'attribute_name': attribute.name,
+                            'value': value,
+                            'display_value': display_value,
+                        })
+
+                    # ثبت اطلاعات قبلی آگهی قبل از ویرایش
+                    previous_data = {
+                        'title': listing.title,
+                        'description': listing.description,
+                        'category_id': listing.category_id,
+                        'category_name': listing.category.name,
+
+                        'transaction_type': listing.transaction_type,
+                        'price': str(listing.price) if listing.price is not None else None,
+                        'is_negotiable': listing.is_negotiable,
+                        'condition': listing.condition,
+                        'contact_method': listing.contact_method,
+
+                        'province_id': listing.province_id,
+                        'province_name': listing.province.name,
+
+                        'city_id': listing.city_id,
+                        'city_name': listing.city.name,
+                        'attributes': attributes_data,
+
+                        'neighborhood_id': listing.neighborhood_id,
+                        'neighborhood_name': (
+                            listing.neighborhood.name
+                            if listing.neighborhood else None
+                        ),
+
+                        'images': [
+                            {
+                                'id': image.id,
+                                'url': image.image.url,
+                                'alt_text': image.alt_text,
+                                'sort_order': image.sort_order,
+                            }
+                            for image in listing.images.all()
+                        ],
+                    }
+
+                    ListingEditHistory.objects.create(
+                        listing=listing,
+                        edited_by=request.user,
+                        previous_data=previous_data
+                    )
+
+                    listing.category = category
+                    listing.title = data['title']
+                    listing.description = data['description']
+                    listing.contact_method = data['contact_method']
+                    listing.transaction_type = data['transaction_type']
+
+                    listing.price = (
+                        data['price']
+                        if data['transaction_type'] in ['sale', 'buy']
+                        else None
+                    )
+
+                    listing.is_negotiable = data['is_negotiable']
+                    listing.condition = data['condition']
+
+                    listing.province = location['province']
+                    listing.city = location['city']
+                    listing.neighborhood = location['neighborhood']
+
+                    # ارسال مجدد برای بررسی مدیر
+                    listing.status = Listing.Status.PENDING
+                    listing.rejection_reason = ''
+
+                    listing.full_clean()
+                    listing.save()
+
+                    # حذف تصاویر انتخاب‌شده
+                    images_to_remove.delete()
+
+                    # افزودن تصاویر جدید
+                    next_order = listing.images.count()
+
+                    for index, image in enumerate(new_images):
+                        listing_image = ListingImage(
+                            listing=listing,
+                            image=image,
+                            sort_order=next_order + index
+                        )
+                        listing_image.full_clean()
+                        listing_image.save()
+
+                    # جایگزینی ویژگی‌های قبلی با مقادیر جدید
+                    listing.attribute_values.all().delete()
+
+                    attribute_values = (
+                        attributes_form.get_attribute_values()
+                    )
+
+                    for attribute_id, value in attribute_values.items():
+
+                        if hasattr(value, 'isoformat'):
+                            value = value.isoformat()
+
+                        elif isinstance(value, Decimal):
+                            value = str(value)
+
+                        attribute_value = ListingAttributeValue(
+                            listing=listing,
+                            attribute_id=attribute_id,
+                            value=value
+                        )
+
+                        attribute_value.full_clean()
+                        attribute_value.save()
+
+                messages.success(
+                    request,
+                    'تغییرات آگهی ثبت شد و برای بررسی مجدد ارسال گردید.'
+                )
+
+                return redirect('my_listings')
+
+            except ValidationError:
+                messages.error(
+                    request,
+                    'اطلاعات واردشده معتبر نیست. لطفاً فرم را بررسی کنید.'
+                )
+
+    else:
+
+        category_form = ListingCategoryForm(
+            initial={'category': listing.category}
+        )
+
+        details_form = ListingDetailsForm(
+            initial=initial_details
+        )
+
+        location_form = ListingLocationImageForm(
+            initial=initial_location
+        )
+
+        review_form = ListingReviewForm()
+
+        attributes_form = DynamicListingAttributesForm(
+            category=listing.category,
+            initial=initial_attributes
+        )
+
+    # ساخت مسیر کامل دسته‌بندی
+    category_path = []
+    current_category = listing.category
+
+    while current_category:
+        category_path.append(current_category.name)
+        current_category = current_category.parent
+
+    category_path.reverse()
+
+    selected_category_path = ' > '.join(category_path)
+
+    context = {
+        'listing': listing,
+        'category_form': category_form,
+        'details_form': details_form,
+        'location_form': location_form,
+        'review_form': review_form,
+        'attributes_form': attributes_form,
+        'selected_category_id': listing.category_id,
+        'selected_category_path': selected_category_path,
+
+        'categories': list(
+            Category.objects.filter(
+                is_active=True
+            ).values('id', 'name', 'parent_id')
+        ),
+
+        'provinces': list(
+            Province.objects.filter(
+                is_active=True
+            ).values('id', 'name')
+        ),
+
+        'cities': list(
+            City.objects.filter(
+                is_active=True
+            ).values('id', 'name', 'province_id')
+        ),
+
+        'neighborhoods': list(
+            Neighborhood.objects.filter(
+                is_active=True
+            ).values('id', 'name', 'city_id')
+        ),
+    }
+
+    return render(
+        request,
+        'create_listing.html',
+        context
+    )
 
 @require_GET
 def listing_attributes(request):
@@ -933,7 +1444,6 @@ def listing_detail(request, pk):
 @login_required
 @require_POST
 def toggle_favorite(request, listing_id):
-
     listing = get_object_or_404(
         Listing,
         id=listing_id,
@@ -964,7 +1474,6 @@ def toggle_favorite(request, listing_id):
 @login_required
 @require_POST
 def save_listing_note(request, listing_id):
-
     listing = get_object_or_404(
         Listing,
         pk=listing_id,
@@ -991,7 +1500,6 @@ def save_listing_note(request, listing_id):
 @login_required
 @require_POST
 def delete_listing_note(request, listing_id):
-
     listing = get_object_or_404(
         Listing,
         pk=listing_id,
@@ -1007,10 +1515,10 @@ def delete_listing_note(request, listing_id):
 
     return redirect('listing_detail', pk=listing.id)
 
+
 @login_required
 @require_POST
 def create_listing_report(request, listing_id):
-
     listing = get_object_or_404(
         Listing,
         pk=listing_id,
@@ -1058,7 +1566,6 @@ def create_listing_report(request, listing_id):
 @login_required
 @require_POST
 def start_conversation(request, listing_id):
-
     listing = get_object_or_404(
         Listing,
         pk=listing_id,
@@ -1099,7 +1606,6 @@ def start_conversation(request, listing_id):
 
 @login_required
 def chat_list(request):
-
     conversations = Conversation.objects.filter(
         Q(buyer=request.user, buyer_archived=False) |
         Q(seller=request.user, seller_archived=False)
@@ -1125,7 +1631,6 @@ def chat_list(request):
     chat_messages = []
 
     if conversation_id:
-
         # ابتدا بررسی می‌کنیم کاربر عضو این گفت‌وگو باشد
         selected_conversation = get_object_or_404(
             Conversation.objects.filter(
@@ -1205,9 +1710,7 @@ def chat_list(request):
 @login_required
 @require_POST
 def cleanup_empty_conversation(request, conversation_id):
-
     with transaction.atomic():
-
         conversation = get_object_or_404(
             Conversation.objects.select_for_update().filter(
                 Q(buyer=request.user) | Q(seller=request.user)
@@ -1217,16 +1720,15 @@ def cleanup_empty_conversation(request, conversation_id):
 
         # فقط گفت‌وگوی بدون پیام حذف شود
         if not Message.objects.filter(
-            conversation_id=conversation.id
+                conversation_id=conversation.id
         ).exists():
-
             conversation.delete()
 
     return JsonResponse({'success': True})
 
+
 @login_required
 def chat_detail(request, conversation_id):
-
     conversation = get_object_or_404(
         Conversation.objects.select_related(
             'listing',
@@ -1266,7 +1768,6 @@ def chat_detail(request, conversation_id):
 @login_required
 @require_POST
 def send_message(request, conversation_id):
-
     conversation = get_object_or_404(
         Conversation.objects.select_related('buyer', 'seller'),
         Q(buyer=request.user) | Q(seller=request.user),
@@ -1316,7 +1817,6 @@ def send_message(request, conversation_id):
 @login_required
 @require_POST
 def archive_conversation(request, conversation_id):
-
     conversation = get_object_or_404(
         Conversation.objects.filter(
             Q(buyer=request.user) | Q(seller=request.user)
@@ -1339,7 +1839,6 @@ def archive_conversation(request, conversation_id):
 
 @login_required
 def favorite_list(request):
-
     favorites = Favorite.objects.filter(
         user=request.user,
         listing__status='published'
@@ -1364,11 +1863,9 @@ def favorite_list(request):
     )
 
 
-
 @login_required
 @require_POST
 def remove_favorite(request, listing_id):
-
     favorite = get_object_or_404(
         Favorite,
         user=request.user,
@@ -1380,10 +1877,8 @@ def remove_favorite(request, listing_id):
     return redirect('favorite_list')
 
 
-
 @login_required
 def recent_listing_views(request):
-
     recent_views = RecentListingView.objects.filter(
         user=request.user,
         listing__status='published'

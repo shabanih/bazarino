@@ -8,6 +8,9 @@ urlpatterns = [
     path('auth/verify-otp/', auth_views.web_verify_otp, name='verify_otp'),
     path('logout/', auth_views.web_logout, name='site_logout'),
 
+    path('terms/', views.terms, name='terms'),
+    path('about/', views.about, name='about'),
+
     path('category/<str:slug>/', views.category_detail, name='category_detail'),
 
     path('select-city/', views.select_city, name='select_city'),
@@ -26,6 +29,11 @@ urlpatterns = [
         'listing/attributes/',
         views.listing_attributes,
         name='listing_attributes'
+    ),
+    path(
+        'listings/<int:pk>/edit/',
+        views.edit_listing,
+        name='edit_listing'
     ),
     path(
         'listing/<int:listing_id>/create/',
@@ -57,7 +65,6 @@ urlpatterns = [
         views.chat_detail,
         name='chat_detail'
     ),
-
 
     path(
         'chat/<int:conversation_id>/send/',

@@ -7,6 +7,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('web.urls')),
+    path('admin-panel/', include('admin_panel.urls')),
 
     # Accounts API
     path('api/accounts/', include('apps.accounts.urls')),

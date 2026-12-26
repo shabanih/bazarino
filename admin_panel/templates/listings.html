@@ -1,0 +1,502 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% load poll_extras %}
+
+{% block title %}
+مدیریت همه آگهی‌ها
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- عنوان -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">مدیریت همه آگهی‌ها</h4>
+            <small class="text-muted">
+                مشاهده و مدیریت آگهی‌های ثبت‌شده توسط تمام کاربران
+            </small>
+        </div>
+    </div>
+
+    <!-- آمار -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4 col-xl-2">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <small class="text-muted">کل آگهی‌ها</small>
+                    <h4 class="fw-bold mt-2">
+                        {{ total_listings|to_persian_number }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-xl-2">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <small class="text-muted">در انتظار تأیید</small>
+                    <h4 class="fw-bold text-warning mt-2">
+                        {{ pending_count|to_persian_number }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-xl-2">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <small class="text-muted">منتشرشده</small>
+                    <h4 class="fw-bold text-success mt-2">
+                        {{ published_count|to_persian_number }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-xl-2">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <small class="text-muted">ردشده</small>
+                    <h4 class="fw-bold text-danger mt-2">
+                        {{ rejected_count|to_persian_number }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-xl-2">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <small class="text-muted">لغو انتشار</small>
+                    <h4 class="fw-bold text-secondary mt-2">
+                        {{ unpublished_count|to_persian_number }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-xl-2">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <small class="text-muted">منقضی‌شده</small>
+                    <h4 class="fw-bold text-danger mt-2">
+                        {{ expired_count|to_persian_number }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- جدول آگهی‌ها -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h6 class="fw-bold mb-0">فهرست آگهی‌ها</h6>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+<form method="get" class="row g-3 mb-4 listing-filters">
+
+    <!-- جستجو -->
+    <div class="col-lg-3">
+        <label class="form-label">جستجوی آگهی یا فروشنده</label>
+        <input type="text"
+               name="search"
+               class="form-control"
+               value="{{ search }}"
+               placeholder="عنوان، نام یا شماره موبایل...">
+    </div>
+
+    <!-- وضعیت -->
+    <div class="col-lg-3">
+        <label class="form-label">وضعیت آگهی</label>
+        <select name="status" class="form-select">
+            <option value="">همه وضعیت‌ها</option>
+
+            {% for value, label in status_choices %}
+                <option value="{{ value }}"
+                    {% if selected_status == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- دسته‌بندی -->
+    <div class="col-lg-2">
+        <label class="form-label">دسته‌بندی</label>
+        <select name="category" class="form-select">
+            <option value="">همه دسته‌بندی‌ها</option>
+
+            {% for category_id, category_name in categories %}
+                <option value="{{ category_id }}"
+                    {% if selected_category == category_id|stringformat:"s" %}selected{% endif %}>
+                    {{ category_name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+<div class="col-md-2">
+ <label class="form-label">ترتیب</label>
+    <select name="sort" class="form-select">
+        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>
+            جدیدترین
+        </option>
+        <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>
+            قدیمی‌ترین
+        </option>
+        <option value="most_viewed" {% if sort == 'most_viewed' %}selected{% endif %}>
+            بیشترین بازدید
+        </option>
+        <option value="least_viewed" {% if sort == 'least_viewed' %}selected{% endif %}>
+            کمترین بازدید
+        </option>
+    </select>
+</div>
+    <!-- دکمه‌ها -->
+    <div class="col-lg-2 d-flex align-items-end gap-2">
+     <button type="submit" class="btn btn-filter-search">
+    جستجو
+</button>
+
+<a href="{% url 'listings' %}" class="btn-filter-reset">
+ <i class="fa fa-trash fa-2x"></i>
+</a>
+    </div>
+
+</form>
+
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div class="text-muted small">
+        نمایش
+        <strong>{{ page_obj.start_index|to_persian_number }}</strong>
+        تا
+        <strong>{{ page_obj.end_index|to_persian_number }}</strong>
+        از
+        <strong>{{ page_obj.paginator.count|to_persian_number }}</strong>
+        آگهی
+    </div>
+</div>
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>آگهی</th>
+                            <th>فروشنده</th>
+                            <th>دسته‌بندی</th>
+                            <th>شهر</th>
+                            <th>قیمت</th>
+                            <th>وضعیت</th>
+                            <th>تاریخ ثبت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for listing in listings %}
+
+                        <tr>
+
+                            <!-- آگهی -->
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+
+                                    {% with first_image=listing.images.first %}
+                                        {% if first_image %}
+                                            <img src="{{ first_image.image.url }}"
+                                                 alt="{{ listing.title }}"
+                                                 style="width:55px;height:55px;object-fit:cover;border-radius:8px;">
+                                        {% else %}
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                                                 style="width:55px;height:55px;">
+                                                <i class="bi bi-image text-muted fs-4"></i>
+                                            </div>
+                                        {% endif %}
+                                    {% endwith %}
+
+                                    <div>
+                                        <div class="fw-semibold">
+                                            {{ listing.title|to_persian_number }}
+                                        </div>
+                                        <small class="text-muted">
+                                            کد آگهی: {{ listing.id|to_persian_number }}
+                                        </small>
+                                    </div>
+
+                                </div>
+                            </td>
+
+                            <!-- فروشنده -->
+                            <td>
+                                <div>{{ listing.seller.get_full_name|default:"بدون نام" }}</div>
+                                <small class="text-muted">
+                                    {{ listing.seller.phone_number|to_persian_number }}
+                                </small>
+                            </td>
+
+                            <!-- دسته بندی -->
+                            <td>{{ listing.category }}</td>
+
+                            <!-- شهر -->
+                            <td>{{ listing.city|default:"-" }}</td>
+
+                            <!-- قیمت -->
+                            <td>
+                                {% if listing.transaction_type == 'free' %}
+                                    رایگان
+                                {% elif listing.price %}
+                                    {{ listing.price|three_digit_currency }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <!-- وضعیت -->
+                         <td>
+    {% if listing.status == 'published' %}
+        <span class="badge bg-success">منتشرشده</span>
+    {% elif listing.status == 'pending' %}
+        <span class="badge bg-warning text-dark">در انتظار تأیید</span>
+    {% elif listing.status == 'rejected' %}
+        <span class="badge bg-danger">ردشده</span>
+    {% elif listing.status == 'unpublished' %}
+        <span class="badge bg-secondary">لغو انتشار</span>
+    {% elif listing.status == 'expired' %}
+        <span class="badge bg-dark">منقضی‌شده</span>
+    {% elif listing.status == 'archived' %}
+        <span class="badge bg-secondary">بایگانی‌شده</span>
+    {% elif listing.status == 'draft' %}
+        <span class="badge bg-light text-dark">پیش‌نویس</span>
+    {% endif %}
+</td>
+                        
+
+                            <!-- تاریخ ثبت -->
+                            <td>
+                                {{ listing.created_at|show_jalali_date_time }}
+                            </td>
+
+                            <!-- عملیات -->
+                       <td>
+ <div class="d-flex align-items-center gap-1 flex-wrap">
+
+    <a href="{% url 'admin_listing_detail' listing.id %}"
+       class="btn btn-sm btn-outline-primary"
+       title="بررسی آگهی">
+        <i class="bi bi-eye"></i>
+    </a>
+
+    {% if listing.status == 'published' %}
+
+      <button type="button"
+        class="btn btn-sm btn-outline-danger"
+        title="لغو انتشار"
+        data-bs-toggle="modal"
+        data-bs-target="#unpublishModal{{ listing.id }}">
+    <i class="bi bi-eye-slash"></i>
+</button>
+        {% elif listing.status == 'unpublished' %}
+
+    <form method="post"
+          action="{% url 'publish_listing' listing.id %}"
+          class="d-inline"
+          onsubmit="return confirm('آیا از انتشار مجدد این آگهی مطمئن هستید؟');">
+
+        {% csrf_token %}
+
+        <button type="submit"
+                class="btn btn-sm btn-outline-success"
+                title="انتشار مجدد">
+            <i class="bi bi-arrow-repeat"></i>
+        </button>
+
+    </form>
+
+    {% elif listing.status == 'pending' %}
+
+        <a href="{% url 'admin_listing_detail' listing.id %}"
+           class="btn btn-sm btn-outline-warning"
+           title="بررسی فوری">
+            <i class="bi bi-clock-history"></i>
+        </a>
+
+    {% endif %}
+
+</div>
+</td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="8"
+                                class="text-center text-muted py-5">
+                                هنوز آگهی‌ای ثبت نشده است.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+{% for listing in listings %}
+    {% if listing.status == 'published' %}
+
+        <div class="modal fade"
+             id="unpublishModal{{ listing.id }}"
+             tabindex="-1"
+             aria-hidden="true">
+
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+
+                    <form method="post"
+                          action="{% url 'unpublish_listing' listing.id %}">
+
+                        {% csrf_token %}
+
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                لغو انتشار آگهی
+                            </h5>
+
+                            <button type="button"
+                                    class="btn-close ms-0"
+                                    data-bs-dismiss="modal">
+                            </button>
+                        </div>
+
+                        <div class="modal-body">
+
+                            <p>
+                                آیا از لغو انتشار آگهی
+                                <strong>{{ listing.title }}</strong>
+                                مطمئن هستید؟
+                            </p>
+
+                            <label class="form-label">
+                                دلیل لغو انتشار
+                            </label>
+
+                            <textarea name="unpublish_reason"
+                                      class="form-control"
+                                      rows="3"
+                                      required
+                                      placeholder="دلیل لغو انتشار را وارد کنید..."></textarea>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button type="button"
+                                    class="btn btn-light"
+                                    data-bs-dismiss="modal">
+                                انصراف
+                            </button>
+
+                            <button type="submit"
+                                    class="btn btn-danger">
+                                تأیید لغو انتشار
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+    {% endif %}
+{% endfor %}
+
+
+            </div>
+{% if page_obj.has_other_pages %}
+
+<nav class="mt-4" aria-label="صفحه‌بندی آگهی‌ها">
+
+    <ul class="pagination justify-content-center">
+
+        <!-- صفحه قبل -->
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.previous_page_number }}&search={{ search|urlencode }}&status={{ selected_status }}&category={{ selected_category }}&sort={{ sort }}">
+                    قبلی
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">قبلی</span>
+            </li>
+        {% endif %}
+
+        <!-- شماره صفحات -->
+        {% for num in page_obj.paginator.page_range %}
+
+            {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">
+                        {{ num|to_persian_number }}
+                    </span>
+                </li>
+
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ num }}&search={{ search|urlencode }}&status={{ selected_status }}&category={{ selected_category }}&sort={{ sort }}">
+                        {{ num|to_persian_number }}
+                    </a>
+                </li>
+            {% endif %}
+
+        {% endfor %}
+
+        <!-- صفحه بعد -->
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.next_page_number }}&search={{ search|urlencode }}&status={{ selected_status }}&category={{ selected_category }}&sort={{ sort }}">
+                    بعدی
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">بعدی</span>
+            </li>
+        {% endif %}
+
+    </ul>
+
+    <div class="text-center text-muted small">
+        صفحه {{ page_obj.number|to_persian_number }}
+        از {{ page_obj.paginator.num_pages|to_persian_number }}
+        ــ مجموعاً
+        {{ page_obj.paginator.count|to_persian_number }}
+        آگهی
+    </div>
+
+</nav>
+
+{% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

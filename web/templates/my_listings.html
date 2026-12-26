@@ -126,6 +126,15 @@
                     دلیل رد: {{ listing.rejection_reason }}
                 </div>
             {% endif %}
+{% if listing.status == 'rejected' or listing.status == 'published' %}
+    <div class="mt-3">
+        <a href="{% url 'edit_listing' listing.id %}"
+           class="btn btn-sm btn-outline-success p-1">
+            <i class="bi bi-pencil-square"></i>
+            ویرایش آگهی
+        </a>
+    </div>
+{% endif %}
 
         </div>
 

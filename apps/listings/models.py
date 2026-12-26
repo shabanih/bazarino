@@ -29,6 +29,7 @@ class Listing(models.Model):
         REJECTED = 'rejected', 'ردشده'
         ARCHIVED = 'archived', 'بایگانی‌شده'
         EXPIRED = 'expired', 'منقضی‌شده'
+        UNPUBLISHED = 'unpublished', 'لغو انتشار'
 
     seller = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -119,6 +120,10 @@ class Listing(models.Model):
     rejection_reason = models.TextField(
         blank=True,
         verbose_name='دلیل رد آگهی'
+    )
+    unpublish_reason = models.TextField(
+        blank=True,
+        verbose_name='دلیل لغو انتشار'
     )
 
     view_count = models.PositiveIntegerField(
@@ -333,3 +338,84 @@ class RecentListingView(models.Model):
 
     def __str__(self):
         return f'{self.user} - {self.listing.title}'
+
+
+class ListingEditHistory(models.Model):
+
+    listing = models.ForeignKey(
+        Listing,
+        on_delete=models.CASCADE,
+        related_name='edit_histories'
+    )
+
+    edited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='listing_edits'
+    )
+
+    previous_data = models.JSONField(
+        verbose_name='اطلاعات قبل از ویرایش'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'تاریخچه ویرایش آگهی'
+        verbose_name_plural = 'تاریخچه ویرایش آگهی‌ها'
+
+    def __str__(self):
+        return f'ویرایش آگهی {self.listing_id}'
+
+
+class ListingAdminLog(models.Model):
+
+    class Action(models.TextChoices):
+        PUBLISHED = 'published', 'انتشار آگهی'
+        UNPUBLISHED = 'unpublished', 'لغو انتشار'
+        REJECTED = 'rejected', 'رد آگهی'
+
+    listing = models.ForeignKey(
+        Listing,
+        on_delete=models.CASCADE,
+        related_name='admin_logs',
+        verbose_name='آگهی'
+    )
+
+    admin = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='listing_admin_logs',
+        verbose_name='مدیر'
+    )
+
+    action = models.CharField(
+        max_length=20,
+        choices=Action.choices,
+        verbose_name='عملیات'
+    )
+
+    reason = models.TextField(
+        blank=True,
+        verbose_name='دلیل عملیات'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='تاریخ عملیات'
+    )
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'تاریخچه عملیات مدیر'
+        verbose_name_plural = 'تاریخچه عملیات مدیران'
+
+    def __str__(self):
+        return f'{self.get_action_display()} - آگهی {self.listing_id}'

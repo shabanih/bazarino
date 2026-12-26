@@ -1,0 +1,170 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}پنل مدیریت نفتاد{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <link rel="stylesheet" href="{% static 'admin_panel/css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- لایه تیره موبایل -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- سایدبار -->
+    <aside class="admin-sidebar" id="adminSidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">ن</div>
+            <div>
+                <h5>نفتاد</h5>
+                <small>پنل مدیریت</small>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+
+            <div class="menu-title">داشبورد</div>
+
+            <a href="{% url 'dashboard' %}"
+               class="menu-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <i class="bi bi-grid"></i>
+                <span>نمای کلی</span>
+            </a>
+
+            <div class="menu-title">مدیریت سامانه</div>
+
+     <a href="{% url 'users' %}"
+   class="menu-item {% if request.resolver_match.url_name == 'users' %}active{% endif %}">
+    <i class="bi bi-people"></i>
+    <span>مدیریت کاربران</span>
+</a>
+            <a href="{% url 'listings' %}" class="menu-item">
+                <i class="bi bi-card-list"></i>
+                <span>مدیریت آگهی‌ها</span>
+            </a>
+
+            <a href="#" class="menu-item">
+                <i class="bi bi-tags"></i>
+                <span>دسته‌بندی‌ها</span>
+            </a>
+
+            <a href="#" class="menu-item">
+                <i class="bi bi-geo-alt"></i>
+                <span>موقعیت‌ها</span>
+            </a>
+
+            <div class="menu-title">ارتباط با کاربران</div>
+
+            <a href="#" class="menu-item">
+                <i class="bi bi-headset"></i>
+                <span>تیکت‌های پشتیبانی</span>
+            </a>
+
+            <a href="#" class="menu-item">
+                <i class="bi bi-flag"></i>
+                <span>گزارش تخلفات</span>
+            </a>
+
+            <div class="menu-title">تنظیمات</div>
+
+            <a href="#" class="menu-item">
+                <i class="bi bi-gear"></i>
+                <span>تنظیمات سامانه</span>
+            </a>
+
+        </div>
+
+        <div class="sidebar-footer">
+            <span>نسخه ۱.۰</span>
+            <span>نفتاد © ۱۴۰۵</span>
+        </div>
+
+    </aside>
+
+
+    <!-- بخش اصلی -->
+    <main class="admin-main">
+
+        <!-- هدر -->
+        <header class="admin-header">
+
+            <div class="header-right">
+                <button class="sidebar-toggle" id="sidebarToggle"
+                        aria-label="باز کردن منو">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div>
+                    <h6>پنل مدیریت نفتاد</h6>
+                    <small>مدیریت و نظارت بر سامانه</small>
+                </div>
+            </div>
+
+            <div class="header-left">
+
+                <button class="header-icon" title="اعلان‌ها">
+                    <i class="bi bi-bell"></i>
+                </button>
+
+                <div class="admin-profile">
+                    <div class="profile-avatar">
+                        <i class="bi bi-person"></i>
+                    </div>
+
+                    <div class="profile-info">
+                        <strong>{{ request.user.get_full_name}}</strong>
+                        <small>مدیر سامانه</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- محتوای صفحات -->
+        <section class="admin-content">
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
+             role="alert">
+
+            {{ message }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="بستن">
+            </button>
+
+        </div>
+    {% endfor %}
+{% endif %}
+            {% block content %}
+            {% endblock %}
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'admin_panel/js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

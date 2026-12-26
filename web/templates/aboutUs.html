@@ -1,0 +1,303 @@
+
+{% extends 'render_partials/base.html' %}
+{% load static %}
+{% load poll_extras %}
+
+{% block title %}درباره ما | نفتاد{% endblock %}
+
+{% block content %}
+
+<div class="container py-4 about-page" dir="rtl">
+
+    <!-- معرفی اصلی -->
+    <section class="about-hero">
+
+        <div class="about-hero-content">
+
+            <span class="about-label">
+                <i class="bi bi-info-circle"></i>
+                درباره نفتاد
+            </span>
+
+            <h1>
+                نفتاد؛ بستری برای
+                <span>خرید و فروش آسان‌تر</span>
+            </h1>
+
+            <p>
+                نفتاد با هدف ایجاد بستری ساده، کاربردی و قابل اعتماد
+                برای معرفی کالاها و خدمات، ثبت آگهی و ارتباط مستقیم
+                میان همکاران نفت طراحی شده است.
+            </p>
+
+            <a href="{% url 'home' %}" class="about-main-btn">
+                مشاهده آگهی‌ها
+                <i class="bi bi-arrow-left"></i>
+            </a>
+
+        </div>
+
+        <div class="about-hero-icon">
+            <i class="bi bi-shop-window"></i>
+        </div>
+
+    </section>
+
+
+    <!-- معرفی نفتاد -->
+    <section class="about-card">
+
+        <div class="about-section-title">
+            <i class="bi bi-building"></i>
+            <h4>نفتاد چیست؟</h4>
+        </div>
+
+        <p>
+            نفتاد یک سامانه اینترنتی درج و مشاهده آگهی است که با هدف
+            تسهیل ارتباط میان کارکنان شرکت نفت ایجاد شده است.
+            همکاران می‌توانند کالاها و خدمات خود را در دسته‌بندی‌های
+            مختلف معرفی کنند و متقاضیان نیز از طریق جستجو و فیلترهای
+            موجود، آگهی‌های موردنظر خود را پیدا کنند.
+        </p>
+
+        <p>
+            تلاش ما در نفتاد فراهم کردن محیطی ساده و قابل دسترس است
+            تا فرایند معرفی، جستجو و ارتباط همه همکاران نفت با سهولت
+            بیشتری انجام شود.
+        </p>
+
+    </section>
+
+
+    <!-- اهداف -->
+    <section class="about-card">
+
+        <div class="about-section-title">
+            <i class="bi bi-bullseye"></i>
+            <h4>اهداف و چشم‌انداز ما</h4>
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <div class="about-feature">
+                    <i class="bi bi-search"></i>
+                    <div>
+                        <h6>جستجوی آسان</h6>
+                        <p>
+                            کمک به کاربران برای پیدا کردن سریع‌تر
+                            کالاها و خدمات موردنظر.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="about-feature">
+                    <i class="bi bi-chat-dots"></i>
+                    <div>
+                        <h6>ارتباط مستقیم</h6>
+                        <p>
+                            فراهم کردن امکان ارتباط میان آگهی‌دهندگان
+                            و متقاضیان.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="about-feature">
+                    <i class="bi bi-grid"></i>
+                    <div>
+                        <h6>دسته‌بندی متنوع</h6>
+                        <p>
+                            دسترسی به آگهی‌ها در گروه‌های مختلف
+                            و دسته‌بندی‌های کاربردی.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="about-feature">
+                    <i class="bi bi-shield-check"></i>
+                    <div>
+                        <h6>توجه به اعتماد کاربران</h6>
+                        <p>
+                            تلاش برای بهبود کیفیت آگهی‌ها و
+                            رسیدگی به گزارش‌های تخلف.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- نحوه استفاده -->
+    <section class="about-card">
+
+        <div class="about-section-title">
+            <i class="bi bi-lightbulb"></i>
+            <h4>چرا نفتاد؟</h4>
+        </div>
+
+        <p>
+            در نفتاد تلاش کرده‌ایم امکانات موردنیاز برای ثبت و جستجوی
+            آگهی را در محیطی ساده و یکپارچه فراهم کنیم.
+            از ثبت آگهی و انتخاب دسته‌بندی مناسب گرفته تا تعیین موقعیت
+            جغرافیایی و برقراری ارتباط با آگهی‌دهنده، همه با هدف
+            ساده‌تر شدن تجربه کاربران طراحی شده‌اند.
+        </p>
+
+        <p>
+            ما به توسعه مستمر سامانه و بهبود تجربه کاربران اهمیت
+            می‌دهیم و تلاش می‌کنیم خدمات نفتاد را متناسب با نیازهای
+            کاربران گسترش دهیم.
+        </p>
+
+    </section>
+
+
+    <!-- ارتباط با ما -->
+    <section class="about-contact" id="contact">
+
+        <div class="about-contact-title">
+            <i class="bi bi-headset"></i>
+            <div>
+                <h4>ارتباط با ما</h4>
+                <p>
+                    پرسش، پیشنهاد یا انتقادی دارید؟
+                    خوشحال می‌شویم صدای شما را بشنویم.
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-3">
+
+            <!-- تلفن -->
+            <div class="col-md-6">
+                <div class="contact-item">
+
+                    <div class="contact-icon">
+                        <i class="bi bi-telephone"></i>
+                    </div>
+
+                    <div>
+                        <span>شماره تماس</span>
+
+                        {% if contact_phone %}
+                            <a href="tel:{{ contact_phone }}">
+                                {{ contact_phone }}
+                            </a>
+                        {% else %}
+                            <small>{{ 09966363905|to_persian_number }}</small>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- ایمیل -->
+            <div class="col-md-6">
+                <div class="contact-item">
+
+                    <div class="contact-icon">
+                        <i class="bi bi-envelope"></i>
+                    </div>
+
+                    <div>
+                        <span>پست الکترونیکی</span>
+
+                        {% if contact_email %}
+                            <a href="mailto:{{ contact_email }}">
+                                {{ contact_email }}
+                            </a>
+                        {% else %}
+                            <small>اطلاعات ایمیل به‌زودی درج می‌شود</small>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- آدرس -->
+            <div class="col-md-6">
+                <div class="contact-item">
+
+                    <div class="contact-icon">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+
+                    <div>
+                        <span>نشانی</span>
+
+                        {% if contact_address %}
+                            <p>{{ contact_address }}</p>
+                        {% else %}
+                            <small>نشانی دفتر به‌زودی درج می‌شود</small>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- پشتیبانی -->
+            <div class="col-md-6">
+                <div class="contact-item">
+
+                    <div class="contact-icon">
+                        <i class="bi bi-chat-left-text"></i>
+                    </div>
+
+              <div>
+    <span>پشتیبانی کاربران</span>
+
+    {% if request.user.is_authenticated %}
+        <a href="{% url 'ticket-list-create' %}">
+            ارتباط با پشتیبانی
+        </a>
+    {% else %}
+        <a href="#"
+           data-bs-toggle="modal"
+           data-bs-target="#loginModal">
+            ارتباط با پشتیبانی
+        </a>
+    {% endif %}
+</div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- پیام پایانی -->
+    <div class="about-bottom d-flex justify-content-center">
+
+        <i class="bi bi-heart-fill"></i>
+
+        <p>
+            اعتماد و همراهی شما، انگیزه ما برای بهتر شدن است.
+        </p>
+
+{#        <a href="{% url 'home' %}">#}
+{#            شروع استفاده از نفتاد#}
+{#            <i class="bi bi-arrow-left"></i>#}
+{#        </a>#}
+
+    </div>
+
+</div>
+
+{% endblock %}
+{% include 'render_partials/login_modal.html' %}
+
+
