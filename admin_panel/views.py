@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.accounts.models import User
-from apps.listings.models import Listing, ListingAdminLog
+from apps.listings.models import Listing, ListingAdminLog, ListingStatusHistory
 from support.models import SupportTicket
 
 
@@ -142,6 +142,10 @@ def admin_listings(request):
             status=Listing.Status.EXPIRED
         ).count(),
 
+        'archived_count': all_listings.filter(
+            status=Listing.Status.ARCHIVED
+        ).count(),
+
         # مقادیر فیلترها
         'search': search,
         'selected_status': status,
@@ -161,7 +165,6 @@ def admin_listings(request):
         'listings.html',
         context
     )
-
 
 
 def admin_login_view(request):
@@ -301,6 +304,10 @@ def admin_listing_detail(request, listing_id):
     )
     admin_logs = listing.admin_logs.select_related(
         'admin'
+    ).all()
+
+    status_histories = listing.status_histories.select_related(
+        'changed_by'
     ).all()
 
     # آخرین سابقه ویرایش آگهی
@@ -564,6 +571,7 @@ def admin_listing_detail(request, listing_id):
         'added_images': added_images,
         'edit_histories': edit_histories,
         'admin_logs': admin_logs,
+        'status_histories': status_histories,
     }
 
     return render(
@@ -577,8 +585,17 @@ def admin_listing_detail(request, listing_id):
 @require_POST
 @user_passes_test(is_admin, login_url='login_admin')
 def publish_listing(request, listing_id):
-
     listing = get_object_or_404(Listing, pk=listing_id)
+
+    if listing.status != Listing.Status.PENDING:
+        messages.error(
+            request,
+            'فقط آگهی‌های در انتظار تأیید قابل انتشار هستند.'
+        )
+        return redirect(
+            'admin_listing_detail',
+            listing_id=listing_id
+        )
 
     now = timezone.now()
 
@@ -586,6 +603,8 @@ def publish_listing(request, listing_id):
     if listing.status != Listing.Status.PUBLISHED:
         listing.published_at = now
         listing.expires_at = now + timezone.timedelta(days=30)
+
+    old_status = listing.status
 
     listing.status = Listing.Status.PUBLISHED
     listing.rejection_reason = ''
@@ -599,12 +618,21 @@ def publish_listing(request, listing_id):
         'unpublish_reason',
         'updated_at'
     ])
-    ListingAdminLog.objects.create(
-        listing=listing,
-        admin=request.user,
-        action=ListingAdminLog.Action.PUBLISHED,
-        reason=''
-    )
+    if old_status != listing.status:
+        ListingStatusHistory.objects.create(
+            listing=listing,
+            changed_by=request.user,
+            old_status=old_status,
+            new_status=listing.status,
+            description='تغییر وضعیت به دلیل انتشار آگهی توسط مدیر'
+        )
+    if old_status != listing.status:
+        ListingAdminLog.objects.create(
+            listing=listing,
+            admin=request.user,
+            action=ListingAdminLog.Action.PUBLISHED,
+            reason=''
+        )
 
     messages.success(request, 'آگهی با موفقیت تأیید و منتشر شد.')
 
@@ -641,7 +669,7 @@ def reject_listing(request, listing_id):
             'admin_listing_detail',
             listing_id=listing_id
         )
-
+    old_status = listing.status
     listing.status = Listing.Status.REJECTED
     listing.rejection_reason = rejection_reason
 
@@ -650,6 +678,14 @@ def reject_listing(request, listing_id):
         'rejection_reason',
         'updated_at'
     ])
+    if old_status != listing.status:
+        ListingStatusHistory.objects.create(
+            listing=listing,
+            changed_by=request.user,
+            old_status=old_status,
+            new_status=listing.status,
+            description=f'رد آگهی توسط مدیر: {rejection_reason}'
+        )
     ListingAdminLog.objects.create(
         listing=listing,
         admin=request.user,
@@ -700,7 +736,7 @@ def unpublish_listing(request, listing_id):
             'admin_listing_detail',
             listing_id=listing_id
         )
-
+    old_status = listing.status
     listing.status = Listing.Status.UNPUBLISHED
 
     # دلیل لغو انتشار را فعلاً در rejection_reason ذخیره می‌کنیم
@@ -711,6 +747,14 @@ def unpublish_listing(request, listing_id):
         'unpublish_reason',
         'updated_at'
     ])
+    if old_status != listing.status:
+        ListingStatusHistory.objects.create(
+            listing=listing,
+            changed_by=request.user,
+            old_status=old_status,
+            new_status=listing.status,
+            description=f'لغو انتشار آگهی توسط مدیر: {reason}'
+        )
     ListingAdminLog.objects.create(
         listing=listing,
         admin=request.user,
@@ -727,3 +771,81 @@ def unpublish_listing(request, listing_id):
         'admin_listing_detail',
         listing_id=listing_id
     )
+
+@user_passes_test(is_admin, login_url='login_admin')
+@require_POST
+def archive_listing(request, listing_id):
+    listing = get_object_or_404(
+        Listing,
+        pk=listing_id,
+        status=Listing.Status.PUBLISHED
+    )
+
+    reason = request.POST.get('reason', '').strip()
+
+    if not reason:
+        messages.error(request, 'لطفاً دلیل بایگانی آگهی را وارد کنید.')
+        return redirect('admin_listing_detail', listing_id=listing_id)
+
+    old_status = listing.status
+
+    listing.status = Listing.Status.ARCHIVED
+    listing.save(update_fields=['status', 'updated_at'])
+
+    ListingStatusHistory.objects.create(
+        listing=listing,
+        changed_by=request.user,
+        old_status=old_status,
+        new_status=Listing.Status.ARCHIVED,
+        description=f'آگهی توسط مدیر بایگانی شد. دلیل: {reason}'
+    )
+
+    ListingAdminLog.objects.create(
+        listing=listing,
+        admin=request.user,
+        action=ListingAdminLog.Action.ARCHIVED,
+        reason=reason
+    )
+
+    messages.success(request, 'آگهی با موفقیت بایگانی شد.')
+
+    return redirect('admin_listing_detail', listing_id=listing_id)
+
+
+@user_passes_test(is_admin, login_url='login_admin')
+@require_POST
+def restore_archived_listing(request, listing_id):
+
+    listing = get_object_or_404(
+        Listing,
+        pk=listing_id,
+        status=Listing.Status.ARCHIVED
+    )
+
+    old_status = listing.status
+
+    listing.status = Listing.Status.PENDING
+    listing.save(update_fields=['status', 'updated_at'])
+
+    # ثبت تغییر وضعیت
+    ListingStatusHistory.objects.create(
+        listing=listing,
+        changed_by=request.user,
+        old_status=old_status,
+        new_status=Listing.Status.PENDING,
+        description='آگهی توسط مدیر از بایگانی خارج شد و برای بررسی مجدد ارسال شد.'
+    )
+
+    # ثبت عملیات مدیر
+    ListingAdminLog.objects.create(
+        listing=listing,
+        admin=request.user,
+        action=ListingAdminLog.Action.RESTORED,
+        reason='بازگردانی آگهی از بایگانی توسط مدیر'
+    )
+
+    messages.success(
+        request,
+        'آگهی از بایگانی خارج شد و برای بررسی مجدد در انتظار تأیید قرار گرفت.'
+    )
+    return redirect('admin_listing_detail', listing_id=listing_id)

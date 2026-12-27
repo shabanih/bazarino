@@ -8,32 +8,7 @@
 
 <div class="container py-4 listing-create-page">
 
-    <!-- پیام‌ها -->
-    {% if messages %}
-        <div class="mt-3 mb-4">
-            {% for message in messages %}
-                <div class="alert
-                    {% if 'error' in message.tags %}
-                        alert-danger
-                    {% else %}
-                        alert-{{ message.tags }}
-                    {% endif %}
-                    alert-dismissible fade show"
-                    role="alert">
 
-                    <div class="me-5 text-dark">
-                        {{ message }}
-                    </div>
-
-                    <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="alert"
-                            aria-label="بستن">
-                    </button>
-                </div>
-            {% endfor %}
-        </div>
-    {% endif %}
 
     <!-- عنوان صفحه -->
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -601,20 +576,6 @@
 {{ neighborhoods|json_script:"neighborhoods-data" }}
 
 
-<script>
-    // محو شدن خودکار پیام‌ها
-    setTimeout(function () {
 
-        const alerts = document.querySelectorAll('.listing-create-page .alert');
-
-        alerts.forEach(function (alert) {
-
-            const instance = bootstrap.Alert.getOrCreateInstance(alert);
-            instance.close();
-
-        });
-
-    }, 5000);
-</script>
 
 {% endblock %}

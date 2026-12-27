@@ -301,19 +301,29 @@
                                 </td>
 
                                 <td>
-                                    {% if log.action == 'published' %}
-                                        <span class="badge bg-success">
-                                            انتشار آگهی
-                                        </span>
-                                    {% elif log.action == 'unpublished' %}
-                                        <span class="badge bg-secondary">
-                                            لغو انتشار
-                                        </span>
-                                    {% elif log.action == 'rejected' %}
-                                        <span class="badge bg-danger">
-                                            رد آگهی
-                                        </span>
-                                    {% endif %}
+                             {% if log.action == 'published' %}
+    <span class="badge bg-success">
+        انتشار آگهی
+    </span>
+{% elif log.action == 'unpublished' %}
+    <span class="badge bg-secondary">
+        لغو انتشار
+    </span>
+{% elif log.action == 'rejected' %}
+    <span class="badge bg-danger">
+        رد آگهی
+    </span>
+{% elif log.action == 'archived' %}
+    <span class="badge bg-dark">
+        <i class="bi bi-archive"></i>
+        بایگانی آگهی
+    </span>
+                                 {% elif log.action == 'restored' %}
+    <span class="badge bg-primary">
+        <i class="bi bi-arrow-counterclockwise"></i>
+        بازگردانی از بایگانی
+    </span>
+{% endif %}
                                 </td>
 
                                 <td>
@@ -338,6 +348,106 @@
                 هنوز عملیاتی توسط مدیر روی این آگهی ثبت نشده است.
             </div>
 
+        {% endif %}
+
+    </div>
+</div>
+<!-- تاریخچه تغییر وضعیت آگهی -->
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-header bg-white py-3">
+        <h6 class="fw-bold mb-0">
+            <i class="bi bi-arrow-left-right text-primary me-1"></i>
+            تاریخچه تغییر وضعیت آگهی
+        </h6>
+    </div>
+
+    <div class="card-body">
+
+        {% if status_histories %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>تغییردهنده</th>
+                            <th>وضعیت قبلی</th>
+                            <th>وضعیت جدید</th>
+                            <th>توضیحات</th>
+                            <th>تاریخ</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for history in status_histories %}
+                            <tr>
+                                <td>
+                                    {% if history.changed_by %}
+                                        {{ history.changed_by.get_full_name|default:history.changed_by.phone_number }}
+                                    {% else %}
+                                        کاربر حذف‌شده
+                                    {% endif %}
+                                </td>
+
+                             <td>
+    {% if history.old_status == 'published' %}
+        <span class="badge bg-success">منتشرشده</span>
+    {% elif history.old_status == 'pending' %}
+        <span class="badge bg-warning text-dark">در انتظار تأیید</span>
+    {% elif history.old_status == 'rejected' %}
+        <span class="badge bg-danger">ردشده</span>
+    {% elif history.old_status == 'unpublished' %}
+        <span class="badge bg-secondary">لغو انتشار</span>
+    {% elif history.old_status == 'archived' %}
+        <span class="badge bg-dark">بایگانی‌شده</span>
+    {% elif history.old_status == 'expired' %}
+        <span class="badge bg-info text-dark">منقضی‌شده</span>
+    {% elif history.old_status == 'draft' %}
+        <span class="badge bg-light text-dark">پیش‌نویس</span>
+    {% else %}
+        {{ history.get_old_status_display }}
+    {% endif %}
+</td>
+
+<td>
+    {% if history.new_status == 'published' %}
+        <span class="badge bg-success">منتشرشده</span>
+    {% elif history.new_status == 'pending' %}
+        <span class="badge bg-warning text-dark">در انتظار تأیید</span>
+    {% elif history.new_status == 'rejected' %}
+        <span class="badge bg-danger">ردشده</span>
+    {% elif history.new_status == 'unpublished' %}
+        <span class="badge bg-secondary">لغو انتشار</span>
+    {% elif history.new_status == 'archived' %}
+        <span class="badge bg-dark">بایگانی‌شده</span>
+    {% elif history.new_status == 'expired' %}
+        <span class="badge bg-info text-dark">منقضی‌شده</span>
+    {% elif history.new_status == 'draft' %}
+        <span class="badge bg-light text-dark">پیش‌نویس</span>
+    {% else %}
+        {{ history.get_new_status_display }}
+    {% endif %}
+</td>
+
+                                <td>
+                                    {{ history.description|default:"-" }}
+                                </td>
+
+                                <td>
+                                    {{ history.created_at|show_jalali_date_time }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+            <div class="text-center text-muted py-4">
+                <i class="bi bi-clock-history fs-2 d-block mb-2"></i>
+                هنوز تغییری در وضعیت این آگهی ثبت نشده است.
+            </div>
         {% endif %}
 
     </div>
@@ -836,83 +946,160 @@
 
                     <h6 class="fw-bold mb-3">تصمیم مدیریت آگهی</h6>
 
-                    <form method="post"
-                          action="{% url 'publish_listing' listing.id %}"
-                          onsubmit="return confirm('آیا از تأیید و انتشار این آگهی اطمینان دارید؟');">
-
-                        {% csrf_token %}
-
-                        <button type="submit"
-                                class="btn btn-success w-100 mb-3">
-                            <i class="bi bi-check-circle"></i>
-                            تأیید و انتشار آگهی
-                        </button>
-                    </form>
-
-{% if listing.status == 'published' %}
+                   {% if listing.status == 'pending' %}
 
     <form method="post"
-          action="{% url 'unpublish_listing' listing.id %}"
-          onsubmit="return confirm('آیا از لغو انتشار این آگهی اطمینان دارید؟');">
+          action="{% url 'publish_listing' listing.id %}"
+          onsubmit="return confirm('آیا از تأیید و انتشار این آگهی اطمینان دارید؟');">
 
         {% csrf_token %}
 
-        <label class="form-label fw-semibold">
-            دلیل لغو انتشار
-        </label>
+        <button type="submit"
+                class="btn btn-success w-100 mb-3">
+            <i class="bi bi-check-circle"></i>
+            تأیید و انتشار آگهی
+        </button>
+    </form>
 
-        <textarea name="unpublish_reason"
-                  class="form-control mb-3"
-                  rows="3"
-                  required
-                  placeholder="دلیل لغو انتشار آگهی را بنویسید..."></textarea>
+{% endif %}
+
+                    {% if listing.status == 'published' %}
+                    
+                        <form method="post"
+                              action="{% url 'unpublish_listing' listing.id %}"
+                              onsubmit="return confirm('آیا از لغو انتشار این آگهی اطمینان دارید؟');">
+                    
+                            {% csrf_token %}
+                    
+                            <label class="form-label fw-semibold">
+                                دلیل لغو انتشار
+                            </label>
+                    
+                            <textarea name="unpublish_reason"
+                                      class="form-control mb-3"
+                                      rows="3"
+                                      required
+                                      placeholder="دلیل لغو انتشار آگهی را بنویسید..."></textarea>
+                    
+                            <button type="submit"
+                                    class="btn btn-outline-danger w-100">
+                                <i class="bi bi-eye-slash"></i>
+                                لغو انتشار آگهی
+                            </button>
+                    
+                        </form>
+                    
+                    {% endif %}
+
+             
+                {% if listing.status == 'published' %}
+                    <button type="button"
+                            class="btn btn-outline-secondary w-100 mt-2"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#archiveListingForm">
+                
+                        <i class="bi bi-archive"></i>
+                        بایگانی آگهی
+                    </button>
+
+    <div class="collapse mb-3" id="archiveListingForm">
+
+        <form method="post"
+              action="{% url 'archive_listing' listing.id %}">
+
+            {% csrf_token %}
+
+            <label class="form-label fw-semibold">
+                دلیل بایگانی
+            </label>
+
+            <textarea name="reason"
+                      class="form-control mb-3"
+                      rows="3"
+                      required
+                      placeholder="دلیل بایگانی آگهی را بنویسید..."></textarea>
+
+            <button type="submit"
+                    class="btn btn-secondary w-100"
+                    onclick="return confirm('آیا از بایگانی این آگهی اطمینان دارید؟');">
+
+                <i class="bi bi-archive"></i>
+                ثبت بایگانی آگهی
+            </button>
+
+        </form>
+
+    </div>
+
+{% endif %}
+                {% if listing.status == 'archived' %}
+
+    <hr>
+
+    <div class="alert alert-secondary">
+        <i class="bi bi-archive"></i>
+        این آگهی در بایگانی قرار دارد.
+    </div>
+
+    <form method="post"
+          action="{% url 'restore_archived_listing' listing.id %}"
+          onsubmit="return confirm('آیا می‌خواهید این آگهی را از بایگانی خارج کنید؟');">
+
+        {% csrf_token %}
 
         <button type="submit"
-                class="btn btn-outline-danger w-100">
-            <i class="bi bi-eye-slash"></i>
-            لغو انتشار آگهی
+                class="btn btn-outline-primary w-100">
+
+            <i class="bi bi-arrow-counterclockwise"></i>
+            بازگردانی از بایگانی
         </button>
 
     </form>
 
 {% endif %}
+<hr>
+           {% if listing.status == 'pending' %}
 
-                    <hr>
+    <hr>
 
-                    <button type="button"
-                            class="btn btn-outline-danger w-100"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#rejectListingForm">
+    <button type="button"
+            class="btn btn-outline-danger w-100"
+            data-bs-toggle="collapse"
+            data-bs-target="#rejectListingForm">
 
-                        <i class="bi bi-x-circle"></i>
-                        عدم تأیید آگهی
-                    </button>
+        <i class="bi bi-x-circle"></i>
+        عدم تأیید آگهی
+    </button>
 
-                    <div class="collapse mt-3" id="rejectListingForm">
+    <div class="collapse mt-3" id="rejectListingForm">
 
-                        <form method="post"
-                              action="{% url 'reject_listing' listing.id %}">
+        <form method="post"
+              action="{% url 'reject_listing' listing.id %}">
 
-                            {% csrf_token %}
+            {% csrf_token %}
 
-                            <label class="form-label fw-semibold">
-                                دلیل عدم تأیید
-                            </label>
+            <label class="form-label fw-semibold">
+                دلیل عدم تأیید
+            </label>
 
-                            <textarea name="rejection_reason"
-                                      class="form-control mb-3"
-                                      rows="4"
-                                      required
-                                      placeholder="دلیل عدم تأیید آگهی را بنویسید..."></textarea>
+            <textarea name="rejection_reason"
+                      class="form-control mb-3"
+                      rows="4"
+                      required
+                      placeholder="دلیل عدم تأیید آگهی را بنویسید..."></textarea>
 
-                            <button type="submit"
-                                    class="btn btn-danger w-100"
-                                    onclick="return confirm('آیا از عدم تأیید این آگهی اطمینان دارید؟');">
-                                ثبت عدم تأیید
-                            </button>
+            <button type="submit"
+                    class="btn btn-danger w-100"
+                    onclick="return confirm('آیا از عدم تأیید این آگهی اطمینان دارید؟');">
 
-                        </form>
-                    </div>
+                ثبت عدم تأیید
+            </button>
+
+        </form>
+
+    </div>
+
+{% endif %}
 
                  {% if listing.status == 'rejected' and listing.rejection_reason %}
     <div class="alert alert-danger">
@@ -924,6 +1111,12 @@
     <div class="alert alert-warning">
         <strong>دلیل لغو انتشار:</strong>
         {{ listing.unpublish_reason|linebreaksbr }}
+    </div>
+                     
+                     {% elif listing.status == 'archived' %}
+    <div class="alert alert-secondary mt-2">
+        <strong>وضعیت آگهی:</strong>
+        این آگهی بایگانی شده است.
     </div>
 {% endif %}
 

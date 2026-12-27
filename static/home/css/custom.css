@@ -3279,6 +3279,16 @@ button {
     background: #f0f0f0;
     color: #666;
 }
+.stat-archived {
+    background: #f1f1f4;
+    color: #555;
+    border: 1px solid #dedee5;
+}
+.stat-unpublished{
+        background: #f5e6fa;
+    color: #555;
+    border: 1px solid #dedee5;
+}
 
 .status-archived,
 .status-expired {
@@ -4880,3 +4890,4 @@ button {
     color: #dc3545;
     cursor: pointer;
 }
+

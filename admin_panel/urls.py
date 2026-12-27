@@ -40,5 +40,15 @@ urlpatterns = [
         views.admin_listings,
         name='listings'
     ),
+    path(
+        'listings/<int:listing_id>/archive/',
+        views.archive_listing,
+        name='archive_listing'
+    ),
+    path(
+        'listings/<int:listing_id>/restore/',
+        views.restore_archived_listing,
+        name='restore_archived_listing'
+    ),
 
 ]

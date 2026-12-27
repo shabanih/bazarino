@@ -116,8 +116,31 @@
 </section>
 
 {% endif %}
+        <!-- پیام‌ها -->
+     {% if messages %}
+    <div id="django-messages">
+        {% for message in messages %}
 
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show"
+                 role="alert">
+
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="بستن">
+                </button>
+
+            </div>
+
+        {% endfor %}
+    </div>
+{% endif %}
 		<div class="row">
+
+
+
       {% block content %}
         {% endblock %}
 		</div>
@@ -134,5 +157,32 @@
 </div>
 
 </body>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
 
+    const alerts = document.querySelectorAll('#django-messages .alert');
+
+    alerts.forEach(function (alert) {
+
+        setTimeout(function () {
+
+            if (typeof bootstrap !== 'undefined') {
+
+                const instance = bootstrap.Alert.getOrCreateInstance(alert);
+                instance.close();
+
+            } else {
+
+                alert.remove();
+
+            }
+
+        }, 5000);
+
+    });
+
+});
+</script>
 </html>
+  {% load sweetify %}
+    {% sweetify %}

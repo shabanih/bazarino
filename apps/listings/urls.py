@@ -61,4 +61,5 @@ urlpatterns = [
         views.delete_listing_note,
         name='delete_listing_note'
     ),
+
 ]

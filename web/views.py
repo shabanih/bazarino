@@ -17,7 +17,8 @@ from django.views.decorators.http import require_POST, require_GET
 from apps.categories.models import Category
 from apps.chat.models import Conversation, Message
 from apps.favorites.models import Favorite, ListingNote
-from apps.listings.models import Listing, ListingImage, ListingAttributeValue, RecentListingView, ListingEditHistory
+from apps.listings.models import Listing, ListingImage, ListingAttributeValue, RecentListingView, ListingEditHistory, \
+    ListingStatusHistory
 from apps.locations.models import Neighborhood, City, Province
 from apps.reports.models import Report
 from web.forms import ListingCategoryForm, ListingDetailsForm, ListingLocationImageForm, ListingReviewForm, \
@@ -912,36 +913,6 @@ def create_listing(request):
         context
     )
 
-
-@login_required
-def my_listings(request):
-    listings = Listing.objects.filter(
-        seller=request.user
-    ).select_related(
-        'category',
-        'city',
-        'province'
-    ).prefetch_related(
-        'images'
-    ).order_by('-created_at')
-
-    context = {
-        'listings': listings,
-        'total_count': listings.count(),
-        'published_count': listings.filter(
-            status=Listing.Status.PUBLISHED
-        ).count(),
-        'pending_count': listings.filter(
-            status=Listing.Status.PENDING
-        ).count(),
-        'rejected_count': listings.filter(
-            status=Listing.Status.REJECTED
-        ).count(),
-    }
-
-    return render(request, 'my_listings.html', context)
-
-
 @login_required
 def edit_listing(request, pk):
 
@@ -955,7 +926,9 @@ def edit_listing(request, pk):
         seller=request.user,
         status__in=[
             Listing.Status.PUBLISHED,
-            Listing.Status.REJECTED
+            Listing.Status.REJECTED,
+            Listing.Status.UNPUBLISHED,
+            Listing.Status.EXPIRED,
         ]
     )
 
@@ -1170,11 +1143,21 @@ def edit_listing(request, pk):
                     listing.neighborhood = location['neighborhood']
 
                     # ارسال مجدد برای بررسی مدیر
+                    old_status = listing.status
                     listing.status = Listing.Status.PENDING
                     listing.rejection_reason = ''
 
                     listing.full_clean()
                     listing.save()
+
+                    if old_status != listing.status:
+                        ListingStatusHistory.objects.create(
+                            listing=listing,
+                            changed_by=request.user,
+                            old_status=old_status,
+                            new_status=listing.status,
+                            description='تغییر وضعیت به دلیل ویرایش آگهی توسط کاربر'
+                        )
 
                     # حذف تصاویر انتخاب‌شده
                     images_to_remove.delete()
@@ -1385,14 +1368,18 @@ def listing_detail(request, pk):
             category=listing.category,
         )
 
-    # similar_listings = similar_categories.exclude(
-    #     pk=listing.pk
-    # ).prefetch_related(
-    #     'images'
-    # ).order_by(
-    #     '-published_at'
-    # )[:12]
-    similar_listings = Listing.objects.all()
+    similar_listings = similar_categories.exclude(
+        pk=listing.pk
+    ).select_related(
+        'category',
+        'city',
+        'province'
+    ).prefetch_related(
+        'images'
+    ).order_by(
+        '-published_at'
+    )[:12]
+    # similar_listings = Listing.objects.all()
 
     gallery_images = [
         {
@@ -1440,6 +1427,107 @@ def listing_detail(request, pk):
         'report_reasons': Report.REASON_CHOICES,
     })
 
+
+@login_required
+def my_listings(request):
+    listings = Listing.objects.filter(
+        seller=request.user
+    ).select_related(
+        'category',
+        'city',
+        'province'
+    ).prefetch_related(
+        'images'
+    ).order_by('-created_at')
+
+    context = {
+        'listings': listings,
+
+        'total_count': listings.count(),
+
+        'published_count': listings.filter(
+            status=Listing.Status.PUBLISHED
+        ).count(),
+
+        'pending_count': listings.filter(
+            status=Listing.Status.PENDING
+        ).count(),
+
+        'rejected_count': listings.filter(
+            status=Listing.Status.REJECTED
+        ).count(),
+
+        'archived_count': listings.filter(
+            status=Listing.Status.ARCHIVED
+        ).count(),
+
+        'unpublished_count': listings.filter(
+            status=Listing.Status.UNPUBLISHED
+        ).count(),
+
+        'expired_count': listings.filter(
+            status=Listing.Status.EXPIRED
+        ).count(),
+    }
+
+    return render(request, 'my_listings.html', context)
+
+@login_required
+@require_POST
+def archive_listing(request, pk):
+    listing = get_object_or_404(
+        Listing,
+        pk=pk,
+        seller=request.user,
+        status=Listing.Status.PUBLISHED
+    )
+
+    old_status = listing.status
+
+    listing.status = Listing.Status.ARCHIVED
+    listing.save(update_fields=['status', 'updated_at'])
+
+    ListingStatusHistory.objects.create(
+        listing=listing,
+        changed_by=request.user,
+        old_status=old_status,
+        new_status=Listing.Status.ARCHIVED,
+        description='آگهی توسط صاحب آگهی بایگانی شد.'
+    )
+
+    messages.success(request, 'آگهی با موفقیت بایگانی شد.')
+
+    return redirect('my_listings')
+
+@login_required
+@require_POST
+def restore_listing(request, pk):
+    listing = get_object_or_404(
+        Listing,
+        pk=pk,
+        seller=request.user,
+        status=Listing.Status.ARCHIVED
+    )
+
+    old_status = listing.status
+
+    listing.status = Listing.Status.PENDING
+    listing.save(update_fields=['status', 'updated_at'])
+
+    ListingStatusHistory.objects.create(
+        listing=listing,
+        changed_by=request.user,
+        old_status=old_status,
+        new_status=Listing.Status.PENDING,
+        description='آگهی توسط صاحب آگهی از بایگانی خارج شد و برای بررسی مجدد ارسال شد.'
+    )
+
+    messages.success(
+        request,
+        'آگهی از بایگانی خارج شد و برای تأیید مجدد مدیر ارسال شد.'
+    )
+
+    return redirect('my_listings')
 
 @login_required
 @require_POST

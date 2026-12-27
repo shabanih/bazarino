@@ -113,4 +113,14 @@ urlpatterns = [
         views.recent_listing_views,
         name='recent_listing_views'
     ),
+    path(
+        'listings/<int:pk>/archive/',
+        views.archive_listing,
+        name='archive_listing'
+    ),
+    path(
+        'listings/<int:pk>/restore/',
+        views.restore_listing,
+        name='restore_listing'
+    ),
 ]

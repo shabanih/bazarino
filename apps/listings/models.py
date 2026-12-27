@@ -379,6 +379,8 @@ class ListingAdminLog(models.Model):
         PUBLISHED = 'published', 'انتشار آگهی'
         UNPUBLISHED = 'unpublished', 'لغو انتشار'
         REJECTED = 'rejected', 'رد آگهی'
+        ARCHIVED = 'archived', 'بایگانی آگهی'
+        RESTORED = 'restored', 'بازگردانی از بایگانی'
 
     listing = models.ForeignKey(
         Listing,
@@ -419,3 +421,53 @@ class ListingAdminLog(models.Model):
 
     def __str__(self):
         return f'{self.get_action_display()} - آگهی {self.listing_id}'
+
+
+class ListingStatusHistory(models.Model):
+
+    listing = models.ForeignKey(
+        Listing,
+        on_delete=models.CASCADE,
+        related_name='status_histories',
+        verbose_name='آگهی'
+    )
+
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='listing_status_changes',
+        verbose_name='تغییردهنده'
+    )
+
+    old_status = models.CharField(
+        max_length=20,
+        choices=Listing.Status.choices,
+        verbose_name='وضعیت قبلی'
+    )
+
+    new_status = models.CharField(
+        max_length=20,
+        choices=Listing.Status.choices,
+        verbose_name='وضعیت جدید'
+    )
+
+    description = models.CharField(
+        max_length=255,
+        blank=True,
+        verbose_name='توضیحات'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='تاریخ تغییر'
+    )
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'تاریخچه تغییر وضعیت آگهی'
+        verbose_name_plural = 'تاریخچه تغییر وضعیت آگهی‌ها'
+
+    def __str__(self):
+        return f'آگهی {self.listing_id}: {self.old_status} → {self.new_status}'

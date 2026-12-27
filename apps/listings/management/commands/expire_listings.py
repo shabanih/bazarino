@@ -2,7 +2,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 from django.db import transaction
 
-from apps.listings.models import Listing
+from apps.listings.models import Listing, ListingStatusHistory
 from apps.notifications.models import Notification
 
 
@@ -33,6 +33,14 @@ class Command(BaseCommand):
 
                 if not updated:
                     continue
+
+                ListingStatusHistory.objects.create(
+                    listing=listing,
+                    changed_by=None,
+                    old_status=Listing.Status.PUBLISHED,
+                    new_status=Listing.Status.EXPIRED,
+                    description='انقضای خودکار آگهی پس از پایان مهلت ۳۰ روزه انتشار'
+                )
 
                 Notification.objects.create(
                     user=listing.seller,

@@ -14,7 +14,7 @@
     <!-- عنوان -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="fw-bold mb-1">مدیریت همه آگهی‌ها</h4>
+            <h4 class="fw-bold mb-1">مدیریت همه آگهی‌ها (تعداد :  {{ total_listings|to_persian_number }})</h4>
             <small class="text-muted">
                 مشاهده و مدیریت آگهی‌های ثبت‌شده توسط تمام کاربران
             </small>
@@ -24,16 +24,7 @@
     <!-- آمار -->
     <div class="row g-3 mb-4">
 
-        <div class="col-md-4 col-xl-2">
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
-                    <small class="text-muted">کل آگهی‌ها</small>
-                    <h4 class="fw-bold mt-2">
-                        {{ total_listings|to_persian_number }}
-                    </h4>
-                </div>
-            </div>
-        </div>
+       
 
         <div class="col-md-4 col-xl-2">
             <div class="card shadow-sm border-0">
@@ -85,6 +76,17 @@
                     <small class="text-muted">منقضی‌شده</small>
                     <h4 class="fw-bold text-danger mt-2">
                         {{ expired_count|to_persian_number }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+        
+         <div class="col-md-4 col-xl-2">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <small class="text-muted">بایگانی شده</small>
+                    <h4 class="fw-bold mt-2">
+                       {{ archived_count|to_persian_number }}
                     </h4>
                 </div>
             </div>
@@ -296,6 +298,35 @@
        title="بررسی آگهی">
         <i class="bi bi-eye"></i>
     </a>
+ 
+ {% if listing.status == 'published' %}
+
+    <button type="button"
+            class="btn btn-sm btn-outline-secondary"
+            title="بایگانی آگهی"
+            data-bs-toggle="modal"
+            data-bs-target="#archiveModal{{ listing.id }}">
+        <i class="bi bi-archive"></i>
+    </button>
+
+{% elif listing.status == 'archived' %}
+
+    <form method="post"
+          action="{% url 'restore_archived_listing' listing.id %}"
+          class="d-inline"
+          onsubmit="return confirm('آیا از بازگردانی این آگهی مطمئن هستید؟');">
+
+        {% csrf_token %}
+
+        <button type="submit"
+                class="btn btn-sm btn-outline-secondary"
+                title="بازگردانی از بایگانی">
+            <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
+
+    </form>
+
+{% endif %}
 
     {% if listing.status == 'published' %}
 
@@ -306,22 +337,22 @@
         data-bs-target="#unpublishModal{{ listing.id }}">
     <i class="bi bi-eye-slash"></i>
 </button>
-        {% elif listing.status == 'unpublished' %}
-
-    <form method="post"
-          action="{% url 'publish_listing' listing.id %}"
-          class="d-inline"
-          onsubmit="return confirm('آیا از انتشار مجدد این آگهی مطمئن هستید؟');">
-
-        {% csrf_token %}
-
-        <button type="submit"
-                class="btn btn-sm btn-outline-success"
-                title="انتشار مجدد">
-            <i class="bi bi-arrow-repeat"></i>
-        </button>
-
-    </form>
+{#        {% elif listing.status == 'unpublished' %}#}
+{##}
+{#    <form method="post"#}
+{#          action="{% url 'publish_listing' listing.id %}"#}
+{#          class="d-inline"#}
+{#          onsubmit="return confirm('آیا از انتشار مجدد این آگهی مطمئن هستید؟');">#}
+{##}
+{#        {% csrf_token %}#}
+{##}
+{#        <button type="submit"#}
+{#                class="btn btn-sm btn-outline-success"#}
+{#                title="انتشار مجدد">#}
+{#            <i class="bi bi-arrow-repeat"></i>#}
+{#        </button>#}
+{##}
+{#    </form>#}
 
     {% elif listing.status == 'pending' %}
 
@@ -352,6 +383,66 @@
                     </tbody>
 
                 </table>
+            
+            {% for listing in listings %}
+    {% if listing.status == 'published' %}
+        <div class="modal fade"
+             id="archiveModal{{ listing.id }}"
+             tabindex="-1"
+             aria-hidden="true">
+
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+
+                    <form method="post"
+                          action="{% url 'archive_listing' listing.id %}">
+
+                        {% csrf_token %}
+
+                        <div class="modal-header">
+                            <h5 class="modal-title">بایگانی آگهی</h5>
+                            <button type="button"
+                                    class="btn-close ms-0"
+                                    data-bs-dismiss="modal"></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <p>
+                                آیا از بایگانی آگهی
+                                <strong>{{ listing.title }}</strong>
+                                مطمئن هستید؟
+                            </p>
+
+                            <label class="form-label">دلیل بایگانی</label>
+                            <textarea name="reason"
+                                      class="form-control"
+                                      rows="3"
+                                      required
+                                      placeholder="دلیل بایگانی را وارد کنید..."></textarea>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-light"
+                                    data-bs-dismiss="modal">
+                                انصراف
+                            </button>
+
+                            <button type="submit"
+                                    class="btn btn-secondary">
+                                تأیید بایگانی
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endfor %}
+            
+            
+            
 {% for listing in listings %}
     {% if listing.status == 'published' %}
 
