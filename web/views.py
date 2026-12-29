@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST, require_GET
 
-from apps.categories.models import Category
+from apps.categories.models import Category, CategoryAttribute
 from apps.chat.models import Conversation, Message
 from apps.favorites.models import Favorite, ListingNote
 from apps.listings.models import Listing, ListingImage, ListingAttributeValue, RecentListingView, ListingEditHistory, \
@@ -669,6 +669,7 @@ def select_city(request):
     return redirect('/')
 
 
+@login_required
 def category_detail(request, slug):
     category = get_object_or_404(
         Category,
@@ -745,6 +746,53 @@ def category_detail(request, slug):
         'category_detail.html',
         context
     )
+
+
+def get_attribute_display_value(attribute, value):
+    """
+    تولید مقدار نمایشی ویژگی بر اساس نوع آن
+    """
+
+    if hasattr(value, 'isoformat'):
+        value = value.isoformat()
+
+    elif isinstance(value, Decimal):
+        value = str(value)
+
+    if attribute.field_type == 'select':
+
+        option = attribute.options.filter(
+            value=str(value)
+        ).first()
+
+        return option.label if option else value
+
+    elif attribute.field_type == 'multiselect':
+
+        if isinstance(value, list):
+
+            labels = []
+
+            for selected_value in value:
+                option = attribute.options.filter(
+                    value=str(selected_value)
+                ).first()
+
+                labels.append(
+                    option.label if option else str(selected_value)
+                )
+
+            return '، '.join(labels)
+
+    elif attribute.field_type == 'boolean':
+
+        if value is True or str(value).lower() in ['true', '1']:
+            return 'بله'
+
+        elif value is False or str(value).lower() in ['false', '0']:
+            return 'خیر'
+
+    return value
 
 
 @login_required
@@ -842,11 +890,14 @@ def create_listing(request):
                         listing_image.save()
 
                     # ذخیره ویژگی‌های اختصاصی دسته‌بندی
-                    attribute_values = (
-                        attributes_form.get_attribute_values()
-                    )
+                    # ذخیره ویژگی‌های اختصاصی دسته‌بندی
+                    attribute_values = attributes_form.get_attribute_values()
 
                     for attribute_id, value in attribute_values.items():
+
+                        attribute = CategoryAttribute.objects.get(
+                            pk=attribute_id
+                        )
 
                         if hasattr(value, 'isoformat'):
                             value = value.isoformat()
@@ -854,10 +905,16 @@ def create_listing(request):
                         elif isinstance(value, Decimal):
                             value = str(value)
 
+                        display_value = get_attribute_display_value(
+                            attribute,
+                            value
+                        )
+
                         attribute_value = ListingAttributeValue(
                             listing=listing,
-                            attribute_id=attribute_id,
-                            value=value
+                            attribute=attribute,
+                            value=value,
+                            display_value=display_value
                         )
 
                         attribute_value.full_clean()
@@ -913,9 +970,9 @@ def create_listing(request):
         context
     )
 
+
 @login_required
 def edit_listing(request, pk):
-
     # فقط آگهی‌های متعلق به کاربر و دارای وضعیت مجاز
     listing = get_object_or_404(
         Listing.objects.prefetch_related(
@@ -1000,7 +1057,7 @@ def edit_listing(request, pk):
         print('IMAGES TO REMOVE:', images_to_remove.count())
 
         remaining_count = (
-            listing.images.count() - images_to_remove.count()
+                listing.images.count() - images_to_remove.count()
         )
 
         if remaining_count + len(new_images) > 8:
@@ -1011,11 +1068,11 @@ def edit_listing(request, pk):
             location_valid = False
 
         if (
-            category_valid
-            and details_valid
-            and location_valid
-            and review_valid
-            and attributes_valid
+                category_valid
+                and details_valid
+                and location_valid
+                and review_valid
+                and attributes_valid
         ):
 
             try:
@@ -1175,13 +1232,16 @@ def edit_listing(request, pk):
                         listing_image.save()
 
                     # جایگزینی ویژگی‌های قبلی با مقادیر جدید
+                    # جایگزینی ویژگی‌های قبلی با مقادیر جدید
                     listing.attribute_values.all().delete()
 
-                    attribute_values = (
-                        attributes_form.get_attribute_values()
-                    )
+                    attribute_values = attributes_form.get_attribute_values()
 
                     for attribute_id, value in attribute_values.items():
+
+                        attribute = CategoryAttribute.objects.get(
+                            pk=attribute_id
+                        )
 
                         if hasattr(value, 'isoformat'):
                             value = value.isoformat()
@@ -1189,10 +1249,16 @@ def edit_listing(request, pk):
                         elif isinstance(value, Decimal):
                             value = str(value)
 
+                        display_value = get_attribute_display_value(
+                            attribute,
+                            value
+                        )
+
                         attribute_value = ListingAttributeValue(
                             listing=listing,
-                            attribute_id=attribute_id,
-                            value=value
+                            attribute=attribute,
+                            value=value,
+                            display_value=display_value
                         )
 
                         attribute_value.full_clean()
@@ -1284,6 +1350,7 @@ def edit_listing(request, pk):
         'create_listing.html',
         context
     )
+
 
 @require_GET
 def listing_attributes(request):
@@ -1472,6 +1539,7 @@ def my_listings(request):
 
     return render(request, 'my_listings.html', context)
 
+
 @login_required
 @require_POST
 def archive_listing(request, pk):
@@ -1498,6 +1566,7 @@ def archive_listing(request, pk):
     messages.success(request, 'آگهی با موفقیت بایگانی شد.')
 
     return redirect('my_listings')
+
 
 @login_required
 @require_POST
@@ -1528,6 +1597,7 @@ def restore_listing(request, pk):
     )
 
     return redirect('my_listings')
+
 
 @login_required
 @require_POST

@@ -294,7 +294,7 @@
 
                                 <td>
                                     {% if log.admin %}
-                                        {{ log.admin.get_full_name|default:log.admin.phone_number }}
+                                        {{ log.admin.get_full_name|default:log.admin.phone_number|to_persian_number }}
                                     {% else %}
                                         <span class="text-muted">مدیر حذف‌شده</span>
                                     {% endif %}
@@ -383,7 +383,7 @@
                             <tr>
                                 <td>
                                     {% if history.changed_by %}
-                                        {{ history.changed_by.get_full_name|default:history.changed_by.phone_number }}
+                                        {{ history.changed_by.get_full_name|default:history.changed_by.phone_number|to_persian_number }}
                                     {% else %}
                                         کاربر حذف‌شده
                                     {% endif %}

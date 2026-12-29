@@ -1,0 +1,734 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+مدیریت ویژگی‌های دسته‌بندی
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- عنوان صفحه -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h4 class="fw-bold mb-1">
+                مدیریت ویژگی‌ها
+            </h4>
+
+            <small class="text-muted">
+                دسته‌بندی:
+                <span class="fw-bold text-primary">
+                    {{ category.name }}
+                </span>
+            </small>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'admin_categories' %}"
+               class="btn btn-light">
+                <i class="bi bi-arrow-right me-1"></i>
+                بازگشت به دسته‌بندی‌ها
+            </a>
+
+            <button type="button"
+                    class="btn btn-primary"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addAttributeModal">
+                <i class="bi bi-plus-lg me-1"></i>
+                افزودن ویژگی
+            </button>
+        </div>
+
+    </div>
+
+    <!-- آمار -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <small class="text-muted">کل ویژگی‌ها</small>
+                    <h3 class="fw-bold mb-0">
+                        {{ total_attributes }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <small class="text-success">ویژگی‌های فعال</small>
+                    <h3 class="fw-bold mb-0">
+                        {{ active_attributes }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <small class="text-danger">ویژگی‌های غیرفعال</small>
+                    <h3 class="fw-bold mb-0">
+                        {{ inactive_attributes }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- جدول ویژگی‌ها -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h6 class="fw-bold mb-0">
+                فهرست ویژگی‌های {{ category.name }}
+            </h6>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>ردیف</th>
+                            <th>عنوان ویژگی</th>
+                            <th>نوع فیلد</th>
+                            <th>واحد</th>
+                            <th>الزامی</th>
+                            <th>وضعیت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for attribute in attributes %}
+
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                <div class="fw-bold">
+                                    {{ attribute.name }}
+                                </div>
+
+                                <small class="text-muted">
+                                    {{ attribute.key }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {{ attribute.get_field_type_display }}
+                            </td>
+
+                            <td>
+                                {{ attribute.unit|default:"-" }}
+                            </td>
+
+                            <td>
+                                {% if attribute.is_required %}
+                                    <span class="badge bg-warning text-dark">
+                                        بله
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark">
+                                        خیر
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if attribute.is_active %}
+                                    <span class="badge bg-success">
+                                        فعال
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        غیرفعال
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary edit-attribute-btn"
+                                        data-id="{{ attribute.id }}"
+                                        data-edit-url="{% url 'edit_category_attribute' category.id attribute.id %}"
+                                        data-name="{{ attribute.name }}"
+                                        data-key="{{ attribute.key }}"
+                                        data-type="{{ attribute.field_type }}"
+                                        data-unit="{{ attribute.unit }}"
+                                        data-help-text="{{ attribute.help_text }}"
+                                        data-sort-order="{{ attribute.sort_order }}"
+                                        data-required="{{ attribute.is_required|yesno:'true,false' }}"
+                                        data-filterable="{{ attribute.is_filterable|yesno:'true,false' }}"
+                                        data-searchable="{{ attribute.is_searchable|yesno:'true,false' }}"
+                                        data-active="{{ attribute.is_active|yesno:'true,false' }}">
+                                    <i class="bi bi-pencil"></i>
+                                    ویرایش
+                                </button>
+                            <form method="post"
+      action="{% url 'delete_category_attribute' category.id attribute.id %}"
+      class="d-inline"
+      onsubmit="return confirm('آیا از حذف این ویژگی و تمام گزینه‌های وابسته به آن مطمئن هستید؟');">
+
+    {% csrf_token %}
+
+    <button type="submit"
+            class="btn btn-sm btn-outline-danger">
+        <i class="bi bi-trash"></i>
+        حذف
+    </button>
+
+</form>
+
+{% if attribute.field_type == 'select' or attribute.field_type == 'multiselect' %}
+
+    <button type="button"
+            class="btn btn-sm btn-outline-secondary"
+            data-bs-toggle="modal"
+            data-bs-target="#optionsModal{{ attribute.id }}">
+        <i class="bi bi-list-ul"></i>
+        گزینه‌ها
+    </button>
+
+{% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="7"
+                                class="text-center py-5">
+
+                                <i class="bi bi-card-list fs-1 text-muted"></i>
+
+                                <p class="text-muted mt-2 mb-0">
+                                    هنوز ویژگی‌ای برای این دسته‌بندی تعریف نشده است.
+                                </p>
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- مودال افزودن ویژگی -->
+<div class="modal fade"
+     id="addAttributeModal"
+     tabindex="-1">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+
+        <div class="modal-content">
+
+          <form method="post"
+      action="{% url 'add_category_attribute' category.id %}">
+                {% csrf_token %}
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title fw-bold">
+                        افزودن ویژگی جدید
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="alert alert-info">
+                        این ویژگی برای دسته‌بندی
+                        <strong>{{ category.name }}</strong>
+                        ثبت خواهد شد.
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                عنوان ویژگی
+                            </label>
+
+                            <input type="text"
+                                   name="name"
+                                   class="form-control"
+                                   placeholder="مثلاً سال ساخت"
+                                   required>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                شناسه ویژگی (Key)
+                            </label>
+
+                            <input type="text"
+                                   name="key"
+                                   class="form-control"
+                                   dir="ltr"
+                                   placeholder="manufacture_year"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                نوع فیلد
+                            </label>
+
+                            <select name="field_type"
+                                    class="form-select"
+                                    required>
+
+                               {% for value, label in attribute_model.FieldType.choices %}
+                                    <option value="{{ value }}">
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                واحد اندازه‌گیری
+                            </label>
+
+                            <input type="text"
+                                   name="unit"
+                                   class="form-control"
+                                   placeholder="مثلاً کیلومتر">
+
+                        </div>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            راهنمای فیلد
+                        </label>
+
+                        <input type="text"
+                               name="help_text"
+                               class="form-control"
+                               placeholder="توضیحات کوتاه برای کاربر">
+
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                ترتیب نمایش
+                            </label>
+
+                            <input type="number"
+                                   name="sort_order"
+                                   class="form-control"
+                                   value="0"
+                                   min="0">
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+
+                        <div class="col-md-3 mb-2">
+                            <div class="form-check">
+                                <input type="checkbox"
+                                       name="is_required"
+                                       class="form-check-input"
+                                       id="attributeRequired">
+
+                                <label class="form-check-label"
+                                       for="attributeRequired">
+                                    الزامی
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 mb-2">
+                            <div class="form-check">
+                                <input type="checkbox"
+                                       name="is_filterable"
+                                       class="form-check-input"
+                                       id="attributeFilterable">
+
+                                <label class="form-check-label"
+                                       for="attributeFilterable">
+                                    قابل فیلتر
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 mb-2">
+                            <div class="form-check">
+                                <input type="checkbox"
+                                       name="is_searchable"
+                                       class="form-check-input"
+                                       id="attributeSearchable">
+
+                                <label class="form-check-label"
+                                       for="attributeSearchable">
+                                    قابل جستجو
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 mb-2">
+                            <div class="form-check">
+                                <input type="checkbox"
+                                       name="is_active"
+                                       class="form-check-input"
+                                       id="attributeActive"
+                                       checked>
+
+                                <label class="form-check-label"
+                                       for="attributeActive">
+                                    فعال
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-light"
+                            data-bs-dismiss="modal">
+                        انصراف
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        ثبت ویژگی
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- مودال ویرایش ویژگی -->
+<div class="modal fade" id="editAttributeModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">ویرایش ویژگی</h5>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <form method="post" id="editAttributeForm">
+                {% csrf_token %}
+
+                <div class="modal-body">
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">نام ویژگی</label>
+                            <input type="text" name="name"
+                                   id="editAttributeName"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">کلید انگلیسی</label>
+                            <input type="text" name="key"
+                                   id="editAttributeKey"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">نوع فیلد</label>
+                            <select name="field_type"
+                                    id="editAttributeType"
+                                    class="form-select" required>
+                                {% for value, label in attribute_model.FieldType.choices %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">واحد</label>
+                            <input type="text" name="unit"
+                                   id="editAttributeUnit"
+                                   class="form-control">
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label">توضیحات راهنما</label>
+                            <textarea name="help_text"
+                                      id="editAttributeHelpText"
+                                      class="form-control"
+                                      rows="2"></textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">ترتیب نمایش</label>
+                            <input type="number" name="sort_order"
+                                   id="editAttributeSortOrder"
+                                   class="form-control"
+                                   min="0" value="0">
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-check mt-4">
+                                <input type="checkbox" name="is_required"
+                                       id="editAttributeRequired"
+                                       class="form-check-input">
+                                <label class="form-check-label"
+                                       for="editAttributeRequired">
+                                    اجباری باشد
+                                </label>
+                            </div>
+
+                            <div class="form-check mt-2">
+                                <input type="checkbox" name="is_filterable"
+                                       id="editAttributeFilterable"
+                                       class="form-check-input">
+                                <label class="form-check-label"
+                                       for="editAttributeFilterable">
+                                    قابل فیلتر باشد
+                                </label>
+                            </div>
+
+                            <div class="form-check mt-2">
+                                <input type="checkbox" name="is_searchable"
+                                       id="editAttributeSearchable"
+                                       class="form-check-input">
+                                <label class="form-check-label"
+                                       for="editAttributeSearchable">
+                                    قابل جستجو باشد
+                                </label>
+                            </div>
+
+                            <div class="form-check mt-2">
+                                <input type="checkbox" name="is_active"
+                                       id="editAttributeActive"
+                                       class="form-check-input">
+                                <label class="form-check-label"
+                                       for="editAttributeActive">
+                                    فعال باشد
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        انصراف
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        ذخیره تغییرات
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+    
+    <!-- مودال مدیریت گزینه‌های ویژگی‌ها -->
+{% for attribute in attributes %}
+
+    {% if attribute.field_type == 'select' or attribute.field_type == 'multiselect' %}
+
+        <div class="modal fade"
+             id="optionsModal{{ attribute.id }}"
+             tabindex="-1">
+
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            مدیریت گزینه‌های {{ attribute.name }}
+                        </h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+
+                        <h6 class="mb-3">گزینه‌های ثبت‌شده</h6>
+
+                        {% for option in attribute.options.all %}
+
+    <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-2">
+
+        <div>
+            <strong>{{ option.label }}</strong>
+
+            <small class="text-muted ms-2">
+                ({{ option.value }})
+            </small>
+
+            <span class="badge bg-secondary ms-2">
+                {{ option.sort_order }}
+            </span>
+
+            {% if option.is_active %}
+                <span class="badge bg-success ms-2">
+                    فعال
+                </span>
+            {% else %}
+                <span class="badge bg-secondary ms-2">
+                    غیرفعال
+                </span>
+            {% endif %}
+        </div>
+
+        <form method="post"
+              action="{% url 'delete_category_attribute_option' category.id attribute.id option.id %}"
+              onsubmit="return confirm('آیا از تغییر وضعیت این گزینه مطمئن هستید؟');">
+
+            {% csrf_token %}
+
+            {% if option.is_active %}
+                <button type="submit"
+                        class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-eye-slash"></i>
+                    غیرفعال کردن
+                </button>
+            {% else %}
+                <button type="submit"
+                        class="btn btn-sm btn-outline-success">
+                    <i class="bi bi-eye"></i>
+                    فعال کردن
+                </button>
+            {% endif %}
+
+        </form>
+
+    </div>
+
+{% empty %}
+
+    <div class="alert alert-light text-center">
+        هنوز گزینه‌ای برای این ویژگی ثبت نشده است.
+    </div>
+
+{% endfor %}
+                        <hr>
+
+                        <h6 class="mb-3">افزودن گزینه جدید</h6>
+
+                        <form method="post"
+                              action="{% url 'add_category_attribute_option' category.id attribute.id %}">
+
+                            {% csrf_token %}
+
+                            <div class="row g-2">
+
+                                <div class="col-md-4">
+                                    <label class="form-label">عنوان گزینه</label>
+                                    <input type="text"
+                                           name="label"
+                                           class="form-control"
+                                           placeholder="مثلاً سفید"
+                                           required>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">مقدار انگلیسی</label>
+                                    <input type="text"
+                                           name="value"
+                                           class="form-control"
+                                           placeholder="مثلاً white"
+                                           required>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <label class="form-label">ترتیب</label>
+                                    <input type="number"
+                                           name="sort_order"
+                                           class="form-control"
+                                           value="0"
+                                           min="0">
+                                </div>
+
+                                <div class="col-md-2 d-flex align-items-end">
+                                    <button type="submit"
+                                            class="btn btn-primary w-100">
+                                        افزودن
+                                    </button>
+                                </div>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+                            بستن
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    {% endif %}
+
+{% endfor %}
+{% endblock %}

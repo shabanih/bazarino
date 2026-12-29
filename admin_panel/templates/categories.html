@@ -1,0 +1,505 @@
+
+{% extends 'base.html' %}
+{% load poll_extras %}
+{% block title %}
+مدیریت دسته‌بندی‌ها
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- عنوان صفحه -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">مدیریت دسته‌بندی‌ها</h4>
+            <small class="text-muted">
+                مدیریت دسته‌بندی‌های اصلی و زیرمجموعه‌ها
+            </small>
+        </div>
+        <button class="btn btn-primary"
+        data-bs-toggle="modal"
+        data-bs-target="#addCategoryModal">
+    <i class="bi bi-plus-lg me-1"></i>
+    افزودن دسته‌بندی
+</button>
+    </div>
+
+    <!-- آمار دسته‌بندی‌ها -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <small class="text-muted">کل دسته‌بندی‌ها</small>
+                    <h3 class="fw-bold mb-0">{{ total_categories|to_persian_number }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <small class="text-success">دسته‌بندی‌های فعال</small>
+                    <h3 class="fw-bold mb-0">{{ active_categories|to_persian_number }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <small class="text-danger">دسته‌بندی‌های غیرفعال</small>
+                    <h3 class="fw-bold mb-0">{{ inactive_categories|to_persian_number }}</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- جدول دسته‌بندی‌ها -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h6 class="fw-bold mb-0">فهرست دسته‌بندی‌ها</h6>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>ردیف</th>
+                            <th>نام دسته‌بندی</th>
+                            <th>دسته‌بندی والد</th>
+                            <th>ترتیب نمایش</th>
+                            <th>وضعیت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+
+                  
+
+<tbody>
+
+{% for category in categories %}
+
+    <!-- سطح اول -->
+    <tr class="table-primary">
+        <td>{{ forloop.counter }}</td>
+
+        <td class="fw-bold">
+            <i class="bi bi-folder-fill me-1"></i>
+            {{ category.name }}
+        </td>
+
+        <td>دسته‌بندی اصلی</td>
+        <td>{{ category.sort_order }}</td>
+
+        <td>
+            {% if category.is_active %}
+                <span class="badge bg-success">فعال</span>
+            {% else %}
+                <span class="badge bg-secondary">غیرفعال</span>
+            {% endif %}
+        </td>
+
+        <td>
+            <button type="button"
+                    class="btn btn-sm btn-outline-primary edit-category-btn"
+                    data-id="{{ category.id }}"
+                    data-url="{% url 'edit_category' category.id %}"
+                    data-name="{{ category.name }}"
+                    data-slug="{{ category.slug }}"
+                    data-parent="{{ category.parent_id|default:'' }}"
+                    data-description="{{ category.description }}"
+                    data-icon="{{ category.icon }}"
+                    data-sort="{{ category.sort_order }}"
+                    data-bs-toggle="modal"
+                    data-bs-target="#editCategoryModal">
+                <i class="bi bi-pencil"></i>
+                ویرایش
+            </button>
+
+            <form method="post"
+                  action="{% url 'toggle_category_status' category.id %}"
+                  class="d-inline">
+                {% csrf_token %}
+                <button type="submit"
+                        class="btn btn-sm {% if category.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                    {% if category.is_active %}
+                        غیرفعال کردن
+                    {% else %}
+                        فعال کردن
+                    {% endif %}
+                </button>
+            </form>
+
+            <form method="post"
+                  action="{% url 'delete_category' category.id %}"
+                  class="d-inline"
+                  onsubmit="return confirm('آیا از حذف این دسته‌بندی مطمئن هستید؟');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash"></i>
+                    حذف
+                </button>
+            </form>
+        </td>
+    </tr>
+
+    {% for child in category.children.all %}
+
+        <!-- سطح دوم -->
+        <tr>
+            <td></td>
+
+            <td class="ps-4">
+                <i class="bi bi-folder me-1 text-primary"></i>
+                {{ child.name }}
+            </td>
+
+            <td>{{ category.name }}</td>
+            <td>{{ child.sort_order }}</td>
+
+            <td>
+                {% if child.is_active %}
+                    <span class="badge bg-success">فعال</span>
+                {% else %}
+                    <span class="badge bg-secondary">غیرفعال</span>
+                {% endif %}
+            </td>
+
+            <td>
+                            <a href="{% url 'admin_category_attributes' child.id %}"
+   class="btn btn-sm btn-outline-info">
+    <i class="bi bi-card-list"></i>
+    افزودن ویژگی‌ها
+</a>
+       
+                <button type="button"
+                        class="btn btn-sm btn-outline-primary edit-category-btn"
+                        data-id="{{ child.id }}"
+                        data-url="{% url 'edit_category' child.id %}"
+                        data-name="{{ child.name }}"
+                        data-slug="{{ child.slug }}"
+                        data-parent="{{ child.parent_id|default:'' }}"
+                        data-description="{{ child.description }}"
+                        data-icon="{{ child.icon }}"
+                        data-sort="{{ child.sort_order }}"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editCategoryModal">
+                    <i class="bi bi-pencil"></i>
+                    ویرایش
+                </button>
+
+                <form method="post"
+                      action="{% url 'toggle_category_status' child.id %}"
+                      class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="btn btn-sm {% if child.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                        {% if child.is_active %}
+                            غیرفعال کردن
+                        {% else %}
+                            فعال کردن
+                        {% endif %}
+                    </button>
+                </form>
+
+                <form method="post"
+                      action="{% url 'delete_category' child.id %}"
+                      class="d-inline"
+                      onsubmit="return confirm('آیا از حذف این دسته‌بندی مطمئن هستید؟');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-trash"></i>
+                        حذف
+                    </button>
+                </form>
+            </td>
+        </tr>
+
+        {% for grandchild in child.children.all %}
+
+            <!-- سطح سوم -->
+            <tr>
+                <td></td>
+
+                <td class="ps-5">
+                    <i class="bi bi-file-earmark me-1 text-muted"></i>
+                    {{ grandchild.name }}
+                </td>
+
+                <td>{{ child.name }}</td>
+                <td>{{ grandchild.sort_order }}</td>
+
+                <td>
+                    {% if grandchild.is_active %}
+                        <span class="badge bg-success">فعال</span>
+                    {% else %}
+                        <span class="badge bg-secondary">غیرفعال</span>
+                    {% endif %}
+                </td>
+
+                <td>
+             <button type="button"
+                            class="btn btn-sm btn-outline-primary edit-category-btn"
+                            data-id="{{ grandchild.id }}"
+                            data-url="{% url 'edit_category' grandchild.id %}"
+                            data-name="{{ grandchild.name }}"
+                            data-slug="{{ grandchild.slug }}"
+                            data-parent="{{ grandchild.parent_id|default:'' }}"
+                            data-description="{{ grandchild.description }}"
+                            data-icon="{{ grandchild.icon }}"
+                            data-sort="{{ grandchild.sort_order }}"
+                            data-bs-toggle="modal"
+                            data-bs-target="#editCategoryModal">
+                        <i class="bi bi-pencil"></i>
+                        ویرایش
+                    </button>
+
+                    <form method="post"
+                          action="{% url 'toggle_category_status' grandchild.id %}"
+                          class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="btn btn-sm {% if grandchild.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                            {% if grandchild.is_active %}
+                                غیرفعال کردن
+                            {% else %}
+                                فعال کردن
+                            {% endif %}
+                        </button>
+                    </form>
+
+                    <form method="post"
+                          action="{% url 'delete_category' grandchild.id %}"
+                          class="d-inline"
+                          onsubmit="return confirm('آیا از حذف این دسته‌بندی مطمئن هستید؟');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-trash"></i>
+                            حذف
+                        </button>
+                    </form>
+                </td>
+            </tr>
+
+        {% endfor %}
+
+    {% endfor %}
+
+{% empty %}
+
+    <tr>
+        <td colspan="6" class="text-center py-4">
+            دسته‌بندی‌ای ثبت نشده است.
+        </td>
+    </tr>
+
+{% endfor %}
+
+</tbody>
+
+
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal افزودن دسته‌بندی -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+
+            <form method="post" action="{% url 'add_category' %}">
+                {% csrf_token %}
+
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        افزودن دسته‌بندی جدید
+                    </h5>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="form-label">نام دسته‌بندی</label>
+                        <input type="text" name="name"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">شناسه URL (Slug)</label>
+                        <input type="text" name="slug"
+                               class="form-control" required
+                               dir="ltr">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">دسته‌بندی والد</label>
+                        <select name="parent" class="form-select">
+                            <option value="">دسته‌بندی اصلی</option>
+
+                            {% for item in all_categories %}
+                                {% if not item.parent or not item.parent.parent %}
+                                    <option value="{{ item.id }}">
+                                        {% if item.parent %}
+                                            {{ item.parent.name }} ←
+                                        {% endif %}
+                                        {{ item.name }}
+                                    </option>
+                                {% endif %}
+                            {% endfor %}
+
+                        </select>
+                        <small class="text-muted">
+                            برای ایجاد دسته‌بندی اصلی، این گزینه را خالی بگذارید.
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">توضیحات</label>
+                        <textarea name="description"
+                                  class="form-control"
+                                  rows="3"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">نام آیکون</label>
+                            <input type="text" name="icon"
+                                   class="form-control"
+                                   dir="ltr"
+                                   placeholder="bi bi-car-front">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">ترتیب نمایش</label>
+                            <input type="number" name="sort_order"
+                                   class="form-control"
+                                   value="0" min="0">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light"
+                            data-bs-dismiss="modal">
+                        انصراف
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        ثبت دسته‌بندی
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editCategoryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+
+            <form method="post" id="editCategoryForm">
+                {% csrf_token %}
+
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        ویرایش دسته‌بندی
+                    </h5>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="form-label">نام دسته‌بندی</label>
+                        <input type="text" name="name"
+                               id="editCategoryName"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">شناسه URL</label>
+                        <input type="text" name="slug"
+                               id="editCategorySlug"
+                               class="form-control" dir="ltr" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">دسته‌بندی والد</label>
+                        <select name="parent" id="editCategoryParent"
+                                class="form-select">
+                            <option value="">دسته‌بندی اصلی</option>
+                            {% for item in all_categories %}
+                                <option value="{{ item.id }}">
+                                    {{ item.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">توضیحات</label>
+                        <textarea name="description"
+                                  id="editCategoryDescription"
+                                  class="form-control"
+                                  rows="3"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">نام آیکون</label>
+                            <input type="text" name="icon"
+                                   id="editCategoryIcon"
+                                   class="form-control" dir="ltr">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">ترتیب نمایش</label>
+                            <input type="number" name="sort_order"
+                                   id="editCategorySort"
+                                   class="form-control" min="0">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light"
+                            data-bs-dismiss="modal">
+                        انصراف
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        ذخیره تغییرات
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+{#<script>#}
+{##}
+{#</script>#}
+
+{% endblock %}

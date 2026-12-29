@@ -4000,8 +4000,8 @@ button {
 .category-item {
     width: 100%;
     background: #fff;
-    padding: 10px;
-    border: 1px solid #eee;
+    padding: 4px;
+    /*border: 1px solid #eee;*/
     border-radius: 8px;
     text-align: right;
     display: flex;

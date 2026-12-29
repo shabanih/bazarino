@@ -294,7 +294,7 @@ class DynamicListingAttributesForm(forms.Form):
 
                 choices += [
                     (option.value, option.label)
-                    for option in attribute.options.all()
+                    for option in attribute.options.filter(is_active=True)
                 ]
 
                 field = forms.ChoiceField(
@@ -309,7 +309,7 @@ class DynamicListingAttributesForm(forms.Form):
 
                 choices = [
                     (option.value, option.label)
-                    for option in attribute.options.all()
+                    for option in attribute.options.filter(is_active=True)
                 ]
 
                 field = forms.MultipleChoiceField(

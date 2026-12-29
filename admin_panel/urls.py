@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import views, cat_views, attribute_views
 
 urlpatterns = [
     path('', views.admin_dashboard, name='dashboard'),
@@ -49,6 +49,62 @@ urlpatterns = [
         'listings/<int:listing_id>/restore/',
         views.restore_archived_listing,
         name='restore_archived_listing'
+    ),
+    # مدیریت دسته‌بندی‌ها
+    path(
+        'categories/',
+        cat_views.admin_categories,
+        name='admin_categories'
+    ),
+    path(
+        'categories/add/',
+        cat_views.add_category,
+        name='add_category'
+    ),
+    path(
+        'categories/<int:category_id>/edit/',
+        cat_views.edit_category,
+        name='edit_category'
+    ),
+    path(
+        'categories/<int:category_id>/toggle-status/',
+        cat_views.toggle_category_status,
+        name='toggle_category_status'
+    ),
+    path(
+        'categories/<int:category_id>/delete/',
+        cat_views.delete_category,
+        name='delete_category'
+    ),
+    path(
+        'categories/<int:category_id>/attributes/',
+        attribute_views.admin_category_attributes,
+        name='admin_category_attributes'
+    ),
+    path(
+        'categories/<int:category_id>/attributes/add/',
+        attribute_views.add_category_attribute,
+        name='add_category_attribute'
+    ),
+    path(
+        'categories/<int:category_id>/attributes/<int:attribute_id>/edit/',
+        attribute_views.edit_category_attribute,
+        name='edit_category_attribute'
+    ),
+    path(
+        'categories/<int:category_id>/attributes/<int:attribute_id>/options/add/',
+        attribute_views.add_category_attribute_option,
+        name='add_category_attribute_option'
+    ),
+    path(
+        'categories/<int:category_id>/attributes/<int:attribute_id>/options/<int:option_id>/delete/',
+        attribute_views.delete_category_attribute_option,
+        name='delete_category_attribute_option'
+    ),
+    path(
+        'categories/<int:category_id>/attributes/<int:attribute_id>/delete/',
+        attribute_views.delete_category_attribute,
+        name='delete_category_attribute'
     ),
 
 ]

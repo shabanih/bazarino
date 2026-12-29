@@ -270,6 +270,11 @@ class ListingAttributeValue(models.Model):
     value = models.JSONField(
         verbose_name='مقدار ویژگی'
     )
+    display_value = models.JSONField(
+        null=True,
+        blank=True,
+        verbose_name='مقدار نمایشی در زمان ثبت'
+    )
 
     class Meta:
         verbose_name = 'مقدار ویژگی آگهی'

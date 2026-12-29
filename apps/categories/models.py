@@ -179,6 +179,10 @@ class CategoryAttributeOption(models.Model):
         default=0,
         verbose_name='ترتیب نمایش'
     )
+    is_active = models.BooleanField(
+        default=True,
+        verbose_name='فعال'
+    )
 
     class Meta:
         verbose_name = 'گزینه ویژگی'

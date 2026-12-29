@@ -186,6 +186,7 @@
     <hr>
 <div class="listing-specs-grid mb-4">
 {% if is_vehicle %}
+
     <!-- مدل -->
     <div class="listing-spec-card">
         <div class="spec-icon">
@@ -196,7 +197,7 @@
             <strong>
                 {% for item in listing.attribute_values.all %}
                     {% if item.attribute.key == 'model' %}
-                        {{ item.value }}
+                        {{ item.display_value|default:item.value }}
                     {% endif %}
                 {% endfor %}
             </strong>
@@ -213,7 +214,7 @@
             <strong>
                 {% for item in listing.attribute_values.all %}
                     {% if item.attribute.key == 'mileage' %}
-                        {{ item.value|to_persian_number }} کیلومتر
+                        {{ item.display_value|default:item.value|to_persian_number }} کیلومتر
                     {% endif %}
                 {% endfor %}
             </strong>
@@ -228,18 +229,15 @@
         <div class="spec-info">
             <span>رنگ</span>
             <strong>
-             {% for item in listing.attribute_values.all %}
-    {% if item.attribute.key == 'color' %}
-        {% for option in item.attribute.options.all %}
-            {% if option.value == item.value %}
-                {{ option.label }}
-            {% endif %}
-        {% endfor %}
-    {% endif %}
-{% endfor %}
+                {% for item in listing.attribute_values.all %}
+                    {% if item.attribute.key == 'color' %}
+                        {{ item.display_value|default:item.value }}
+                    {% endif %}
+                {% endfor %}
             </strong>
         </div>
     </div>
+
 {% endif %}
 </div>
 
@@ -258,9 +256,7 @@
                     {{ item.attribute.name }}
                 </span>
 
-                <strong>
-                    {{ item.value }}
-                </strong>
+           <strong>{{ item.display_value|default:item.value }}</strong>
             </div>
 
         {% endif %}

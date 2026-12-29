@@ -34,6 +34,45 @@ a {
     min-height: 100vh;
 }
 
+
+/* =========================================
+   دکمه‌های عمومی
+========================================= */
+
+.btn-primary,
+.btn-market {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.btn-primary:hover,
+.btn-market:hover {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+}
+
+.btn-outline-primary {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+}
+
+.btn:focus,
+.form-control:focus {
+    box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.13);
+}
+
+
+
 /* Sidebar */
 
 .admin-sidebar {
