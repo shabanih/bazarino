@@ -14,6 +14,11 @@ urlpatterns = [
     path('category/<str:slug>/', views.category_detail, name='category_detail'),
 
     path('select-city/', views.select_city, name='select_city'),
+    path(
+        'api/reverse-geocode/',
+        views.reverse_geocode,
+        name='reverse_geocode'
+    ),
 
     path('listing/create/', views.create_listing, name='create_listing'),
     path('my-listings/', views.my_listings, name='my_listings'),
@@ -123,4 +128,16 @@ urlpatterns = [
         views.restore_listing,
         name='restore_listing'
     ),
+    path(
+        'listing/<int:listing_id>/promotion/',
+        views.listing_promotion_page,
+        name='listing_promotion_page'
+    ),
+
+    path(
+        'listing/<int:listing_id>/promotion/submit/',
+        views.create_listing_promotion,
+        name='create_listing_promotion'
+    ),
+
 ]

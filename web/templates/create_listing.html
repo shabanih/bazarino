@@ -32,15 +32,32 @@
         {% csrf_token %}
 
         <!-- فیلدهای مخفی دسته‌بندی و موقعیت -->
-        <div class="hidden-fields">
+{#        <div class="hidden-fields">#}
+{##}
+{#            {{ category_form.category }}#}
+{##}
+{#            {{ location_form.province }}#}
+{#            {{ location_form.city }}#}
+{#            {{ location_form.neighborhood }}#}
+{##}
+{#        </div>#}
+    <div class="hidden-fields">
 
-            {{ category_form.category }}
+    {{ category_form.category }}
 
-            {{ location_form.province }}
-            {{ location_form.city }}
-            {{ location_form.neighborhood }}
+    {{ location_form.province }}
+    {{ location_form.city }}
+    {{ location_form.neighborhood }}
 
-        </div>
+    <input type="hidden"
+           name="latitude"
+           id="listingLatitude">
+
+    <input type="hidden"
+           name="longitude"
+           id="listingLongitude">
+
+</div>
 
         <!-- نوع آگهی، دسته‌بندی و موقعیت -->
         <div class="listing-panel mb-3">
@@ -474,7 +491,7 @@
             <div class="modal-header">
 
                 <h5 class="modal-title">
-                    انتخاب موقعیت مکانی
+                   مکان آگهی
                 </h5>
 
                 <button type="button"
@@ -487,81 +504,68 @@
 
             <div class="modal-body">
 
-                <div class="mb-3">
+<div class="location-search-box map-search-box">
 
-                    <label class="form-label">
-                        استان
-                    </label>
+    <div class="input-group">
 
-                    <select id="modalProvince" class="form-select">
+        <input type="text"
+               id="locationSearchInput"
+               class="form-control"
+               placeholder="جستجوی شهر، محله یا خیابان..."
+               autocomplete="off">
+    </div>
 
-                        <option value="">
-                            انتخاب استان
-                        </option>
+    <div id="locationSearchResults"
+         class="location-search-results">
+    </div>
 
-                        {% for province in location_form.province.field.queryset %}
-                            <option value="{{ province.id }}">
-                                {{ province.name }}
-                            </option>
-                        {% endfor %}
+</div>
 
-                    </select>
+<div id="listingLocationMapWrapper">
 
-                </div>
+    <div id="listingLocationMap"
+         data-api-key="{{ NESHAN_WEB_KEY }}"
+         style="width: 100%; height: 125%; border-radius: 10px;">
+    </div>
 
-                <div class="mb-3">
+    <!-- نشانگر ثابت مرکز نقشه -->
+<div id="mapCenterMarker" class="custom-map-marker">
+    <div class="marker-pin">
+        <div class="marker-center"></div>
+    </div>
+    <div class="marker-shadow"></div>
+</div>
+    <div class="custom-map-zoom">
 
-                    <label class="form-label">
-                        شهر
-                    </label>
+    <button type="button" id="zoomIn" title="بزرگ‌نمایی">
+        +
+    </button>
 
-                    <select id="modalCity"
-                            class="form-select"
-                            disabled>
+    <button type="button" id="zoomOut" title="کوچک‌نمایی">
+        −
+    </button>
 
-                        <option value="">
-                            ابتدا استان را انتخاب کنید
-                        </option>
+</div>
 
-                    </select>
+</div>
 
-                </div>
+</div>
 
-                <div class="mb-3">
+        <div class="modal-footer justify-content-end gap-2">
 
-                    <label class="form-label">
-                        محله
-                    </label>
+    <button type="button"
+            class="btn btn-outline-secondary p-2"
+            data-bs-dismiss="modal">
+        انصراف
+    </button>
 
-                    <select id="modalNeighborhood"
-                            class="form-select"
-                            disabled>
+    <button type="button"
+            class="btn btn-primary p-2"
+            id="confirmLocation">
+        تأیید موقعیت
+    </button>
 
-                        <option value="">
-                            انتخاب محله (اختیاری)
-                        </option>
-
-                    </select>
-
-                </div>
-
-                <div class="text-danger small"
-                     id="locationModalError">
-                </div>
-
-            </div>
-
-            <div class="modal-footer">
-
-                <button type="button"
-                        class="btn btn-primary w-100"
-                        id="confirmLocation">
-
-                    تأیید موقعیت
-
-                </button>
-
-            </div>
+</div>
 
         </div>
 
@@ -577,5 +581,10 @@
 
 
 
+<link rel="stylesheet"
+      href="https://unpkg.com/@neshan-maps-platform/maplibre-sdk@6.16.0/dist/neshan-maplibre-sdk.css">
 
+<script src="https://unpkg.com/@neshan-maps-platform/maplibre-sdk@6.16.0/dist/neshan-maplibre-sdk.umd.js"></script>
+    <script src="{% static 'home/js/custom.js' %}"></script>
+    <script src="{% static 'home/js/selectCategory.js' %}"></script>
 {% endblock %}

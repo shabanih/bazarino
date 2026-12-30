@@ -530,7 +530,7 @@ function closeGallery() {
     document.body.style.overflow = '';
 }
 
-document.addEventListener('keydown', function(event) {
+document.addEventListener('keydown', function (event) {
 
     const lightbox = document.getElementById('galleryLightbox');
 
@@ -577,23 +577,23 @@ document.getElementById('favoriteBtn')?.addEventListener('click', function () {
             'X-Requested-With': 'XMLHttpRequest'
         }
     })
-    .then(response => {
-        if (response.status === 401 || response.redirected) {
-            window.location.href = '/accounts/login/';
-            return null;
-        }
-        return response.json();
-    })
-    .then(data => {
-        if (!data || !data.success) return;
+        .then(response => {
+            if (response.status === 401 || response.redirected) {
+                window.location.href = '/accounts/login/';
+                return null;
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (!data || !data.success) return;
 
-        button.classList.toggle('active', data.is_favorite);
+            button.classList.toggle('active', data.is_favorite);
 
-        button.querySelector('i').className = data.is_favorite
-            ? 'bi bi-bookmark-fill'
-            : 'bi bi-bookmark';
-    })
-    .catch(error => console.error('Favorite error:', error));
+            button.querySelector('i').className = data.is_favorite
+                ? 'bi bi-bookmark-fill'
+                : 'bi bi-bookmark';
+        })
+        .catch(error => console.error('Favorite error:', error));
 
 });
 
@@ -654,3 +654,379 @@ if (chatFile && fileNameBox) {
     });
 
 }
+
+// ----------------------
+
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    let locationMap = null;
+
+    const locationModal = document.getElementById('locationModal');
+    const mapContainer = document.getElementById('listingLocationMap');
+    const coordinatesText = document.getElementById('selectedMapCoordinates');
+
+    const latitudeInput = document.getElementById('listingLatitude');
+    const longitudeInput = document.getElementById('listingLongitude');
+
+    const provinceInput = document.getElementById('id_province');
+    const cityInput = document.getElementById('id_city');
+    const neighborhoodInput = document.getElementById('id_neighborhood');
+
+    const confirmButton = document.getElementById('confirmLocation');
+    const selectedLocation = document.getElementById('selectedLocation');
+    const locationError = document.getElementById('locationModalError');
+
+    if (!locationModal || !mapContainer) return;
+
+
+    // یکسان‌سازی نام استان، شهر و محله
+    function normalize(value) {
+        return (value || '')
+            .trim()
+            .replace(/^استان\s+/, '')
+            .replace(/\s+/g, ' ')
+            .replace(/ي/g, 'ی')
+            .replace(/ك/g, 'ک');
+    }
+
+
+    // انتخاب گزینه از Select
+    function findOption(selectElement, text) {
+
+        if (!selectElement || !text) return null;
+
+        const target = normalize(text);
+
+        return Array.from(selectElement.options).find(option => {
+            return normalize(option.textContent) === target;
+        }) || null;
+    }
+
+
+    // انتخاب استان و شهر
+
+
+async function setLocationByNeshan(data) {
+
+    const normalize = value => (value || '')
+        .trim()
+        .replace(/^استان\s+/, '')
+        .replace(/\s+/g, ' ')
+        .replace(/ي/g, 'ی')
+        .replace(/ك/g, 'ک');
+
+    // خواندن اطلاعات JSON
+    const cities = JSON.parse(
+        document.getElementById('cities-data').textContent
+    );
+
+    const neighborhoods = JSON.parse(
+        document.getElementById('neighborhoods-data').textContent
+    );
+
+    // پیدا کردن استان از Select اصلی
+    const provinceOption = Array.from(provinceInput.options).find(
+        option => normalize(option.textContent) === normalize(data.state)
+    );
+
+    if (!provinceOption) {
+        throw new Error('استان پیدا نشد: ' + data.state);
+    }
+
+    const provinceId = provinceOption.value;
+
+    // پیدا کردن شهر در JSON
+    const cityItem = cities.find(item =>
+        String(item.province_id) === String(provinceId) &&
+        normalize(item.name) === normalize(data.city)
+    );
+
+    if (!cityItem) {
+        throw new Error('شهر در اطلاعات JSON پیدا نشد: ' + data.city);
+    }
+
+    // پیدا کردن محله
+    const neighborhoodItem = neighborhoods.find(item =>
+        String(item.city_id) === String(cityItem.id) &&
+        normalize(item.name) === normalize(data.neighbourhood)
+    );
+
+    // ثبت استان
+    provinceInput.value = provinceId;
+
+    // ساخت گزینه شهر در Select اصلی
+    cityInput.innerHTML = '';
+
+    const cityOption = document.createElement('option');
+    cityOption.value = cityItem.id;
+    cityOption.textContent = cityItem.name;
+
+    cityInput.appendChild(cityOption);
+    cityInput.value = cityItem.id;
+
+    // ساخت گزینه محله در Select اصلی
+    neighborhoodInput.innerHTML = '';
+
+    if (neighborhoodItem) {
+
+        const neighborhoodOption = document.createElement('option');
+
+        neighborhoodOption.value = neighborhoodItem.id;
+        neighborhoodOption.textContent = neighborhoodItem.name;
+
+        neighborhoodInput.appendChild(neighborhoodOption);
+
+        neighborhoodInput.value = neighborhoodItem.id;
+
+    } else {
+        neighborhoodInput.value = '';
+    }
+
+    // اعلام تغییر مقادیر
+    provinceInput.dispatchEvent(
+        new Event('change', { bubbles: true })
+    );
+
+    cityInput.dispatchEvent(
+        new Event('change', { bubbles: true })
+    );
+
+    neighborhoodInput.dispatchEvent(
+        new Event('change', { bubbles: true })
+    );
+}
+
+
+
+
+    // باز شدن مدال نقشه
+    locationModal.addEventListener('shown.bs.modal', function () {
+
+        if (!locationMap) {
+
+            const neshanApiKey = mapContainer.dataset.apiKey;
+
+            if (!neshanApiKey) {
+                console.error('Neshan API Key is missing.');
+                return;
+            }
+
+            let initialCenter = [51.391228, 35.700790];
+
+            if (longitudeInput?.value && latitudeInput?.value) {
+                initialCenter = [
+                    parseFloat(longitudeInput.value),
+                    parseFloat(latitudeInput.value)
+                ];
+            }
+
+            locationMap = new maplibregl.Map({
+                container: 'listingLocationMap',
+                style: 'https://static.neshan.org/sdk/maplibre/styles/light.json',
+                center: initialCenter,
+                zoom: 13,
+                apiKey: neshanApiKey
+            });
+
+            locationMap.on('load', updateCoordinates);
+
+            locationMap.on('moveend', updateCoordinates);
+        }
+
+        requestAnimationFrame(function () {
+
+            if (locationMap) {
+                locationMap.resize();
+                updateCoordinates();
+            }
+
+        });
+
+    });
+
+
+    // نمایش مختصات مرکز نقشه
+    function updateCoordinates() {
+
+        if (!locationMap || !coordinatesText) return;
+
+        const center = locationMap.getCenter();
+
+        coordinatesText.textContent =
+            'عرض جغرافیایی: ' + center.lat.toFixed(6) +
+            ' | طول جغرافیایی: ' + center.lng.toFixed(6);
+    }
+
+
+    // تأیید موقعیت
+    if (confirmButton) {
+
+        confirmButton.addEventListener('click', async function () {
+
+            if (!locationMap) return;
+
+            const center = locationMap.getCenter();
+
+            const latitude = center.lat.toFixed(6);
+            const longitude = center.lng.toFixed(6);
+
+            try {
+
+                confirmButton.disabled = true;
+                confirmButton.textContent = 'در حال دریافت آدرس...';
+
+                if (locationError) {
+                    locationError.textContent = '';
+                }
+
+                // درخواست Reverse Geocoding
+                const params = new URLSearchParams({
+                    lat: latitude,
+                    lng: longitude
+                });
+
+                const response = await fetch(
+                    `/api/reverse-geocode/?${params.toString()}`
+                );
+
+                const data = await response.json();
+                console.log('Neighborhood from Neshan:', data.neighbourhood);
+
+                if (!response.ok || data.status !== 'OK') {
+                    throw new Error(
+                        data.message || 'دریافت آدرس ناموفق بود.'
+                    );
+                }
+
+
+                // انتخاب استان و شهر
+                await setLocationByNeshan(data);
+
+
+                // ذخیره مختصات
+                latitudeInput.value = latitude;
+                longitudeInput.value = longitude;
+
+
+                // نمایش آدرس
+                if (selectedLocation) {
+
+                const addressParts = [
+                    (data.state || '').replace(/^استان\s*/, ''),
+                    data.city,
+                    data.route_name
+                ].filter(Boolean);
+
+                selectedLocation.textContent =
+                    addressParts.join('، ') || 'موقعیت انتخاب شد';
+                }
+
+                console.log('Neshan response:', data);
+                // بستن مدال
+                const modalInstance =
+                    bootstrap.Modal.getInstance(locationModal);
+
+                if (modalInstance) {
+                    modalInstance.hide();
+                }
+
+            } catch (error) {
+
+                console.error('Reverse Geocoding Error:', error);
+
+                if (locationError) {
+                    locationError.textContent =
+                        error.message || 'خطا در دریافت آدرس';
+                }
+
+            } finally {
+
+                confirmButton.disabled = false;
+                confirmButton.textContent = 'تأیید موقعیت';
+
+            }
+
+        });
+
+    }
+
+
+    // دکمه‌های زوم
+    document.getElementById('zoomIn')?.addEventListener('click', function () {
+
+        if (locationMap) {
+            locationMap.zoomIn();
+        }
+
+    });
+
+    document.getElementById('zoomOut')?.addEventListener('click', function () {
+
+        if (locationMap) {
+            locationMap.zoomOut();
+        }
+
+    });
+
+});
+
+
+// دکمه بزرگ‌نمایی
+document.getElementById('zoomIn')?.addEventListener('click', function () {
+    if (locationMap) {
+        locationMap.zoomIn();
+    }
+});
+
+// دکمه کوچک‌نمایی
+document.getElementById('zoomOut')?.addEventListener('click', function () {
+    if (locationMap) {
+        locationMap.zoomOut();
+    }
+});
+
+// =====================================
+// نقشه موقعیت آگهی در صفحه جزئیات
+// =====================================
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const mapContainer = document.getElementById('listingDetailMap');
+
+    if (!mapContainer) return;
+
+    const latitude = parseFloat(mapContainer.dataset.latitude);
+    const longitude = parseFloat(mapContainer.dataset.longitude);
+    const neshanApiKey = mapContainer.dataset.apiKey;
+
+    if (
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) ||
+        !neshanApiKey
+    ) {
+        console.error('Listing map coordinates or API key are missing.');
+        return;
+    }
+
+    const listingMap = new maplibregl.Map({
+        container: 'listingDetailMap',
+        style: 'https://static.neshan.org/sdk/maplibre/styles/light.json',
+        center: [longitude, latitude],
+        zoom: 15,
+        apiKey: neshanApiKey
+    });
+
+
+    new maplibregl.Marker({
+        color: '#ED1C24'
+    })
+        .setLngLat([longitude, latitude])
+        .addTo(listingMap);
+
+    listingMap.addControl(
+        new maplibregl.NavigationControl(),
+        'top-left'
+    );
+
+});

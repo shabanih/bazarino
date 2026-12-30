@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views, cat_views, attribute_views
+from . import views, cat_views, attribute_views, location_views
 
 urlpatterns = [
     path('', views.admin_dashboard, name='dashboard'),
@@ -105,6 +105,79 @@ urlpatterns = [
         'categories/<int:category_id>/attributes/<int:attribute_id>/delete/',
         attribute_views.delete_category_attribute,
         name='delete_category_attribute'
+    ),
+
+    # مدیریت موقعیت‌ها - استان‌ها
+    path(
+        'locations/provinces/',
+        location_views.admin_provinces,
+        name='admin_provinces'
+    ),
+    path(
+        'locations/provinces/add/',
+        location_views.add_province,
+        name='add_province'
+    ),
+    path(
+        'locations/provinces/<int:province_id>/toggle-status/',
+        location_views.toggle_province_status,
+        name='toggle_province_status'
+    ),
+
+    # مدیریت شهرهای هر استان
+    path(
+        'locations/provinces/<int:province_id>/cities/',
+        location_views.admin_cities,
+        name='admin_cities'
+    ),
+    path(
+        'locations/provinces/<int:province_id>/cities/add/',
+        location_views.add_city,
+        name='add_city'
+    ),
+    path(
+        'locations/cities/<int:city_id>/toggle-status/',
+        location_views.toggle_city_status,
+        name='toggle_city_status'
+    ),
+    # مدیریت محله‌ها
+    path(
+        'locations/cities/<int:city_id>/neighborhoods/',
+        location_views.admin_neighborhoods,
+        name='admin_neighborhoods'
+    ),
+    path(
+        'locations/cities/<int:city_id>/neighborhoods/add/',
+        location_views.add_neighborhood,
+        name='add_neighborhood'
+    ),
+    path(
+        'locations/neighborhoods/<int:neighborhood_id>/toggle-status/',
+        location_views.toggle_neighborhood_status,
+        name='toggle_neighborhood_status'
+    ),
+    path(
+        'locations/neighborhoods/<int:neighborhood_id>/edit/',
+        location_views.edit_neighborhood,
+        name='edit_neighborhood'
+    ),
+    path(
+        'locations/neighborhoods/<int:neighborhood_id>/delete/',
+        location_views.delete_neighborhood,
+        name='delete_neighborhood'
+    ),
+    # ویرایش استان
+    path(
+        'locations/provinces/<int:province_id>/edit/',
+        location_views.edit_province,
+        name='edit_province'
+    ),
+
+    # ویرایش شهر
+    path(
+        'locations/cities/<int:city_id>/edit/',
+        location_views.edit_city,
+        name='edit_city'
     ),
 
 ]

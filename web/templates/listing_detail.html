@@ -454,7 +454,17 @@
         {% endif %}
 
     </div>
+{% if listing.latitude and listing.longitude %}
+    <div class="listing-detail-panel listing-map-card mt-4">
+        <h5 class="mb-3">موقعیت آگهی روی نقشه</h5>
 
+        <div id="listingDetailMap"
+             data-latitude="{{ listing.latitude }}"
+             data-longitude="{{ listing.longitude }}"
+             data-api-key="{{ neshan_web_key }}">
+        </div>
+    </div>
+{% endif %}
 
     <!-- گزارش تخلف -->
 {#    {% if not request.user.is_authenticated or request.user.id != listing.seller_id %}#}
@@ -474,7 +484,7 @@
                     <span>گزارش تخلف در آگهی</span>
                     <br>
                     <span>
-                        شناسه آگهی: {{ listing.id|to_persian_number }}
+                        شناسه آگهی: {{ listing.display_code|to_persian_number }}
                     </span>
                 </div>
 
@@ -574,7 +584,7 @@
         <div class="modal-content">
 
             <div class="modal-header border-0 pb-0 d-flex justify-content-between">
-                <h5 class="modal-title fw-bold" id="reportListingModalLabel">
+                <h5 class="modal-title fw-bold">
                     گزارش آگهی
                 </h5>
 
@@ -603,7 +613,7 @@
 
                             <div class="report-header-id">
                                 شناسه آگهی:
-                                <strong>{{ listing.id|to_persian_number }}</strong>
+                                <strong>{{ listing.display_code|to_persian_number }}</strong>
                             </div>
                         </div>
 
@@ -679,4 +689,8 @@
 </div>
 
     </div>
+
+    <link rel="stylesheet" href="https://unpkg.com/@neshan-maps-platform/maplibre-sdk@6.16.0/dist/neshan-maplibre-sdk.css">
+
+<script src="https://unpkg.com/@neshan-maps-platform/maplibre-sdk@6.16.0/dist/neshan-maplibre-sdk.umd.js"></script>
 {% endblock %}

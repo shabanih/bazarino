@@ -1,7 +1,8 @@
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
-
+import requests
 import jdatetime
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -18,7 +19,7 @@ from apps.categories.models import Category, CategoryAttribute
 from apps.chat.models import Conversation, Message
 from apps.favorites.models import Favorite, ListingNote
 from apps.listings.models import Listing, ListingImage, ListingAttributeValue, RecentListingView, ListingEditHistory, \
-    ListingStatusHistory
+    ListingStatusHistory, ListingPromotion, ListingPromotionPrice
 from apps.locations.models import Neighborhood, City, Province
 from apps.reports.models import Report
 from web.forms import ListingCategoryForm, ListingDetailsForm, ListingLocationImageForm, ListingReviewForm, \
@@ -562,6 +563,86 @@ def home(request):
     return render(request, 'home.html', context)
 
 
+
+@login_required
+@require_POST
+def create_listing_promotion(request, listing_id):
+
+    listing = get_object_or_404(
+        Listing,
+        pk=listing_id,
+        seller=request.user,
+        status=Listing.Status.PUBLISHED
+    )
+
+    promotion_type = request.POST.get('promotion_type', '').strip()
+
+    try:
+        duration_days = int(request.POST.get('duration_days', 0))
+    except (TypeError, ValueError):
+        messages.error(request, 'تعداد روز انتخاب‌شده معتبر نیست.')
+        return redirect('my_listings')
+
+    if promotion_type not in [
+        ListingPromotion.PromotionType.FEATURED,
+        ListingPromotion.PromotionType.PINNED,
+    ]:
+        messages.error(request, 'نوع ارتقای انتخاب‌شده معتبر نیست.')
+        return redirect('my_listings')
+
+    if not 1 <= duration_days <= 30:
+        messages.error(request, 'مدت ارتقا باید بین ۱ تا ۳۰ روز باشد.')
+        return redirect('my_listings')
+
+    promotion_price = get_object_or_404(
+        ListingPromotionPrice,
+        promotion_type=promotion_type,
+        is_active=True
+    )
+
+    amount = promotion_price.daily_price * duration_days
+
+    promotion = ListingPromotion.objects.create(
+        listing=listing,
+        promotion_type=promotion_type,
+        duration_days=duration_days,
+        amount=amount,
+        payment_status=ListingPromotion.PaymentStatus.PENDING,
+    )
+
+    messages.success(
+        request,
+        f'سفارش ارتقای آگهی ثبت شد. مبلغ قابل پرداخت: {amount:,} تومان'
+    )
+
+    return redirect('my_listings')
+
+
+
+@login_required
+def listing_promotion_page(request, listing_id):
+
+    listing = get_object_or_404(
+        Listing,
+        pk=listing_id,
+        seller=request.user,
+        status=Listing.Status.PUBLISHED
+    )
+
+    promotion_prices = ListingPromotionPrice.objects.filter(
+        is_active=True
+    )
+
+    return render(
+        request,
+        'listing_promotion.html',
+        {
+            'listing': listing,
+            'promotion_prices': promotion_prices,
+        }
+    )
+
+
 @require_POST
 def select_city(request):
     all_iran = request.POST.get('all_iran_selected') == '1'
@@ -873,6 +954,8 @@ def create_listing(request):
                         province=location['province'],
                         city=location['city'],
                         neighborhood=location['neighborhood'],
+                        latitude=request.POST.get('latitude') or None,
+                        longitude=request.POST.get('longitude') or None,
                         status=Listing.Status.PENDING,
                     )
 
@@ -889,7 +972,6 @@ def create_listing(request):
                         listing_image.full_clean()
                         listing_image.save()
 
-                    # ذخیره ویژگی‌های اختصاصی دسته‌بندی
                     # ذخیره ویژگی‌های اختصاصی دسته‌بندی
                     attribute_values = attributes_form.get_attribute_values()
 
@@ -932,13 +1014,20 @@ def create_listing(request):
                     request,
                     'اطلاعات واردشده معتبر نیست. لطفاً موارد را بررسی کنید.'
                 )
-
+    latitude = request.POST.get('latitude', '')
+    longitude = request.POST.get('longitude', '')
+    selected_location = request.POST.get('selected_location', '')
     context = {
+        'NESHAN_WEB_KEY': settings.NESHAN_WEB_KEY,
         'category_form': category_form,
         'details_form': details_form,
         'location_form': location_form,
         'review_form': review_form,
         'attributes_form': attributes_form,
+
+        'latitude': latitude,
+        'longitude': longitude,
+        'selected_location': selected_location,
 
         'categories': list(
             Category.objects.filter(is_active=True).values(
@@ -1350,7 +1439,38 @@ def edit_listing(request, pk):
         'create_listing.html',
         context
     )
+@require_GET
+def reverse_geocode(request):
+    lat = request.GET.get('lat')
+    lng = request.GET.get('lng')
 
+    if not lat or not lng:
+        return JsonResponse({
+            'status': 'ERROR',
+            'message': 'مختصات ارسال نشده است.'
+        }, status=400)
+
+    try:
+        response = requests.get(
+            'https://api.neshan.org/v5/reverse',
+            params={
+                'lat': lat,
+                'lng': lng,
+            },
+            headers={
+                'Api-Key': settings.NESHAN_SERVICE_KEY
+            },
+            timeout=10
+        )
+
+        response.raise_for_status()
+        return JsonResponse(response.json())
+
+    except requests.RequestException:
+        return JsonResponse({
+            'status': 'ERROR',
+            'message': 'ارتباط با سرویس نشان برقرار نشد.'
+        }, status=502)
 
 @require_GET
 def listing_attributes(request):
@@ -1484,6 +1604,7 @@ def listing_detail(request, pk):
         category_breadcrumb.insert(0, current_category)
         current_category = current_category.parent
 
+    print('LISTING DISPLAY CODE:', listing.display_code)
     return render(request, 'listing_detail.html', {
         'listing': listing,
         'similar_listings': similar_listings,
@@ -1492,6 +1613,7 @@ def listing_detail(request, pk):
         'is_vehicle': is_vehicle,
         'category_breadcrumb': category_breadcrumb,
         'report_reasons': Report.REASON_CHOICES,
+        'neshan_web_key': settings.NESHAN_WEB_KEY,
     })
 
 

@@ -1,0 +1,279 @@
+
+{% extends 'base.html' %}
+{% load poll_extras %}
+
+{% block title %}
+مدیریت محله‌های {{ city.name }}
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="mb-1">مدیریت محله‌های {{ city.name }}</h4>
+            <small class="text-muted">
+                استان {{ city.province.name }}
+            </small>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'admin_cities' city.province.id %}"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-right"></i>
+                بازگشت به شهرها
+            </a>
+
+            <button class="btn btn-primary"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addNeighborhoodModal">
+                <i class="bi bi-plus-lg"></i>
+                افزودن محله
+            </button>
+        </div>
+    </div>
+
+    <!-- آمار -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted">کل محله‌ها</div>
+                    <h4>{{ total_count|to_persian_number }}</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted">محله‌های فعال</div>
+                    <h4 class="text-success">
+                        {{ active_count|to_persian_number }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted">محله‌های غیرفعال</div>
+                    <h4 class="text-danger">
+                        {{ inactive_count|to_persian_number }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- جدول محله‌ها -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>نام محله</th>
+                            <th>وضعیت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for neighborhood in neighborhoods %}
+
+                        <tr>
+                            <td>{{ forloop.counter|to_persian_number }}</td>
+
+                            <td>
+                                {{ neighborhood.name }}
+                            </td>
+
+                            <td>
+                                {% if neighborhood.is_active %}
+                                    <span class="badge bg-success">
+                                        فعال
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        غیرفعال
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                           <td>
+    <div class="d-flex gap-1">
+
+        <!-- ویرایش -->
+        <button type="button"
+                class="btn btn-sm btn-outline-primary"
+                data-bs-toggle="modal"
+                data-bs-target="#editNeighborhood{{ neighborhood.id }}">
+            <i class="bi bi-pencil"></i>
+            ویرایش
+        </button>
+
+        <!-- حذف -->
+        <form method="post"
+              action="{% url 'delete_neighborhood' neighborhood.id %}"
+              onsubmit="return confirm('آیا از حذف این محله مطمئن هستید؟');">
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-trash"></i>
+                حذف
+            </button>
+        </form>
+
+        <!-- فعال و غیرفعال -->
+        <form method="post"
+              action="{% url 'toggle_neighborhood_status' neighborhood.id %}">
+            {% csrf_token %}
+
+            {% if neighborhood.is_active %}
+                <button type="submit"
+                        class="btn btn-sm btn-outline-warning">
+                    غیرفعال‌سازی
+                </button>
+            {% else %}
+                <button type="submit"
+                        class="btn btn-sm btn-outline-success">
+                    فعال‌سازی
+                </button>
+            {% endif %}
+        </form>
+
+    </div>
+</td>
+                        </tr>
+<!-- مودال ویرایش محله -->
+<div class="modal fade"
+     id="editNeighborhood{{ neighborhood.id }}"
+     tabindex="-1">
+
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <form method="post"
+                  action="{% url 'edit_neighborhood' neighborhood.id %}">
+
+                {% csrf_token %}
+
+                <div class="modal-header">
+                    <h5 class="modal-title">ویرایش محله</h5>
+
+                    <button type="button"
+                            class="btn-close ms-0"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <label class="form-label">نام محله</label>
+
+                    <input type="text"
+                           name="name"
+                           class="form-control"
+                           value="{{ neighborhood.name }}"
+                           required>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        انصراف
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        ذخیره تغییرات
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                هنوز محله‌ای برای این شهر ثبت نشده است.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- مودال افزودن محله -->
+<div class="modal fade" id="addNeighborhoodModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <form method="post"
+                  action="{% url 'add_neighborhood' city.id %}">
+
+                {% csrf_token %}
+
+                <div class="modal-header">
+                    <h5 class="modal-title">افزودن محله جدید</h5>
+                    <button type="button"
+                            class="btn-close ms-0"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="form-label">نام محله</label>
+                        <input type="text"
+                               name="name"
+                               class="form-control"
+                               placeholder="نام محله را وارد کنید"
+                               required>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        انصراف
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        ثبت محله
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

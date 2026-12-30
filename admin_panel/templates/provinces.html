@@ -1,0 +1,278 @@
+
+{% extends 'base.html' %}
+{% load poll_extras %}
+
+{% block title %}
+مدیریت استان‌ها
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">مدیریت استان‌ها</h4>
+            <small class="text-muted">
+                مدیریت استان‌های کشور
+            </small>
+        </div>
+
+        <button class="btn btn-primary"
+                data-bs-toggle="modal"
+                data-bs-target="#addProvinceModal">
+            <i class="bi bi-plus-lg me-1"></i>
+            افزودن استان
+        </button>
+    </div>
+
+    <!-- آمار استان‌ها -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <small class="text-muted">کل استان‌ها</small>
+                    <h3 class="fw-bold mb-0">
+                        {{ total_count|to_persian_number }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <small class="text-success">استان‌های فعال</small>
+                    <h3 class="fw-bold mb-0">
+                        {{ active_count|to_persian_number }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <small class="text-danger">استان‌های غیرفعال</small>
+                    <h3 class="fw-bold mb-0">
+                        {{ inactive_count|to_persian_number }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- جدول استان‌ها -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h6 class="fw-bold mb-0">فهرست استان‌ها</h6>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>ردیف</th>
+                            <th>نام استان</th>
+                            <th>تعداد شهرها</th>
+                            <th>وضعیت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for province in provinces %}
+
+                        <tr>
+                            <td>
+                                {{ forloop.counter|to_persian_number }}
+                            </td>
+
+                            <td class="fw-bold">
+                                <i class="bi bi-geo-alt-fill text-primary me-1"></i>
+                                {{ province.name }}
+                            </td>
+
+                            <td>
+                                {{ province.cities.count|to_persian_number }}
+                            </td>
+
+                            <td>
+                                {% if province.is_active %}
+                                    <span class="badge bg-success">فعال</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">غیرفعال</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                                        <button type="button"
+        class="btn btn-sm btn-outline-primary"
+        data-bs-toggle="modal"
+        data-bs-target="#editProvince{{ province.id }}">
+    <i class="bi bi-pencil"></i>
+    ویرایش
+</button>
+                            <a href="{% url 'admin_cities' province.id %}"
+   class="btn btn-sm btn-outline-primary">
+    <i class="bi bi-buildings"></i>
+    مدیریت شهرها
+</a>
+
+                                <form method="post"
+                                      action="{% url 'toggle_province_status' province.id %}"
+                                      class="d-inline">
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="btn btn-sm {% if province.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+
+                                        {% if province.is_active %}
+                                            غیرفعال کردن
+                                        {% else %}
+                                            فعال کردن
+                                        {% endif %}
+
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+<!-- مودال ویرایش استان -->
+<div class="modal fade"
+     id="editProvince{{ province.id }}"
+     tabindex="-1">
+
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <form method="post"
+                  action="{% url 'edit_province' province.id %}">
+
+                {% csrf_token %}
+
+                <div class="modal-header">
+                    <h5 class="modal-title">ویرایش استان</h5>
+                    <button type="button"
+                            class="btn-close ms-0"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <label class="form-label">نام استان</label>
+
+                    <input type="text"
+                           name="name"
+                           class="form-control"
+                           value="{{ province.name }}"
+                           required>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        انصراف
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        ذخیره تغییرات
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="5" class="text-center py-4">
+                                استانی ثبت نشده است.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal افزودن استان -->
+<div class="modal fade" id="addProvinceModal" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form method="post" action="{% url 'add_province' %}">
+
+                {% csrf_token %}
+
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        افزودن استان جدید
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            نام استان
+                        </label>
+
+                        <input type="text"
+                               name="name"
+                               class="form-control"
+                               required
+                               maxlength="100">
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-light"
+                            data-bs-dismiss="modal">
+                        انصراف
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        ثبت استان
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

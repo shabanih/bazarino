@@ -1,0 +1,317 @@
+
+{% extends 'base.html' %}
+{% load poll_extras %}
+
+{% block title %}
+مدیریت شهرهای {{ province.name }}
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- عنوان صفحه -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h4 class="fw-bold mb-1">
+                مدیریت شهرهای {{ province.name }}
+            </h4>
+
+            <small class="text-muted">
+                فهرست شهرهای استان {{ province.name }}
+            </small>
+        </div>
+
+        <div class="d-flex gap-2">
+
+            <a href="{% url 'admin_provinces' %}"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-right me-1"></i>
+                بازگشت به استان‌ها
+            </a>
+
+            <button class="btn btn-primary"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addCityModal">
+                <i class="bi bi-plus-lg me-1"></i>
+                افزودن شهر
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- آمار شهرها -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <small class="text-muted">کل شهرها</small>
+                    <h3 class="fw-bold mb-0">
+                        {{ total_count|to_persian_number }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <small class="text-success">شهرهای فعال</small>
+                    <h3 class="fw-bold mb-0">
+                        {{ active_count|to_persian_number }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <small class="text-danger">شهرهای غیرفعال</small>
+                    <h3 class="fw-bold mb-0">
+                        {{ inactive_count|to_persian_number }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- جدول شهرها -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h6 class="fw-bold mb-0">
+                فهرست شهرهای {{ province.name }}
+            </h6>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>ردیف</th>
+                            <th>نام شهر</th>
+                            <th>تعداد محله‌ها</th>
+                            <th>وضعیت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for city in cities %}
+
+                        <tr>
+
+                            <td>
+                                {{ forloop.counter|to_persian_number }}
+                            </td>
+
+                            <td class="fw-bold">
+                                <i class="bi bi-buildings text-primary me-1"></i>
+                                {{ city.name }}
+                            </td>
+
+                            <td>
+                                {{ city.neighborhoods.count|to_persian_number }}
+                            </td>
+
+                            <td>
+                                {% if city.is_active %}
+                                    <span class="badge bg-success">فعال</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">غیرفعال</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                            <button type="button"
+        class="btn btn-sm btn-outline-primary"
+        data-bs-toggle="modal"
+        data-bs-target="#editCity{{ city.id }}">
+    <i class="bi bi-pencil"></i>
+    ویرایش
+</button>
+
+                                <a href="{% url 'admin_neighborhoods' city.id %}"
+                                   class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-geo"></i>
+                                    مدیریت محله‌ها
+                                </a>
+
+                                <form method="post"
+                                      action="{% url 'toggle_city_status' city.id %}"
+                                      class="d-inline">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="btn btn-sm {% if city.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+
+                                        {% if city.is_active %}
+                                            غیرفعال کردن
+                                        {% else %}
+                                            فعال کردن
+                                        {% endif %}
+
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+<!-- مودال ویرایش شهر -->
+<div class="modal fade"
+     id="editCity{{ city.id }}"
+     tabindex="-1">
+
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <form method="post"
+                  action="{% url 'edit_city' city.id %}">
+
+                {% csrf_token %}
+
+                <div class="modal-header">
+                    <h5 class="modal-title">ویرایش شهر</h5>
+
+                    <button type="button"
+                            class="btn-close ms-0"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <label class="form-label">نام شهر</label>
+
+                    <input type="text"
+                           name="name"
+                           class="form-control"
+                           value="{{ city.name }}"
+                           required>
+
+                    <small class="text-muted">
+                        استان: {{ city.province.name }}
+                    </small>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        انصراف
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        ذخیره تغییرات
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="5" class="text-center py-4">
+                                شهری برای این استان ثبت نشده است.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Modal افزودن شهر -->
+<div class="modal fade" id="addCityModal" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form method="post"
+                  action="{% url 'add_city' province.id %}">
+
+                {% csrf_token %}
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title fw-bold">
+                        افزودن شهر به استان {{ province.name }}
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            نام شهر
+                        </label>
+
+                        <input type="text"
+                               name="name"
+                               class="form-control"
+                               required
+                               maxlength="100">
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-light"
+                            data-bs-dismiss="modal">
+                        انصراف
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        ثبت شهر
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

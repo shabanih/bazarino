@@ -188,6 +188,15 @@
             </button>
         </form>
     {% endif %}
+   {% if listing.status == 'published' %}
+<a href="{% url 'listing_promotion_page' listing.id %}"
+   class="btn btn-sm btn-warning py-1 px-2">
+
+    <i class="bi bi-stars"></i>
+    ارتقای آگهی
+
+</a>
+   {% endif %}
 
     {% if listing.status == 'archived' %}
         <form method="post"

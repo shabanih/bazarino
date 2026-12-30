@@ -1,4 +1,3 @@
-
 from django.conf import settings
 from django.db import models
 from django.core.exceptions import ValidationError
@@ -6,7 +5,6 @@ from django.utils import timezone
 
 
 class Listing(models.Model):
-
     class Condition(models.TextChoices):
         NEW = 'new', 'نو'
         USED = 'used', 'کارکرده'
@@ -109,6 +107,21 @@ class Listing(models.Model):
         related_name='listings',
         verbose_name='محله'
     )
+    latitude = models.DecimalField(
+        max_digits=10,
+        decimal_places=7,
+        null=True,
+        blank=True,
+        verbose_name='عرض جغرافیایی'
+    )
+
+    longitude = models.DecimalField(
+        max_digits=10,
+        decimal_places=7,
+        null=True,
+        blank=True,
+        verbose_name='طول جغرافیایی'
+    )
 
     status = models.CharField(
         max_length=20,
@@ -157,6 +170,10 @@ class Listing(models.Model):
         verbose_name='آخرین ویرایش'
     )
 
+    @property
+    def display_code(self):
+        return f'NA94503{self.pk:02d}'
+
     class Meta:
         verbose_name = 'آگهی'
         verbose_name_plural = 'آگهی‌ها'
@@ -185,10 +202,12 @@ class Listing(models.Model):
                     'price': 'برای آگهی رایگان نباید قیمت ثبت شود.'
                 })
 
-        elif self.price is None or self.price <= 0:
-            raise ValidationError({
-                'price': 'برای آگهی فروش، قیمت باید بیشتر از صفر باشد.'
-            })
+            elif not self.is_negotiable and (
+                    self.price is None or self.price <= 0
+            ):
+                raise ValidationError({
+                    'price': 'برای آگهی فروش، قیمت باید بیشتر از صفر باشد.'
+                })
 
         if self.city_id and self.province_id:
             if self.city.province_id != self.province_id:
@@ -211,8 +230,106 @@ class Listing(models.Model):
         return self.title
 
 
-class ListingImage(models.Model):
+class ListingPromotionPrice(models.Model):
+    class PromotionType(models.TextChoices):
+        FEATURED = 'featured', 'آگهی ویژه'
+        PINNED = 'pinned', 'آگهی سنجاق‌شده'
 
+    promotion_type = models.CharField(
+        max_length=20,
+        choices=PromotionType.choices,
+        unique=True,
+        verbose_name='نوع ارتقا'
+    )
+
+    daily_price = models.PositiveBigIntegerField(
+        verbose_name='قیمت هر روز (تومان)'
+    )
+
+    is_active = models.BooleanField(
+        default=True,
+        verbose_name='فعال'
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        verbose_name='آخرین تغییر'
+    )
+
+    class Meta:
+        verbose_name = 'تعرفه ارتقای آگهی'
+        verbose_name_plural = 'تعرفه‌های ارتقای آگهی'
+
+    def __str__(self):
+        return f'{self.get_promotion_type_display()} - {self.daily_price:,} تومان'
+
+
+class ListingPromotion(models.Model):
+    class PromotionType(models.TextChoices):
+        FEATURED = 'featured', 'آگهی ویژه'
+        PINNED = 'pinned', 'آگهی سنجاق‌شده'
+
+    class PaymentStatus(models.TextChoices):
+        PENDING = 'pending', 'در انتظار پرداخت'
+        PAID = 'paid', 'پرداخت موفق'
+        FAILED = 'failed', 'پرداخت ناموفق'
+        REFUNDED = 'refunded', 'مستردشده'
+
+    listing = models.ForeignKey(
+        'Listing',
+        on_delete=models.PROTECT,
+        related_name='promotions',
+        verbose_name='آگهی'
+    )
+
+    promotion_type = models.CharField(
+        max_length=20,
+        choices=PromotionType.choices,
+        verbose_name='نوع ارتقا'
+    )
+
+    duration_days = models.PositiveSmallIntegerField(
+        verbose_name='مدت (روز)'
+    )
+
+    amount = models.PositiveBigIntegerField(
+        verbose_name='مبلغ پرداختی (تومان)'
+    )
+
+    payment_status = models.CharField(
+        max_length=20,
+        choices=PaymentStatus.choices,
+        default=PaymentStatus.PENDING,
+        verbose_name='وضعیت پرداخت'
+    )
+
+    start_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='شروع ارتقا'
+    )
+
+    expires_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='پایان ارتقا'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='تاریخ سفارش'
+    )
+
+    class Meta:
+        verbose_name = 'سفارش ارتقای آگهی'
+        verbose_name_plural = 'سفارش‌های ارتقای آگهی'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.listing.title} - {self.get_promotion_type_display()}'
+
+
+class ListingImage(models.Model):
     listing = models.ForeignKey(
         Listing,
         on_delete=models.CASCADE,
@@ -251,7 +368,6 @@ class ListingImage(models.Model):
 
 
 class ListingAttributeValue(models.Model):
-
     listing = models.ForeignKey(
         Listing,
         on_delete=models.CASCADE,
@@ -309,7 +425,6 @@ class ListingAttributeValue(models.Model):
 
 
 class RecentListingView(models.Model):
-
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -346,7 +461,6 @@ class RecentListingView(models.Model):
 
 
 class ListingEditHistory(models.Model):
-
     listing = models.ForeignKey(
         Listing,
         on_delete=models.CASCADE,
@@ -379,7 +493,6 @@ class ListingEditHistory(models.Model):
 
 
 class ListingAdminLog(models.Model):
-
     class Action(models.TextChoices):
         PUBLISHED = 'published', 'انتشار آگهی'
         UNPUBLISHED = 'unpublished', 'لغو انتشار'
@@ -429,7 +542,6 @@ class ListingAdminLog(models.Model):
 
 
 class ListingStatusHistory(models.Model):
-
     listing = models.ForeignKey(
         Listing,
         on_delete=models.CASCADE,

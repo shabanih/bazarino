@@ -813,12 +813,12 @@
 
                         <div class="col-md-6">
                             <small class="text-muted">شهر</small>
-                            <div class="fw-semibold">{{ listing.city }}</div>
+                            <div class="fw-semibold">{{ listing.city.name }}</div>
                         </div>
 
                         <div class="col-md-6">
                             <small class="text-muted">محله</small>
-                            <div class="fw-semibold">{{ listing.neighborhood|default:"ثبت نشده" }}</div>
+                            <div class="fw-semibold">{{ listing.neighborhood.name|default:"ثبت نشده" }}</div>
                         </div>
 
                         <div class="col-md-6">

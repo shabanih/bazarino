@@ -182,3 +182,5 @@ REST_FRAMEWORK = {
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
 ]
+NESHAN_WEB_KEY = 'web.5df8bd7f75c9429f9b2fc5c96668e047'
+NESHAN_SERVICE_KEY = 'service.602baa7c37334972b09d6fa37f4d5db9'

@@ -123,42 +123,42 @@
 
 
     <!-- انتخاب محله -->
-<div class="mb-3">
-
-    <div class="d-flex justify-content-between align-items-center mb-2">
-        <label class="form-label fw-semibold mb-0">انتخاب محله</label>
-
-        <button type="button"
-                id="clearNeighborhood"
-                class="filter-clear-btn"
-                title="حذف فیلتر محله">
-            <i class="bi bi-x-circle"></i>
-        </button>
-    </div>
-
-    <div id="selectedNeighborhoodInputs">
-        {% for neighborhood_id in selected_neighborhood_ids %}
-            <input type="hidden"
-                   name="neighborhood"
-                   value="{{ neighborhood_id }}">
-        {% endfor %}
-    </div>
-
-    <div class="neighborhood-select-box">
-
-        <button type="button"
-                class="neighborhood-select-btn"
-                data-bs-toggle="modal"
-                data-bs-target="#neighborhoodModal">
-
-            <span id="selectedNeighborhoodName">همه محله‌ها</span>
-            <i class="bi bi-chevron-down"></i>
-
-        </button>
-
-    </div>
-
-</div>
+{#<div class="mb-3">#}
+{##}
+{#    <div class="d-flex justify-content-between align-items-center mb-2">#}
+{#        <label class="form-label fw-semibold mb-0">انتخاب محله</label>#}
+{##}
+{#        <button type="button"#}
+{#                id="clearNeighborhood"#}
+{#                class="filter-clear-btn"#}
+{#                title="حذف فیلتر محله">#}
+{#            <i class="bi bi-x-circle"></i>#}
+{#        </button>#}
+{#    </div>#}
+{##}
+{#    <div id="selectedNeighborhoodInputs">#}
+{#        {% for neighborhood_id in selected_neighborhood_ids %}#}
+{#            <input type="hidden"#}
+{#                   name="neighborhood"#}
+{#                   value="{{ neighborhood_id }}">#}
+{#        {% endfor %}#}
+{#    </div>#}
+{##}
+{#    <div class="neighborhood-select-box">#}
+{##}
+{#        <button type="button"#}
+{#                class="neighborhood-select-btn"#}
+{#                data-bs-toggle="modal"#}
+{#                data-bs-target="#neighborhoodModal">#}
+{##}
+{#            <span id="selectedNeighborhoodName">همه محله‌ها</span>#}
+{#            <i class="bi bi-chevron-down"></i>#}
+{##}
+{#        </button>#}
+{##}
+{#    </div>#}
+{##}
+{#</div>#}
 
         <hr>
 

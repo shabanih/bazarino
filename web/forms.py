@@ -121,7 +121,8 @@ class ListingDetailsForm(forms.Form):
         is_negotiable = cleaned_data.get('is_negotiable')
 
         if transaction_type in ['buy', 'sale']:
-            if not price and not is_negotiable:
+
+            if price is None and not is_negotiable:
                 self.add_error(
                     'price',
                     'لطفاً قیمت را وارد کنید یا گزینه توافقی را فعال کنید.'
